@@ -524,6 +524,9 @@ výšku).
 Vlastní nastavení trackeru (jak často a jak posílá, má každý profil v Nastavení › Stanice):
 
 - **Když stojím, jednou za**: jak často jde poloha, když se nehýbeš.
+- **Přesnější (GPS pořád)** (iPhone, iPad): vypnuto, GPS telefonu odpočívá, když stojíš a mezi majáky v pevném
+  intervalu – poloha je pak z Wi-Fi a mobilní sítě, asi na 100 m – a zapne se krátce před každým majákem a se
+  SmartBeaconingem hned, jak se rozjedeš. Ušetří velkou část baterie; zapnuto, GPS běží celou dobu, co tracker.
 - **Nabídnout tracker, když to vypadá, že jedu** (telefon; potřebuje běh na pozadí).
 - **Nabídnout vypnutí trackeru, když hodinu a půl stojím**.
 

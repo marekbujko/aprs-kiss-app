@@ -13,7 +13,9 @@ a stream nothing needs is stopped while the app is off screen.
 
 iOS has no such service: it keeps an app running off screen only while it follows the location (the
 "location" background mode, with the blue indicator). The stream asks for as little as it can (see
-ios_settings): GPS-class fixes only while the tracker or navigation runs.
+ios_settings): GPS-class fixes only while the tracker or navigation runs. Even then, unless "More accurate"
+is on in Settings › Tracker, the tracker alone gets them only around a beacon and while moving (see
+precise_due): standing still or between fixed-interval beacons, Wi-Fi-class fixes are enough.
 """
 
 from __future__ import annotations
@@ -21,10 +23,12 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from typing import TYPE_CHECKING
 
 from aprs_kiss_core import takgate
 from aprs_kiss_core.gps import PushedGps
+from aprs_kiss_core.tracker import PROFILES, Tracker, distance_m
 
 if TYPE_CHECKING:
     from .app import App
@@ -35,6 +39,12 @@ RETRY_SECONDS = 15  # location switched off or permission refused: look again th
 # that keeps the app running
 IOS_CALM_METERS = 25
 IOS_IDLE_METERS = 1000
+# iOS, the tracker saving the battery (Settings › Tracker, "More accurate" off): between beacons
+SAVING_METERS = 100  # Wi-Fi-class fixes, one per this many metres moved
+SAVING_LEAD_SECONDS = 45  # GPS-class fixes again this long before a beacon is due
+SAVING_MIN_SECONDS = 180  # beacons closer together: the GPS stays on (switching costs more than it saves)
+MOVING_HOLD_SECONDS = 120  # smart beaconing: GPS-class fixes until this long after the last sign of moving
+KEEP_FIX_SECONDS = 300  # saving and no fix for this long (we have not moved): the last one is still good
 IDLE_SECONDS = 600  # a stream that only holds the background service: how rarely it may report
 GUIDING_SECONDS = 10  # in the background service, the tracker or navigation running: a fix this often
 CALM_SECONDS = 20  # …neither of them: often enough for the map and to notice that you drive
@@ -65,6 +75,9 @@ class PhoneGps:
         self.last: dict | None = None  # the last fix, handed again to a rebuilt engine
         self._task: asyncio.Task | None = None
         self._mode_on: tuple[bool, ...] | None = None  # the mode the stream's settings were made for
+        self._moving_until = 0.0  # smart beaconing: we seem to be moving until then (GPS-class fixes)
+        self._anchor: tuple[float, float, float] | None = None  # saving's first fix: lat, lon, error (m)
+        self._pushed_at = 0.0  # when the last fix went to the engine
 
     @property
     def background(self) -> bool:
@@ -84,6 +97,18 @@ class PhoneGps:
         return bool(conf.tracker_on or conf.nav_target)
 
     @property
+    def saving(self) -> bool:
+        """iOS, the tracker running alone (no navigation) and "More accurate" off, and no beacon near and no
+        sign of moving: Wi-Fi-class fixes are enough for now (see precise_due)."""
+        engine = self.app.engine
+        conf = engine.config
+        if not (self.app.ios and self.following and conf.tracker_on) or conf.nav_target or conf.tracker_accurate:
+            return False
+        if engine.gps_fix() is None:
+            return False  # the tracker waits for a fix
+        return not precise_due(engine.tracker, time.time(), self._moving_until)
+
+    @property
     def idle_off_screen(self) -> bool:
         """Without background running: nothing would use a position while the app is off screen."""
         conf = self.app.engine.config
@@ -98,14 +123,15 @@ class PhoneGps:
         """What the stream's settings depend on."""
         background = bool(self.background)
         return (background, self.following, background and self.following and self.guiding,
-                background and needs_wifi_lock(self.app.engine.config))
+                background and needs_wifi_lock(self.app.engine.config), self.saving)
 
     def _settings(self):
         import flet as ft  # noqa: PLC0415
         import flet_geolocator as fg  # noqa: PLC0415
 
         if self.app.ios:
-            return ios_settings(fg, bool(self.background), self.following, self.guiding)
+            saving = self.saving
+            return ios_settings(fg, bool(self.background), self.following, self.guiding and not saving, saving)
         if not self.background:
             return fg.GeolocatorConfiguration(accuracy=fg.GeolocatorPositionAccuracy.HIGH, distance_filter=0)
         t = self.app.t
@@ -145,7 +171,10 @@ class PhoneGps:
 
     def _apply_mode(self) -> None:
         """A running stream started again when what its settings depend on has changed."""
-        if not (self.running and self.geo is not None) or self._mode_on == self._mode():
+        if not (self.running and self.geo is not None):
+            return
+        if self._mode_on == self._mode():
+            self._keep_fix()
             return
         was_following = bool(self._mode_on and self._mode_on[1])
         self._configure()
@@ -155,10 +184,23 @@ class PhoneGps:
             self.app.page.run_task(self._fix_now)
 
     def check(self) -> None:
-        """Now and then: the tracker or navigation started or stopped meanwhile. Only while on screen:
-        Android may refuse to start the foreground service again from the background."""
-        if self.wanted and not self.app.screen_hidden():
+        """Now and then: the tracker or navigation started or stopped meanwhile, a beacon is near or we have
+        stopped (iOS, saving). On Android only while on screen: it may refuse to start the foreground
+        service again from the background. iOS changes the stream's settings in the background too."""
+        if self.wanted and (self.app.ios or not self.app.screen_hidden()):
             self._apply_mode()
+
+    def _keep_fix(self) -> None:
+        """Saving: the stream reports only after SAVING_METERS moved, so a quiet one means we are still
+        where the last fix was. It goes to the engine again (standing), or the fix would grow too old for the
+        tracker and the map."""
+        if not (self._mode_on and self._mode_on[-1]) or not self.last:
+            return
+        if time.time() - self._pushed_at >= KEEP_FIX_SECONDS:
+            target = self._target()
+            if target:
+                self._pushed_at = time.time()
+                target.push(**{**self.last, "speed_ms": None, "course": None})
 
     def screen_changed(self) -> None:
         """The app left the screen or came back."""
@@ -216,6 +258,7 @@ class PhoneGps:
     def _configure(self) -> None:
         self._mode_on = self._mode()
         self.geo.configuration = self._settings()
+        self._anchor = None  # saving: its first fix is where moving away is measured from
 
     async def _fix_now(self) -> None:
         """The phone's GPS just chosen while the stream was running: a position at once."""
@@ -276,9 +319,26 @@ class PhoneGps:
             return
         self.last = {"latitude": float(p.latitude), "longitude": float(p.longitude), "altitude_m": p.altitude,
                      "speed_ms": p.speed, "course": p.heading, "accuracy_m": p.accuracy}
+        self._moved(self.last)
         target = self._target()
         if target:
+            self._pushed_at = time.time()
             target.push(**self.last)
+
+    def _moved(self, fix: dict) -> None:
+        """Smart beaconing: a sign of moving keeps (or brings back) GPS-class fixes for a while – the speed
+        of a GPS fix, or, while saving, a fix far from where saving started (Wi-Fi fixes have no speed)."""
+        tracker = self.app.engine.tracker
+        profile = PROFILES.get(tracker.profile, PROFILES["car"])
+        speed_kmh = (fix["speed_ms"] or 0) * 3.6
+        if speed_kmh >= profile.slow_speed:
+            self._moving_until = time.time() + MOVING_HOLD_SECONDS
+        elif self._mode_on and self._mode_on[-1]:  # saving
+            here = (fix["latitude"], fix["longitude"], fix["accuracy_m"] or 0)
+            if self._anchor is None:
+                self._anchor = here
+            elif distance_m(*self._anchor[:2], *here[:2]) > SAVING_METERS + self._anchor[2] + here[2]:
+                self._moving_until = time.time() + MOVING_HOLD_SECONDS  # further than the fixes' error
 
     def _error(self, e) -> None:
         _LOGGER.info("Phone location error: %s", e.data)
@@ -289,7 +349,21 @@ class PhoneGps:
         self.sync(delay=RETRY_SECONDS)
 
 
-def ios_settings(fg, background: bool, following: bool, guiding: bool):
+def precise_due(tracker: Tracker, now: float, moving_until: float = 0.0) -> bool:
+    """The tracker needs GPS-class fixes now: before its first beacon, shortly before the next one, and with
+    smart beaconing while moving (corner pegging needs the course all the time). Beacons closer together
+    than SAVING_MIN_SECONDS keep them all the time."""
+    if tracker.last_time is None:
+        return True
+    if tracker.mode == "smart" and now < moving_until:
+        return True
+    rate = tracker.rate(None)  # the fixed interval, or smart beaconing's standing rate
+    if rate < SAVING_MIN_SECONDS:
+        return True
+    return tracker.last_time + rate - now <= SAVING_LEAD_SECONDS
+
+
+def ios_settings(fg, background: bool, following: bool, guiding: bool, saving: bool = False):
     """iOS position-stream settings. iOS keeps the app running off screen while this stream runs with
     background updates allowed, so it costs battery all that time: it asks for GPS-class fixes only while the
     tracker or navigation needs them. Otherwise:
@@ -297,15 +371,22 @@ def ios_settings(fg, background: bool, following: bool, guiding: bool):
     - following (the phone's GPS is "my position"): about 100 m, mostly from Wi-Fi and the mobile network,
       a fix every 25 m moved – enough for the map and a fixed or slow station's beacon;
     - not following (another position source; the stream only keeps the app running): about 3 km and a fix
-      every kilometre, the cheapest iOS has.
+      every kilometre, the cheapest iOS has;
+    - saving (the tracker alone, between beacons): about 100 m and a fix every SAVING_METERS.
 
     Never paused by iOS when standing still: a paused app is suspended and comes back only when opened.
     Without background running no background updates, so iOS stops the stream when the app leaves the
     screen, as before."""
     if not background:
+        if saving:
+            return fg.GeolocatorIosConfiguration(accuracy=fg.GeolocatorPositionAccuracy.MEDIUM,
+                                                 distance_filter=SAVING_METERS,
+                                                 allow_background_location_updates=False)
         return fg.GeolocatorIosConfiguration(accuracy=fg.GeolocatorPositionAccuracy.HIGH, distance_filter=0,
                                              allow_background_location_updates=False)
-    if following and guiding:
+    if following and saving:
+        accuracy, meters = fg.GeolocatorPositionAccuracy.MEDIUM, SAVING_METERS
+    elif following and guiding:
         accuracy, meters = fg.GeolocatorPositionAccuracy.HIGH, 0
     elif following:
         accuracy, meters = fg.GeolocatorPositionAccuracy.MEDIUM, IOS_CALM_METERS

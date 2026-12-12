@@ -68,6 +68,8 @@ class Config:
     tracker_minutes: int = 2
     tracker_profile: str = "car"  # smart: walk, bike or car
     tracker_still_minutes: int = 60  # smart: standing still, once in this many minutes
+    tracker_accurate: bool = False  # iOS: full GPS all the time the tracker runs; off, Wi-Fi-class fixes while
+    # standing or between beacons (the GPS was over a third of the app's battery use)
     offer_tracker: bool = True  # phone: you seem to be driving with the tracker off - offer to switch it on
     offer_tracker_skip_day: str = ""  # …but not on this day ("2026-11-27"): "Not today" was tapped
     offer_tracker_off: bool = True  # the tracker on and standing for 1.5 hours: offer to switch it off

@@ -11,6 +11,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "src"))
 
 from aprs_kiss_core.config import Config  # noqa: E402
 from aprs_kiss_core.gps import PushedGps  # noqa: E402
+from aprs_kiss_core.tracker import Tracker  # noqa: E402
 from aprs_kiss_app import phone_gps  # noqa: E402
 
 
@@ -32,6 +33,8 @@ class FakeApp:
             bbs_mode=False,
             gps=self.gps,
             config=Config(gps_source=gps_source, run_background=False),
+            tracker=Tracker(),
+            gps_fix=lambda: self.gps.fix if self.gps.fix.usable() else None,
         )
 
     def screen_hidden(self):
@@ -396,6 +399,137 @@ class IosBackgroundTest(unittest.TestCase):
         self.assertTrue(self.pg.background)
         self.app.android = False  # a computer: never
         self.assertFalse(self.pg.background)
+
+
+class PreciseDueTest(unittest.TestCase):
+    """The tracker alone ("More accurate" off): GPS-class fixes only before a beacon and while moving."""
+
+    def test_first_beacon_needs_the_gps(self):
+        self.assertTrue(phone_gps.precise_due(Tracker(mode="fixed", fixed_minutes=10), 1000.0))
+
+    def test_fixed_interval_only_shortly_before_the_beacon(self):
+        t = Tracker(mode="fixed", fixed_minutes=10, last_time=1000.0)
+        self.assertFalse(phone_gps.precise_due(t, 1000.0 + 60))
+        self.assertFalse(phone_gps.precise_due(t, 1000.0 + 600 - phone_gps.SAVING_LEAD_SECONDS - 1))
+        self.assertTrue(phone_gps.precise_due(t, 1000.0 + 600 - phone_gps.SAVING_LEAD_SECONDS))
+        self.assertTrue(phone_gps.precise_due(t, 1000.0 + 700))  # late: still wanted
+        self.assertFalse(phone_gps.precise_due(t, 1060.0, moving_until=2000.0))  # moving does not matter here
+
+    def test_short_interval_keeps_the_gps(self):
+        t = Tracker(mode="fixed", fixed_minutes=2, last_time=1000.0)
+        self.assertTrue(phone_gps.precise_due(t, 1010.0))
+
+    def test_smart_standing_saves_moving_does_not(self):
+        t = Tracker(mode="smart", profile="car", still_minutes=30, last_time=1000.0)
+        self.assertFalse(phone_gps.precise_due(t, 1100.0))
+        self.assertTrue(phone_gps.precise_due(t, 1100.0, moving_until=1200.0))
+        self.assertTrue(phone_gps.precise_due(t, 1000.0 + 1800 - 30))  # the standing beacon is near
+
+
+class IosSavingTest(unittest.TestCase):
+    def setUp(self):
+        modules = _fake_flet_modules(None)
+        patcher = mock.patch.dict(sys.modules, modules)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.fg = modules["flet_geolocator"]
+        self.app = FakeApp()
+        self.app.ios = True
+        conf = self.app.engine.config
+        conf.run_background, conf.tracker_on, conf.tracker_mode, conf.tracker_minutes = True, True, "fixed", 10
+        tracker = self.app.engine.tracker
+        tracker.mode, tracker.fixed_minutes = "fixed", 10
+        tracker.last_time = phone_gps.time.time() - 60  # a beacon a minute ago, the next in 9 minutes
+        self.app.gps.push(50.0, 14.0)
+        self.pg = phone_gps.PhoneGps(self.app)
+
+    def accuracy(self):
+        s = self.pg._settings()
+        return s.accuracy, s.distance_filter
+
+    def test_between_beacons_wifi_class(self):
+        self.assertTrue(self.pg.saving)
+        self.assertEqual(self.accuracy(), (self.fg.GeolocatorPositionAccuracy.MEDIUM, phone_gps.SAVING_METERS))
+
+    def test_without_background_too(self):
+        self.app.engine.config.run_background = False
+        s = self.pg._settings()
+        self.assertEqual((s.accuracy, s.distance_filter),
+                         (self.fg.GeolocatorPositionAccuracy.MEDIUM, phone_gps.SAVING_METERS))
+        self.assertFalse(s.allow_background_location_updates)
+
+    def test_more_accurate_navigation_or_a_near_beacon_keep_the_gps(self):
+        conf, high = self.app.engine.config, (self.fg.GeolocatorPositionAccuracy.HIGH, 0)
+        conf.tracker_accurate = True
+        self.assertEqual(self.accuracy(), high)
+        conf.tracker_accurate = False
+        conf.nav_target = '{"kind": "place", "lat": 1, "lon": 2}'
+        self.assertEqual(self.accuracy(), high)
+        conf.nav_target = ""
+        self.app.engine.tracker.last_time -= 600
+        self.assertEqual(self.accuracy(), high)
+
+    def test_no_fix_keeps_the_gps(self):
+        self.app.gps.fix.time -= 3600
+        self.assertFalse(self.pg.saving)
+
+    def test_only_on_ios(self):
+        self.app.ios, self.app.android = False, True
+        self.assertFalse(self.pg.saving)
+
+    def test_moving_away_brings_the_gps_back(self):
+        tracker = self.app.engine.tracker
+        tracker.mode, tracker.profile, tracker.still_minutes = "smart", "car", 30
+        self.app.engine.config.tracker_mode = "smart"
+        self.assertTrue(self.pg.saving)
+        self.pg._mode_on = self.pg._mode()
+
+        def fix(lat, accuracy=20.0, speed=-1.0):
+            return types.SimpleNamespace(latitude=lat, longitude=14.0, altitude=0.0, speed=speed, heading=-1.0,
+                                         accuracy=accuracy)
+
+        self.pg._push(fix(50.0))  # where saving starts
+        self.pg._push(fix(50.001))  # ~110 m: within the filter and both fixes' error, still standing
+        self.assertTrue(self.pg.saving)
+        self.pg._push(fix(50.004))  # ~450 m away
+        self.assertFalse(self.pg.saving)
+        self.assertFalse(self.pg._mode_on == self.pg._mode())  # the next check() switches the stream
+
+    def test_gps_speed_counts_as_moving(self):
+        tracker = self.app.engine.tracker
+        tracker.mode, tracker.profile, tracker.still_minutes = "smart", "car", 30
+        self.pg._push(types.SimpleNamespace(latitude=50.0, longitude=14.0, altitude=0.0, speed=15.0,
+                                            heading=90.0, accuracy=5.0))
+        self.assertFalse(self.pg.saving)
+
+    def test_a_quiet_saving_stream_keeps_the_fix_fresh(self):
+        pushed = []
+        self.app.gps.push = lambda **kw: pushed.append(kw)
+        self.pg.running = True
+        self.pg.geo = types.SimpleNamespace(update=lambda: None, configuration=None)
+        self.pg.last = {"latitude": 50.0, "longitude": 14.0, "altitude_m": None, "speed_ms": 3.0,
+                        "course": 90.0, "accuracy_m": 65.0}
+        self.pg._configure()
+        self.pg._pushed_at = phone_gps.time.time()
+        self.pg.check()
+        self.assertEqual(pushed, [])
+        self.pg._pushed_at -= phone_gps.KEEP_FIX_SECONDS
+        self.app.hidden = True  # iOS: also off screen
+        self.pg.check()
+        self.assertEqual(len(pushed), 1)
+        self.assertEqual((pushed[0]["latitude"], pushed[0]["speed_ms"], pushed[0]["course"]), (50.0, None, None))
+
+    def test_ios_switches_the_stream_off_screen(self):
+        updates = []
+        self.pg.running = True
+        self.pg.geo = types.SimpleNamespace(update=lambda: updates.append(1), configuration=None)
+        self.pg._configure()
+        self.assertEqual(self.pg.geo.configuration.distance_filter, phone_gps.SAVING_METERS)
+        self.app.hidden = True
+        self.app.engine.tracker.last_time -= 600  # the beacon is due
+        self.pg.check()
+        self.assertEqual(updates, [1])
+        self.assertEqual(self.pg.geo.configuration.distance_filter, 0)
 
 
 if __name__ == "__main__":
