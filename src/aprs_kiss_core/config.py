@@ -16,7 +16,7 @@ from typing import Any
 
 from .aprsis import DEFAULT_PORT as DEFAULT_APRSIS_PORT
 from .aprsis import DEFAULT_SERVER as DEFAULT_APRSIS_HOST
-from . import aprs, mapfilter, profiles, roadalert, watch
+from . import aprs, mapfilter, profiles, roadalert, trails, watch
 from .ax25 import Address
 
 _LOGGER = logging.getLogger(__name__)
@@ -125,7 +125,8 @@ class Config:
     # APRS OTA: until this time (epoch, 0 = off) ask who is on the air every 30 minutes (over the internet) and
     # notify of new ops; switched on for 12 hours at most, so the bot is never asked for days on end
     ota_watch_until: float = 0.0
-    trail_colors: str = ""  # a trail colour per station, "OK1ABC-9=#1E88E5,..." (its trail then always drawn)
+    trail_colors: str = ""  # a trail colour chosen per station, "OK1ABC-9=#1E88E5,..." (else each its own, trails.py)
+    trail_calls: str = ""  # tracked stations, "OK1ABC-9,...": their trails drawn even with the trails off
     map_trails: bool = False  # the map draws where each moving station went, in the last map_trail_min minutes
     map_trail_min: int = 30  # how far back the trails go: 15 min … 24 h (the map's trails button)
     map_files: str = ""  # imported offline maps (MBTiles, PMTiles, …), one path per line
@@ -469,6 +470,9 @@ class Config:
             # saved before the shared filter: "show only these kinds" becomes "hide the other types"
             out.hidden_types = mapfilter.join_types(mapfilter.from_kinds(mapfilter.parse(out.map_filters)))
         out.map_filters = ""
+        if "trail_calls" not in data and out.trail_colors:
+            # before the Track box a chosen colour also kept the station's trail on the map: tracked now
+            out.trail_calls = ",".join(sorted(trails.parse_colors(out.trail_colors)))
         if "groups_opt_in" not in data and out.groups() == ["ALL", "QST", "CQ"]:
             # 2.10.0 read ALL, QST and CQ by default (and saved them): off now, as for a new install
             out.message_groups = ""

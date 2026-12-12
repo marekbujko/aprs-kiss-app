@@ -25,7 +25,7 @@ import flet as ft
 from aprs_kiss_core import android_bt, backup, android_usb, ble, deviceid, drivedetect, history, ota, profiles, roadalert, units, winlink
 from aprs_kiss_core.aprs import MIC_E_STATUS
 from . import android_notify, ble_flet, charts, desktop_notify, nav_ui
-from aprs_kiss_core import connection, diskguard, startmode
+from aprs_kiss_core import connection, diskguard, startmode, trails
 from aprs_kiss_core.config import SESSION_ONLY, VERSION, VERSION_LABEL, Config, data_dir, load_config, save_config
 
 from . import theme, titlebar
@@ -1912,13 +1912,9 @@ class App:
         self.refresh_now()
 
     def trail_colors(self) -> dict[str, str]:
-        """The trail colour chosen for a station (its details: Trail colour), by callsign."""
-        out = {}
-        for item in self.engine.config.trail_colors.split(","):
-            call, _sep, color = item.partition("=")
-            if call.strip() and color.strip().startswith("#"):
-                out[call.strip().upper()] = color.strip()
-        return out
+        """The trail colour chosen for a station (its details: Trail colour), by callsign; the others have
+        their own (trails.auto_color)."""
+        return trails.parse_colors(self.engine.config.trail_colors)
 
     def set_trail_color(self, call: str, color: str | None) -> None:
         colors = self.trail_colors()
@@ -1927,6 +1923,22 @@ class App:
         else:
             colors.pop(call.upper(), None)
         self.engine.config.trail_colors = ",".join(f"{c}={v}" for c, v in sorted(colors.items()))
+        self._trails_changed()
+
+    def trail_calls(self) -> set[str]:
+        """The tracked stations (their details: Track): their trails on the map even with the trails off."""
+        return trails.parse_calls(self.engine.config.trail_calls)
+
+    def set_trail_tracked(self, call: str, on: bool) -> None:
+        calls = self.trail_calls()
+        if on:
+            calls.add(call.upper())
+        else:
+            calls.discard(call.upper())
+        self.engine.config.trail_calls = ",".join(sorted(calls))
+        self._trails_changed()
+
+    def _trails_changed(self) -> None:
         self.save_config_soon()
         if self.has_view("map"):
             self.view("map").force()
@@ -2488,15 +2500,14 @@ class App:
             self.toast(self.t("position_sent"))
 
     def _trail_color_row(self, call: str) -> ft.Control:
-        """Trail colour (issue #3): the default red, or one of a palette; a station with its own colour has its
-        trail on the map even with the trails off (to follow a few stations among many)."""
-        from .views.map import TRAIL_COLOR  # noqa: PLC0415
-
+        """Trail colour (issue #3): the station's own (by its callsign), or one of a palette chosen by hand.
+        A colour no longer keeps the trail on the map: that is the Track box."""
         box = ft.Row(spacing=6, wrap=True, run_spacing=6)
 
         def fill() -> None:
             mine = self.trail_colors().get(call.upper())
-            box.controls = [_trail_dot(TRAIL_COLOR, mine is None, lambda _e: pick(None), self.t("trail_default"))] + [
+            box.controls = [_trail_dot(trails.auto_color(call), mine is None, lambda _e: pick(None),
+                                       self.t("trail_auto"), auto=True)] + [
                 _trail_dot(c, c == mine, lambda _e, c=c: pick(c), c) for c in TRAIL_PALETTE]
 
         def pick(color: str | None) -> None:
@@ -2507,6 +2518,12 @@ class App:
         fill()
         return ft.Column([ft.Text(self.t("trail_color"), size=12, color=ft.Colors.ON_SURFACE_VARIANT), box],
                          spacing=4, tight=True)
+
+    def _trail_track_box(self, call: str) -> ft.Control:
+        """Track: the station's trail on the map even with the trails off (to follow a few stations among
+        many); what choosing a trail colour used to do."""
+        return ft.Checkbox(label=self.t("trail_track"), value=call.upper() in self.trail_calls(),
+                           on_change=lambda e: self.set_trail_tracked(call, bool(e.control.value)))
 
     async def save_track(self, name: str, track, fmt: str) -> None:
         """A trail as a GPX or KML file: a computer asks where, a phone offers it to save (Downloads, a drive…)."""
@@ -2573,6 +2590,8 @@ class App:
         if isinstance(speed, (int, float)) and speed > 0:  # aprslib: km/h
             rows.append(ft.Text(units.current.speed(speed)
                                 + (f" · {course:.0f}°" if isinstance(course, (int, float)) else "")))
+        if placed:
+            rows.append(self._trail_track_box(call))
 
         # ─── the actions: three at hand, the rest under More ───
         async def on_map(_e) -> None:
@@ -2733,10 +2752,12 @@ class App:
 TRAIL_PALETTE = ("#1E88E5", "#43A047", "#FB8C00", "#8E24AA", "#00ACC1", "#D81B60", "#FDD835", "#6D4C41")
 
 
-def _trail_dot(color: str, chosen: bool, on_click, tooltip: str) -> ft.Container:
+def _trail_dot(color: str, chosen: bool, on_click, tooltip: str, auto: bool = False) -> ft.Container:
+    """A colour to pick; the station's own colour (auto) marked with an A when not chosen."""
+    mark = (ft.Icon(ft.Icons.CHECK, size=14, color=ft.Colors.WHITE) if chosen
+            else ft.Text("A", size=11, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE) if auto else None)
     return ft.Container(
-        ft.Icon(ft.Icons.CHECK, size=14, color=ft.Colors.WHITE) if chosen else None,
-        width=24, height=24, border_radius=12, bgcolor=color, alignment=ft.Alignment.CENTER, tooltip=tooltip,
+        mark, width=24, height=24, border_radius=12, bgcolor=color, alignment=ft.Alignment.CENTER, tooltip=tooltip,
         border=ft.Border.all(2.5 if chosen else 1, ft.Colors.ON_SURFACE if chosen else ft.Colors.OUTLINE_VARIANT),
         on_click=on_click)
 

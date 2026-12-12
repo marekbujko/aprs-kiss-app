@@ -68,7 +68,9 @@ jinak nechal běžet i po odchodu z ní.
 - Tlačítka na liště: *Stanice z internetu*, **hodiny** – jak staré stanice ukazovat (slyšené za posledních 30 min, 1, 2,
   6 nebo 24 h, nebo všechny; výchozí 2 h, platí i pro seznam Stanice; v témže menu
   *Zeslabit stanice neslyšené* 15 min až 6 h: zůstanou na mapě bledé, dokud nezmizí, a po dalším zachycení mají
-  zase plnou barvu; na začátku nikdy a nouzová stanice nebledne), *Ocásky* (kudy stanice jely: vypnuto, nebo posledních 15 či 30 min, 1, 3, 6, 9, 12 nebo 24 h; výchozí 30 min).
+  zase plnou barvu; na začátku nikdy a nouzová stanice nebledne; ocásek bledé stanice je čárkovaný a slabší),
+  *Ocásky* (kudy stanice jely: vypnuto, nebo posledních 15 či 30 min, 1, 3, 6, 9, 12 nebo 24 h; výchozí 30 min;
+  každá stanice má ocásek vlastní barvy, podle značky pokaždé stejné).
   V nabídce zdroje mapy navíc *Tlumená mapa* (stanice víc vyniknou), *Teplota z okolí*, *Meteoradar* (déšť nad online
   mapou: v USA NEXRAD, jinde LibreWXR (v Evropě radary OPERA), jeho čas v rohu; pod ním *Sytost radaru*, 10–90 %, aby byly vidět i silnice), *Počet bodů na mapě* a
   *Legenda*.
@@ -245,8 +247,10 @@ APRS zprávami přes bota **OTA**, který každé spojení zapíše a ukáže na
 **Hledání**: lupa otevře pole s křížkem (zavře se jen křížkem nebo gestem zpět). Seznam stanic slyšených rádiem nebo viděných na internetu: vzdálenost, směr, jak byla slyšet, **zařízení**
 (Kenwood TH-D75, APRSdroid… podle databáze APRS zařízení), ikona a komentář. Řazení podle času, vzdálenosti nebo
 značky, hledání, legenda barev. **Detail stanice**: poslední paket, cesta, počasí, rychlost a výška, *Ukázat na
-mapě* (mapa se na stanici posune a kolem ní pětkrát zabliká červený kroužek), *Poslat zprávu*, katalogy značek (QRZ.com, HamQTH, QRZCQ, aprs.fi). **Barva trasy**: červená, nebo jiná z palety;
-stanice s vlastní barvou má trasu na mapě vždy, i když jsou trasy vypnuté – snadno tak sleduješ jen pár stanic.
+mapě* (mapa se na stanici posune a kolem ní pětkrát zabliká červený kroužek), *Poslat zprávu*, katalogy značek (QRZ.com, HamQTH, QRZCQ, aprs.fi). **Sledovat**: trasa stanice je na mapě
+vždy, i když jsou ocásky vypnuté – snadno tak sleduješ jen pár stanic. **Barva trasy** (pod ⓘ): vlastní barva stanice
+(značka A, podle její značky), nebo jiná z palety; sama barva už trasu na mapě nedrží (stanice, kterým byla barva
+dána dřív, mají Sledovat zaškrtnuté).
 
 **Grafy** (tlačítko s křivkou v hlavičce detailu, jen když je co kreslit): počasí meteostanice za posledních 24 hodin
 (teplota, vlhkost, tlak, vítr, nárazy, srážky) a telemetrie stanice (kanály s názvy a jednotkami, které stanice sama
