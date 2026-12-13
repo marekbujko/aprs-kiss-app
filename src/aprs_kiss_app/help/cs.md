@@ -27,7 +27,8 @@ Všechna nastavení najdeš rychle polem **Hledat v nastavení** nahoře v Nasta
 
 ## Horní lišta
 
-- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou; značka je v bublině nápovědy.
+- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou a pod
+  vlastním názvem malým písmem značka s SSID.
   Klepnutím se přepne profil (každý s vlastním názvem, SSID, ikonou, komentářem a trackerem) – od té chvíle jde
   všechno pod vybraným; *Upravit profily* tam otevře Nastavení › Stanice.
 - **Kontrolky TNC, IS, GPS** svítí zeleně, když fungují. Klepnutí (na počítači najetí myší) řekne jejich stav.

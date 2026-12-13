@@ -930,9 +930,12 @@ class App:
         stacked = sorted(range(len(self.views)), key=lambda i: not self.views[i].keep_alive)  # the map at the bottom
 
         self.callsign = ft.Text(weight=ft.FontWeight.BOLD, size=18)
+        # the active profile's name above; under it, small, the callsign-SSID when the name is something else
+        self.callsign_sub = ft.Text(size=11, color=ft.Colors.ON_SURFACE_VARIANT, visible=False)
+        self.callsign_col = ft.Column([self.callsign, self.callsign_sub], spacing=0, tight=True)
         self.symbol_pic = ft.Text(size=20)  # the profile's APRS symbol, as on the map
         # a tap on the callsign: pick another profile (SSID and symbol)
-        self.callsign_btn = ft.Container(ft.Row([self.symbol_pic, self.callsign], spacing=6, tight=True,
+        self.callsign_btn = ft.Container(ft.Row([self.symbol_pic, self.callsign_col], spacing=6, tight=True,
                                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
                                          on_click=self._pick_profile, border_radius=6,
                                          padding=ft.Padding.symmetric(vertical=2),  # no side padding: room for the SSID
@@ -983,8 +986,9 @@ class App:
             visible=self.engine.config.mic_e_status == "emergency")
         if self.compact:
             self.callsign_btn.expand = True
-            self.callsign.no_wrap = True
-            self.callsign.overflow = ft.TextOverflow.ELLIPSIS
+            for text in (self.callsign, self.callsign_sub):
+                text.no_wrap = True
+                text.overflow = ft.TextOverflow.ELLIPSIS
             links = ft.Column([ft.Row([self.lamps["is"], self.lamps["gps"]], spacing=2, tight=True),
                                self.lamps["tnc"]], spacing=2, tight=True,
                               horizontal_alignment=ft.CrossAxisAlignment.CENTER)
@@ -1531,6 +1535,8 @@ class App:
         call = st["callsign"] or "—"
         name = self.profile_name()
         self.callsign.value = name or call  # the active profile's name (the callsign, if that is its name)
+        self.callsign_sub.value = call
+        self.callsign_sub.visible = bool(name) and name != call
         self.callsign_btn.tooltip = (f"{call} · {self.t('profile_pick')}" if name and name != call
                                      else self.t("profile_pick"))
         sym = self.engine.config.symbol or ""

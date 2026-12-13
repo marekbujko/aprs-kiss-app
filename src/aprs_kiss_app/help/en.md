@@ -27,7 +27,8 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 
 ## The top bar
 
-- **The active profile's name** (its callsign, unless you named it) with its icon; the callsign is in the tooltip.
+- **The active profile's name** (its callsign, unless you named it) with its icon and, under
+  a name of your own, the callsign-SSID in small letters.
   A tap switches the profile (each with its own name, SSID, icon, comment and tracker) – from then on everything goes
   out under it; *Edit profiles* there opens Settings › Station.
 - **TNC, IS and GPS lamps** are green when they work. A tap (on a computer, the mouse over them) tells their state.
