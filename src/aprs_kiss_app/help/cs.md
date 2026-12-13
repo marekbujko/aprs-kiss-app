@@ -430,7 +430,8 @@ vypnutí – jednou za zastávku; na telefonu na pozadí jako upozornění.
 
 **Značka** (bez SSID) a tvoje **profily**. Nová instalace začíná jedním, z toho, na co se ptalo první spuštění;
 **Přidat profil** přidá další (kopii aktivního, změníš, co se liší). Každý profil má vlastní blok: aktivní je
-otevřený, ostatní ukazují název, značku a ikonu – klepnutím se otevřou. Každý profil má:
+otevřený, ostatní ukazují název, značku a ikonu – klepnutím se otevřou. Přetažením za úchyt vlevo (⠿) změníš
+pořadí; v tom pořadí je ukazuje i seznam v horní liště (po **Uložit**). Každý profil má:
 
 - **Název** (Doma, Auto, Pěšky, Na cestě…), který se ukáže při přepínání. Necháš-li ho prázdný, profil se jmenuje
   podle své značky (např. OK1ABC-9) a ten název se mění s novým SSID nebo značkou; profily ze starších verzí ho

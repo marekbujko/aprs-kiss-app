@@ -731,6 +731,7 @@ TEXTS = {
     'profile_add': "Thêm hồ sơ",
     'profile_use': "Kích hoạt",
     'profile_remove': "Xóa",
+    'profile_drag': "Kéo để đổi thứ tự",
     'profile_active': "Hồ sơ đang dùng",
     'profiles_hint': "Hồ sơ: mỗi hồ sơ có tên, SSID, biểu tượng, chú thích và cách gửi vị trí riêng (khoảng cố định hoặc SmartBeaconing). Nhiều hồ sơ có thể dùng chung một SSID: mỗi lúc chỉ một hồ sơ hoạt động. Đổi bằng nút Kích hoạt ở đây hoặc chạm vào hô hiệu ở thanh trên; từ đó mọi thứ (vị trí, tin nhắn, terminal, trò chuyện) được gửi dưới hồ sơ đã chọn.",
     'profile_name': "Tên",

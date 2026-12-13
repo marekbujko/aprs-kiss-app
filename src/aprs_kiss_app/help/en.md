@@ -442,6 +442,8 @@ notification.
 The **callsign** (without the SSID) and your **profiles**. A new installation starts with one, made from what the
 first start asked for; **Add a profile** adds another (a copy of the active one, to change what differs). Each profile
 is a block of its own: the active one is open, the others show their name, callsign and icon – a tap opens them.
+Drag a profile by the handle at its left (⠿) to change the order; the top bar's list shows them in that order (on
+**Save**).
 Each profile has:
 
 - **Name** (Home, Mobile, Walking, En route…), shown when you switch. Left empty, the profile is named after its

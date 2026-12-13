@@ -1991,11 +1991,15 @@ class App:
                 await self.view("settings").open_station()
 
         rows: list[ft.Control] = [tile(i, p) for i, p in enumerate(items)]
+        room = max(200, int((self.page.height or 700) - 240))  # the dialog's title, buttons and margins
         if len(items) < 2:
             rows.append(ft.Text(self.t("profile_add_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT))
         self.show_dialog(ft.AlertDialog(
             title=ft.Text(self.t("profile_title")),
-            content=ft.Column(rows, tight=True, width=360, spacing=4),
+            content=ft.Column(rows, tight=True, width=360, spacing=4,
+                              # more than fit on the screen: the list scrolls (fewer: as tall as they need)
+                              height=room if len(items) * 64 + 40 > room else None,
+                              scroll=ft.ScrollMode.AUTO if len(items) * 64 + 40 > room else None),
             actions=[ft.TextButton(self.t("profile_edit"), on_click=edit),
                      ft.TextButton(self.t("cancel"), on_click=lambda _e: self.pop_dialog())],
         ))

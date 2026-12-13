@@ -383,7 +383,9 @@ class SettingsView(View):
         self._prof_base = profiles.split_call(c.callsign)[0]
         self.prof_rows: list[dict] = []
         self.prof_active = c.profile
-        self.prof_list = ft.Column(spacing=6, tight=True)
+        # in the order the top bar's picker shows them: dragged by the handle at their left to another place
+        self.prof_list = ft.ReorderableListView(spacing=6, show_default_drag_handles=False,
+                                                build_controls_on_demand=False, on_reorder=self._prof_reorder)
         for i, p in enumerate(profiles.load(c)):
             self.prof_list.controls.append(self._prof_row(p, expanded=i == c.profile))
         self.prof_add_btn = ft.OutlinedButton(t("profile_add"), icon=ft.Icons.ADD, on_click=self._prof_add)
@@ -1235,7 +1237,10 @@ class SettingsView(View):
         row["tile"] = ft.ExpansionTile(
             title=ft.Row([row["title"], row["badge"]], spacing=8, tight=True,
                          vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            subtitle=row["sub"], leading=row["pic"], expanded=expanded, maintain_state=True,
+            subtitle=row["sub"], expanded=expanded, maintain_state=True,
+            leading=ft.ReorderableDragHandle(
+                ft.Row([ft.Icon(ft.Icons.DRAG_INDICATOR, size=20, color=ft.Colors.ON_SURFACE_VARIANT), row["pic"]],
+                       spacing=4, tight=True), tooltip=t("profile_drag"), mouse_cursor=ft.MouseCursor.GRAB),
             shape=shape, collapsed_shape=shape, dense=True,
             bgcolor=ft.Colors.with_opacity(0.05, ft.Colors.ON_SURFACE),
             collapsed_bgcolor=ft.Colors.with_opacity(0.05, ft.Colors.ON_SURFACE),
@@ -1292,6 +1297,19 @@ class SettingsView(View):
         call = self.engine.config.callsign
         name = row["title"].value
         self.app.toast(self.t("profile_now", call=call if name == call else f"{name} ({call})"))
+
+    def _prof_reorder(self, e) -> None:
+        """A profile dragged to another place (the list on the screen has moved it already): the same order
+        here, kept on Save – the top bar's picker shows them so."""
+        old, new = e.old_index, e.new_index
+        if old is None or new is None or old == new:
+            return
+        active = self.prof_rows[self.prof_active] if 0 <= self.prof_active < len(self.prof_rows) else None
+        self.prof_rows.insert(new, self.prof_rows.pop(old))
+        self.prof_list.controls.insert(new, self.prof_list.controls.pop(old))
+        if active is not None:
+            self.prof_active = self.prof_rows.index(active)
+        self._prof_refresh()
 
     def _prof_remove(self, row: dict) -> None:
         if len(self.prof_rows) < 2:
