@@ -376,9 +376,11 @@ class SettingsView(View):
         self.tak_net_targets = ft.TextField(label=t("tak_net_targets"), value=c.tak_net_targets, width=440,
                                             hint_text=f"{default[0]}:{default[1]}")
         lang_index = 3 if t.language == "cs" else 2
-        # profiles: up to three SSIDs, each with its own symbol; the active one is picked in the top bar
+        # profiles: each with a name, an SSID (several may share one) and its own symbol; the active one is
+        # picked in the top bar. The rows in use and one empty one show; picking its SSID shows the next.
         items = profiles.load(c)
-        self.prof_ssid, self.prof_symbol, self.prof_comment = [], [], []
+        base_call = profiles.split_call(c.callsign)[0]
+        self.prof_name, self.prof_ssid, self.prof_symbol, self.prof_comment = [], [], [], []
         self.prof_trk_mode, self.prof_trk_min, self.prof_trk_move = [], [], []
         mins = lambda values: [ft.DropdownOption(key=str(n), text=f"{n} min") for n in values]  # noqa: E731
         rows = []
@@ -391,8 +393,12 @@ class SettingsView(View):
             sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[lang_index]} ({s[0]})") for s in SYMBOLS]
             if not any(s[0] == sym for s in SYMBOLS):
                 sym_opts.insert(0, ft.DropdownOption(key=sym, text=sym))
+            self.prof_name.append(ft.TextField(
+                label=t("profile_name"), value=(p or {}).get("name", ""), width=330, max_length=profiles.NAME_MAX,
+                hint_text=profiles.full_call(base_call, p["ssid"]) if p else None))
             self.prof_ssid.append(ft.Dropdown(label=t("ssid"), value=str(p["ssid"]) if p else "", width=330,
-                                              options=ssid_opts))
+                                              options=ssid_opts,
+                                              on_select=lambda _e, k=i: self._prof_ssid_changed(k)))
             self.prof_symbol.append(ft.Dropdown(label=t("symbol"), value=sym, width=330, options=sym_opts))
             # each profile its own position comment (the first one: the comment so far, if it has none)
             own = p.get("comment") if p else None
@@ -419,11 +425,13 @@ class SettingsView(View):
                                 tooltip=t("profile_active") if active else None)
             head = ft.Row([mark, ft.Text(t("profile_active"), weight=ft.FontWeight.BOLD, color=ft.Colors.PRIMARY,
                                          visible=active)], spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
-            rows.append(ft.Column([head, ft.Row([self.prof_ssid[i], self.prof_symbol[i]], wrap=True,
-                                                vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            rows.append(ft.Column([head, self.prof_name[i],
+                                   ft.Row([self.prof_ssid[i], self.prof_symbol[i]], wrap=True,
+                                          vertical_alignment=ft.CrossAxisAlignment.CENTER),
                                    self.prof_comment[i],
                                    ft.Row([self.prof_trk_mode[i], self.prof_trk_min[i], self.prof_trk_move[i]],
-                                          wrap=True)], spacing=8, tight=True))
+                                          wrap=True)], spacing=8, tight=True, visible=i <= len(items)))
+        self.prof_rows = rows
         self.profile_rows = ft.Column([ft.Text(t("profiles_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                                        *rows], spacing=8, tight=True)
         self.comment = ft.TextField(label=t("comment"), value=c.comment, expand=True, max_length=43,
@@ -1194,6 +1202,15 @@ class SettingsView(View):
         if update:
             self.app.update_shown()
 
+    def _prof_ssid_changed(self, i: int) -> None:
+        """A profile's SSID picked: the next empty row shows, for one more profile."""
+        if self.prof_ssid[i].value not in (None, "") and i + 1 < len(self.prof_rows):
+            self.prof_rows[i + 1].visible = True
+        call = profiles.split_call(self.call.value or self.engine.config.callsign)[0]
+        value = self.prof_ssid[i].value
+        self.prof_name[i].hint_text = profiles.full_call(call, int(value)) if value not in (None, "") else None
+        self.app.update_shown()
+
     def _prof_trk_changed(self, i: int, update: bool = True) -> None:
         smart = self.prof_trk_mode[i].value == "smart"
         self.prof_trk_min[i].visible = not smart
@@ -1470,22 +1487,20 @@ class SettingsView(View):
         """(the callsign typed, the settings as the form shows them)."""
         old = self.engine.config
         call = (self.call.value or "").strip().upper()
-        items, active, self._dup_ssid = [], 0, False
+        items, active = [], 0
         for i, (ssid_box, sym_box) in enumerate(zip(self.prof_ssid, self.prof_symbol)):
             value = ssid_box.value if i else (ssid_box.value or "0")
             if value in (None, ""):
                 continue
-            if any(p["ssid"] == int(value) for p in items):
-                self._dup_ssid = True
-                continue
             if i == old.profile:
                 active = len(items)
-            items.append({"ssid": int(value), "symbol": sym_box.value or "/-",
+            items.append({"name": (self.prof_name[i].value or "").strip(),
+                          "ssid": int(value), "symbol": sym_box.value or "/-",
                           "comment": (self.prof_comment[i].value or "").strip(),
                           "tracker_mode": self.prof_trk_mode[i].value or "fixed",
                           "tracker_minutes": int(self.prof_trk_min[i].value or 2),
                           "tracker_profile": self.prof_trk_move[i].value or "car"})
-        one = len(items) == 1 and not old.profiles  # never had profiles: stays so
+        one = len(items) == 1 and not old.profiles and not items[0]["name"]  # never had profiles: stays so
         data = {
             **old.to_dict(),
             "tnc_enabled": bool(self.tnc_enabled.value),
@@ -1652,10 +1667,6 @@ class SettingsView(View):
             self.app.update_shown()
             return False
         self.error.value = ""
-        if self._dup_ssid:
-            self.error.value = self.t("profile_dup")
-            self.app.update_shown()
-            return False
         if not call:  # the one thing that is needed
             self.error.value = self.t("call_required")
             await self.require_call()

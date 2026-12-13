@@ -27,8 +27,8 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 
 ## The top bar
 
-- **Your callsign** with the active profile's icon. A tap switches the profile (up to three SSIDs, each with its own
-  icon, comment and tracker) – from then on everything goes out under it.
+- **Your callsign** with the active profile's icon. A tap switches the profile (up to eight, each with its own name,
+  SSID, icon, comment and tracker) – from then on everything goes out under it.
 - **TNC, IS and GPS lamps** are green when they work. A tap (on a computer, the mouse over them) tells their state.
   IS turns red for a second when something goes to the internet.
 - **The position button**: a **tap sends your position** at once (by radio when transmitting is on, over the
@@ -438,16 +438,19 @@ notification.
 
 ## Settings › Station
 
-The **callsign** (without the SSID) and up to three **profiles**. Each profile has:
+The **callsign** (without the SSID) and up to eight **profiles**. Each profile has:
 
-- **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…); the 2nd and 3rd can be *— unused*.
+- **Name** (Home, Mobile, Walking, En route…), shown when you switch. Without one, the profile shows its callsign.
+- **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…); all but the first can be *— unused*.
+  Picking the SSID of the last one shown brings up the next. Several profiles may share an SSID: only one is active at
+  a time, so to others you stay the same station and only the icon, comment and beacons change.
 - **Icon (APRS symbol)** shown on the maps of others.
 - **Comment** sent with the position (up to 43 characters).
 - **When to send the position** for the tracker: *Fixed interval* (**Every** N minutes) or *Smart (SmartBeaconing)*
   by how you travel (**I travel**: on foot, by bike, by car) – more often when moving fast or turning.
 
 The active profile is marked; switch it by tapping your callsign in the top bar. From then on everything (position,
-messages, terminal, chat) goes out under its SSID.
+messages, terminal, chat) goes out under its SSID. Messages, conversations and heard stations stay as they were.
 
 ## Settings › My Location
 

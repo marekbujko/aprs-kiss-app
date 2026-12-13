@@ -1949,7 +1949,7 @@ class App:
         return {c.strip().upper() for c in self.engine.config.tracked_callsigns.replace(" ", ",").split(",")
                 if c.strip()}
 
-    # ─── profiles: one callsign, up to three SSIDs with their own symbol ─────
+    # ─── profiles: one callsign, several named profiles with their own SSID and symbol ─────
 
     def _pick_profile(self, _e=None) -> None:
         conf = self.engine.config
@@ -1961,10 +1961,12 @@ class App:
         def tile(i: int, p: dict) -> ft.Control:
             pic, name, _known = symbol_info(p["symbol"][:1], p["symbol"][1:], self.t.language)
             active = i == conf.profile
+            call = profiles.full_call(base, p["ssid"])
+            what = name or p["symbol"]
             return ft.ListTile(
-                leading=ft.Text(pic, size=26), title=ft.Text(profiles.full_call(base, p["ssid"]),
+                leading=ft.Text(pic, size=26), title=ft.Text(profiles.label(p, base),
                                                              weight=ft.FontWeight.BOLD if active else None),
-                subtitle=ft.Text(name or p["symbol"]),
+                subtitle=ft.Text(f"{call} · {what}" if p.get("name") else what),
                 trailing=ft.Icon(ft.Icons.CHECK_CIRCLE, color=ft.Colors.PRIMARY) if active else None,
                 selected=active, on_click=lambda _e, i=i: self.page.run_task(self._use_profile, i),
             )
@@ -1996,7 +1998,9 @@ class App:
         await self.apply_config(new)
         if settings and self.current_key == "settings":
             self.select("settings", force=True)
-        self.toast(self.t("profile_now", call=new.callsign))
+        active = profiles.load(new)[new.profile]
+        self.toast(self.t("profile_now", call=f"{active['name']} ({new.callsign})" if active.get("name")
+                          else new.callsign))
 
     # ─── on a phone: driving with the tracker off - offer to switch it on ─────
 

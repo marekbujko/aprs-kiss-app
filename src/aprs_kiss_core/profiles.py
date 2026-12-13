@@ -1,10 +1,11 @@
-"""Station profiles: one callsign, up to three SSIDs, each with its own symbol (OK1ABC-9 a car,
-OK1ABC-7 a handheld, OK1ABC a house). One is active: everything goes out under it (position,
-messages, terminal, chat, …). The active one is also in `callsign` and `symbol`, so the rest of the
-app does not need to know about profiles.
+"""Station profiles: one callsign, up to MAX profiles, each with a name, an SSID and its own symbol
+(Home OK1ABC with a house, Mobile OK1ABC-9 a car, Walking OK1ABC-9 a person). Several may share an SSID:
+only one is active at a time, so they never send together, and to others switching between them only
+changes what the profile changes. The active one's SSID and symbol are also in `callsign` and `symbol`,
+so the rest of the app does not need to know about profiles.
 
-Stored in Config.profiles as JSON: [{"ssid": 9, "symbol": "/>", "comment": "…"}, …], the active one in
-Config.profile. Each profile has its own position comment and tracker way (fixed interval or SmartBeaconing,
+Stored in Config.profiles as JSON: [{"name": "Mobile", "ssid": 9, "symbol": "/>", "comment": "…"}, …], the
+active one in Config.profile. A profile without a name shows its callsign. Each profile has its own position comment and tracker way (fixed interval or SmartBeaconing,
 how we move); settings saved before start with what was in use then.
 """
 
@@ -17,8 +18,9 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from .config import Config
 
-MAX = 3
+MAX = 8
 COMMENT_MAX = 43
+NAME_MAX = 20
 # what each profile has of its own besides the SSID and symbol (the tracker's interval when standing
 # still stays one for all): the position comment, fixed interval or SmartBeaconing, and how we move
 OWN = ("comment", "tracker_mode", "tracker_minutes", "tracker_profile")
@@ -45,15 +47,16 @@ def load(conf: Config) -> list[dict[str, Any]]:
         raw = json.loads(conf.profiles) if conf.profiles else []
     except ValueError:
         raw = []
-    seen = set()
     for p in raw if isinstance(raw, list) else []:
         try:
             ssid, symbol = int(p.get("ssid", 0)), str(p.get("symbol") or "/-")
         except (TypeError, ValueError, AttributeError):
             continue
-        if 0 <= ssid <= 15 and ssid not in seen and len(symbol) == 2:
-            seen.add(ssid)
+        if 0 <= ssid <= 15 and len(symbol) == 2:
             item = {"ssid": ssid, "symbol": symbol}
+            name = p.get("name").strip()[:NAME_MAX] if isinstance(p.get("name"), str) else ""
+            if name:
+                item = {"name": name, **item}
             if isinstance(p.get("comment"), str):
                 item["comment"] = p["comment"][:COMMENT_MAX]
             if p.get("tracker_mode") in TRACKER_MODES:
@@ -69,8 +72,17 @@ def load(conf: Config) -> list[dict[str, Any]]:
 
 
 def dump(items: list[dict[str, Any]]) -> str:
-    return json.dumps([{"ssid": int(p["ssid"]), "symbol": p["symbol"], **{k: p[k] for k in OWN if k in p}}
-                       for p in items[:MAX]], ensure_ascii=False)
+    out = []
+    for p in items[:MAX]:
+        name = (p.get("name") or "").strip()[:NAME_MAX]
+        out.append({**({"name": name} if name else {}), "ssid": int(p["ssid"]), "symbol": p["symbol"],
+                    **{k: p[k] for k in OWN if k in p}})
+    return json.dumps(out, ensure_ascii=False)
+
+
+def label(p: dict[str, Any], base: str) -> str:
+    """What a profile is called: its name, or (none given, as in settings from before names) its callsign."""
+    return p.get("name") or full_call(base, int(p["ssid"]))
 
 
 def normalize(conf: Config) -> None:
