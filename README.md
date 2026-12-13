@@ -156,9 +156,10 @@ Everything in the [CHANGELOG](CHANGELOG.md).
 - **Warnings ahead while the tracker runs** (off until you switch them on): **warnings** and
   **other moving stations** (going your way, coming towards you or crossing) in a lobe ahead of you –
   long and narrow when you drive fast, wide in town, never behind; a bubble and a sound.
-- **Profiles**: up to three SSIDs of your callsign, each with its own symbol (car, handheld, home), comment
-  and tracker way; the top bar shows the active one's symbol next to the callsign, a tap on it switches –
-  position, messages, terminal, everything goes under it.
+- **Profiles**: as many as you like (Home, Mobile, En Route…), each with its own name, SSID (several may share
+  one), symbol, comment, way of sending your position (by hand, beacon, tracker or SmartBeaconing), position
+  (fixed or GPS) and format (plain, compressed, Mic-E with its status); the top bar shows the active one's symbol
+  and name, a tap on it switches – position, messages, terminal, everything goes under it.
 - **APRS-IS**: one switch sends your position (now, regular, tracker) and messages over the internet too;
   with transmitting off it all goes over the internet only.
 - **Mic-E**: the position shorter on air, with a status – and **EMERGENCY** (asked first, a red SOS in the top
@@ -298,6 +299,8 @@ Everything in the [CHANGELOG](CHANGELOG.md).
 - **Backup and restore** (Settings › Backup and restore): everything the app keeps in one zip; on a computer saved
   where you say or **once a day by itself** into a folder (a cloud or NAS folder), keeping the newest; a phone offers
   it to download. Restoring checks it, asks and starts the app again with its data – also from a computer to a phone.
+  **Erase everything and start over** (with a warning and a word to type) starts the app as if new; the setup
+  assistant can also be run again from Settings › Station.
 - **After the start** (computers and the Raspberry Pi, Settings › App): as it was left, or straight into the
   **tracker**, the **digipeater**, the **iGate**, both, or **BBS SERVER** – or for one run `aprs-kiss --start digi`
   (also `aprs-kiss-server`, e.g. in a systemd unit).

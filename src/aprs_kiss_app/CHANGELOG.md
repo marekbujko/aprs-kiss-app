@@ -4,6 +4,30 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## 2.12.2 – 2026-12-13 (beta)
+
+- **Station profiles** (#79, #96, #98, William McKeehan): each profile has a **name** (Home, Mobile, En Route…),
+  several may share an **SSID** (only one is active at a time), and there can be **as many as you like**, in the
+  order you drag them to. The top bar shows the active profile's name with its callsign-SSID under it.
+- **Each profile sends its own way**: *Sends my position* – only when I send it, a beacon every N minutes, the
+  tracker at a fixed interval or with SmartBeaconing; *My position from* – a fixed position (typed in or picked on
+  the map) or the GPS; the **position format** (plain, compressed, Mic-E) with its **Mic-E status**. Switching to a
+  profile starts or stops the tracker as it says; the position button in the top bar still does in between.
+  **Mic-E EMERGENCY** is one switch for all profiles and stays on across a switch until it is ended.
+  *Settings › My Location* now holds only the GPS and the privacy settings.
+- Settings saved before carry over: every profile starts with what was in use so far, named after its
+  callsign-SSID. A profile from before with the beacon on becomes a *Beacon* profile, so switching to it stops a
+  running tracker.
+- **First start** (#97, William McKeehan): the app's logo behind its dialogs, one dialog at a time without a flash
+  of the one before, and the assistant scrolls on a short screen (a phone with its keyboard up).
+- **Run the setup assistant again**: *Settings › Station*, filled in with what is set now.
+- **Erase everything and start over** (*Settings › Backup and restore*, at the bottom): all settings, profiles,
+  messages and history erased, the app starts as if new. It says what will be lost and wants a word typed
+  (ERASE, or the word in your language) first; the offline maps stay, and what it erased is kept once more in
+  before-restore.zip. Not on the station server.
+- The assistant closed any other way (e.g. Android's back gesture) no longer leaves only the logo on screen.
+- **About**: co-authors Russell KV4S and William McKeehan KI4HDU.
+
 ## 2.12.1 – 2026-12-13 (beta)
 
 - **Map trails in colour** (#94, William McKeehan): every station's trail has a colour of its own, chosen from its

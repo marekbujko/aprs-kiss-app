@@ -20,7 +20,7 @@ from aprs_kiss_core.aprsis import licence_confirmed
 from aprs_kiss_core.config import Config, is_placeholder_call
 from aprs_kiss_core.startmode import MODES as START_MODES
 
-from .. import distribution, i18n, manual, offline_map, tak_iconset, theme
+from .. import distribution, i18n, manual, offline_map, tak_iconset, theme, wizard
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
 from ..symbols import SYMBOLS, symbol_info
@@ -136,7 +136,7 @@ def _plain(text: str) -> str:
 
 
 # what a block says: titles, labels, hints, the choices of its lists, its texts (not what was typed in)
-_WORDS = ("label", "hint_text", "helper", "tooltip", "text")
+_WORDS = ("label", "hint_text", "helper", "tooltip", "text", "content")  # content: a button's text
 _INSIDE = ("content", "controls", "title", "subtitle", "leading", "trailing", "options", "label", "helper")
 
 
@@ -647,7 +647,10 @@ class SettingsView(View):
                 self.intro,
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
                 tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
-                station := _section(t("station"), ft.Icons.PERSON_PIN_CIRCLE, ft.Row([self.call]), self.profile_rows,
+                station := _section(t("station"), ft.Icons.PERSON_PIN_CIRCLE,
+                         ft.Row([self.call, ft.TextButton(t("wiz_again"), icon=ft.Icons.AUTO_FIX_HIGH,
+                                                          on_click=lambda _e: wizard.show(self.app))],
+                                wrap=True, vertical_alignment=ft.CrossAxisAlignment.CENTER), self.profile_rows,
                          ft.Row([self.comment]), ft.Divider(height=8), self.sos,
                          ft.Text(t("mice_sos_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                          expanded=first),

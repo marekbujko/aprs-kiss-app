@@ -9,6 +9,7 @@ import os
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
+        "wiz_again": "Run the setup assistant again", "reset_title": "Erase everything and start over", "reset_hint": "Erases all settings, profiles, messages and history; the app then starts as if new (language, the warning, the setup assistant). The offline maps stay.", "reset_warn": "You will lose everything you have set up – callsign, profiles, TNC, APRS-IS and all the other settings – and all messages, heard stations and history. This cannot be undone. If you may want it back, save a backup first (Save above).", "reset_type": "To confirm, type {word}", "reset_word": "ERASE", "reset_go": "Erase everything",
         "about_mesnet": "MesNet protocol specification (by IA5KRO)",
         "mesnet": "MesNet",
         "mn_disclaimer": "An independent implementation, written from the MesNet technical manual: not developed or endorsed by IA5KRO. Compatibility with HAM Radio Control is provided as is, without any guarantee. MesNet and HAM Radio Control are by IA5KRO Alessandro.", "mn_hf_tip": "On HF: with adaptive speed, HAM Radio Control sends CQ and group messages at 62 Bd and starts at 62 Bd with a station not heard for an hour – a TNC receives neither. Its users should fix the speed at 300 Bd (for the chat with you and for CQ and groups). FM is not affected.",
@@ -256,6 +257,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_data": "Settings and history",
     },
     "cs": {
+        "wiz_again": "Spustit průvodce znovu", "reset_title": "Vše smazat a začít znovu", "reset_hint": "Smaže všechna nastavení, profily, zprávy a historii; aplikace pak začne jako nová (jazyk, upozornění, průvodce). Offline mapy zůstanou.", "reset_warn": "Přijdeš o vše, co máš nastavené – značku, profily, TNC, APRS-IS a všechna ostatní nastavení – i o všechny zprávy, slyšené stanice a historii. Nejde to vrátit. Pokud to budeš chtít zpět, nejdřív si ulož zálohu (výše).", "reset_type": "Pro potvrzení napiš {word}", "reset_word": "SMAZAT", "reset_go": "Vše smazat",
         "about_mesnet": "Specifikace protokolu MesNet (od IA5KRO)",
         "mesnet": "MesNet",
         "mn_disclaimer": "Nezávislá implementace podle technického manuálu MesNet: IA5KRO ji nevyvíjel ani neschválil. Kompatibilita s HAM Radio Control je bez jakékoli záruky. MesNet a HAM Radio Control jsou dílem IA5KRO Alessandra.", "mn_hf_tip": "Na KV: s adaptivní rychlostí posílá HAM Radio Control CQ a zprávy do skupin na 62 Bd a se stanicí neslyšenou hodinu začíná na 62 Bd – TNC nepřijme ani jedno. Jeho uživatelé by měli nastavit pevných 300 Bd (pro chat s tebou i pro CQ a skupiny). FM se to netýká.",

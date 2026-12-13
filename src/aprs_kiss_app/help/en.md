@@ -5,7 +5,8 @@
 On the first start an **assistant** sets up the basics in four steps: the callsign, the position (coordinates, a
 locator, a place picked on the map or a GPS), the connection (APRS-IS over the internet with a server suggested for
 your region, a TNC, or both) and the **TX** button: the app transmits by radio only while TX in the top right corner
-is on (it is off after every start). *Skip* leaves it all to Settings, as below.
+is on (it is off after every start). *Skip* leaves it all to Settings, as below. Later the assistant can be run
+again from *Settings › Station › Run the setup assistant again*.
 Moving from another computer or phone? The first step has **Restore from a backup…** – settings, messages and
 everything else come back.
 
@@ -669,6 +670,11 @@ cloud or NAS folder is best) and keeps the newest (*Keep the newest*, 0 = all); 
 beside it, and when the last one was made under it. **On a phone**: *Download a backup* offers the zip to save
 (Downloads, a cloud drive). *Restore from a backup…* checks it, asks, and starts the app again with the backup's data;
 what it replaced stays in before-restore.zip in the data folder. A computer's backup restores on a phone and back.
+
+**Erase everything and start over** (at the bottom) erases all settings, profiles, messages and history, and the
+app starts as if new: the language, the warning and the assistant. It warns what will be lost and wants a word
+typed (ERASE) before it does it; save a backup first if you may want it back. The offline maps stay, and the data
+it erased is kept once more in before-restore.zip in the data folder. Not on the station server (others use it).
 
 ## Settings › App
 

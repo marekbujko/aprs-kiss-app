@@ -321,6 +321,7 @@ SECTION = {"tnc": 152, "station": 214, "privacy": 279, "gps": 343, "tracker": 40
            "telemetry": 600, "vara": 664, "tak": 728, "bbs": 792, "maps": 856}
 
 
+ERASE_AT = (256, 675)  # where the Erase button is after the search (x, y)
 SEARCH_Y = 90  # the search box above the blocks (its whole width)
 
 
@@ -515,6 +516,20 @@ async def desktop(lang, theme, only):
             await b.click(700, SEARCH_Y, 1)
             await b.type("heslo" if cs else "password", 2)
             await b.shot(out("settings-search", lang, theme))
+        if want("settings-erase"):  # Backup › Erase everything: the warning, a word to type
+            await open_settings(b)
+            await b.click(700, SEARCH_Y, 1)
+            await b.type("smazat" if cs else "erase", 2)
+            await b.scroll(700, 500, 1200)
+            await b.shot(out("settings-erase-find", lang, theme))
+            if ERASE_AT:
+                await b.click(*ERASE_AT, 2)
+                await b.shot(out("settings-erase", lang, theme))
+                if os.environ.get("SHOTS_ERASE"):  # the data is a temporary folder: erase it for real
+                    await b.type("smazat" if cs else "erase", 1)
+                    await b.shot(out("settings-erase-typed", lang, theme))
+                    await b.key("Enter", 8)
+                    await b.shot(out("settings-erase-after", lang, theme))
         if want("bbs-confirm"):
             await b.click(52, RAIL["bbs"], 2)
             await b.click(190, 96, 2)

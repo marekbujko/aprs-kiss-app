@@ -1,6 +1,7 @@
 NAME = '中文（简体）'
 
 TEXTS = {
+    "wiz_again": "重新运行设置向导", "reset_title": "全部清除并重新开始", "reset_hint": "清除所有设置、配置文件、消息和历史；应用随后像新安装一样启动（语言、警告、设置向导）。离线地图会保留。", "reset_warn": "你将失去所有已设置的内容——呼号、配置文件、TNC、APRS-IS 及其他所有设置——以及所有消息、收听到的电台和历史。此操作无法撤销。如果之后可能想恢复，请先保存备份（见上方）。", "reset_type": "请输入 {word} 以确认", "reset_word": "清除", "reset_go": "全部清除",
     "tnc_init": "进入 KISS 的命令（每行一条）", "tnc_init_preset": "旧型 TNC", "tnc_init_none": "无（始终处于 KISS）", "tnc_exit_kiss": "断开时退出 KISS 模式", "tnc_init_hint": "适用于以命令模式启动的硬件 TNC（MFJ、AEA、Kantronics）：每次连接时，在 KISS 之前以文本发送这些命令。已处于 KISS 的 TNC 会忽略它们。对于始终处于 KISS 的 TNC 和电台请留空。",
     "tnc_usb_recover": "USB 掉线后恢复 TNC", "tnc_usb_recover_hint": "Raspberry Pi：当 TNC 从 USB 上消失（常在发射之后，电缆中有射频），30 秒后重置 USB 控制器；如果一分钟后仍未恢复，Pi 将重启——每 30 分钟最多一次，且仅在应用启动后 TNC 曾正常工作时。", "pi_reboot": "立即重启 Raspberry Pi", "pi_reboot_text": "Raspberry Pi 正在重启：电台、网页和显示屏大约一分钟后恢复。", "pi_reboot_yes": "重启", "pi_rebooting": "正在重启 Raspberry Pi…", "pi_reboot_failed": "无法重启：{err}。请重新运行 Raspberry Pi 安装程序（它允许重启）。",
     "about_mesnet": "MesNet 协议规范（IA5KRO）",

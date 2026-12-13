@@ -114,6 +114,8 @@ class Wizard:
             title=ft.Text(t("wiz_title"), text_align=ft.TextAlign.CENTER),
             content=ft.Container(ft.Column([self.counter, self.body, self.error], tight=True, spacing=10), width=460),
             actions=[ft.TextButton(t("wiz_skip"), on_click=self._skip), self.back, self.next],
+            # closed any way at all (also e.g. Android's back gesture): the screens show, never the splash alone
+            on_dismiss=lambda _e: self._uncover(),
         )
         self._pos_changed(update=False)
         self._net_changed(update=False)
@@ -269,6 +271,9 @@ class Wizard:
         self.next.disabled = True  # one tap: saving restarts the radio side, it takes a moment
         self.app.page.update()
         self.app.page.run_task(self._finish)
+
+    def _uncover(self) -> None:
+        self.app.uncover()
 
     def _skip(self, _e) -> None:
         self.app.close_dialog(self.dialog)

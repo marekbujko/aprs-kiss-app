@@ -79,6 +79,19 @@ class BackupTest(unittest.TestCase):
         before = self.names((self.data / backup.BEFORE).read_bytes())
         self.assertIn("new.json", before)  # what the restore replaced, kept
 
+    def test_erase_everything(self):
+        manifest = backup.stage_reset(self.data, "2.0")
+        self.assertTrue(manifest["reset"])
+        self.assertTrue(backup.pending(self.data))
+        backup.apply_pending(self.data)
+        for gone in ("config.json", "state.json", "bbs/bbs.toml", "bbs/messages/1.txt"):
+            self.assertFalse((self.data / gone).exists(), gone)
+        self.assertTrue((self.data / "maps/cz.mbtiles").exists())  # the offline maps stay
+        self.assertFalse(backup.pending(self.data))
+        kept = self.names((self.data / backup.BEFORE).read_bytes())  # one last copy of what was erased
+        self.assertIn("config.json", kept)
+        self.assertIn("bbs/messages/1.txt", kept)
+
     def test_not_ours_or_unsafe(self):
         with self.assertRaises(backup.BackupError):
             backup.inspect(b"not a zip")
@@ -95,6 +108,16 @@ class BackupTest(unittest.TestCase):
             with self.assertRaises(backup.BackupError, msg=bad):
                 backup.stage(self.data, buf.getvalue())
         self.assertFalse(backup.pending(self.data))
+
+
+class EraseWordTest(unittest.TestCase):
+    def test_typed(self):
+        from aprs_kiss_app.backup_ui import typed_ok
+        self.assertTrue(typed_ok("smazat", "SMAZAT"))
+        self.assertTrue(typed_ok(" VYMAZAT ", "VYMAZAŤ"))  # without the accent
+        self.assertTrue(typed_ok("erase", "清除"))  # the English word in any language
+        self.assertFalse(typed_ok("", "SMAZAT"))
+        self.assertFalse(typed_ok("SMAZ", "SMAZAT"))
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ import asyncio
 import datetime as dt
 import logging
 import time
+import unicodedata
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -89,7 +90,7 @@ class BackupSection:
         restore = ft.OutlinedButton(t("backup_restore"), icon=ft.Icons.SETTINGS_BACKUP_RESTORE, on_click=self._restore)
         if self.app.mobile:
             return [hint, ft.Row([ft.FilledButton(t("backup_download"), icon=ft.Icons.DOWNLOAD, on_click=self._download),
-                                  restore], wrap=True), self.status]
+                                  restore], wrap=True), self.status, *self._erase_controls()]
         self._show_last()
         return [
             hint,
@@ -103,7 +104,19 @@ class BackupSection:
                     ft.TextButton(t("backup_open"), icon=ft.Icons.FOLDER, on_click=self._open)], wrap=True),
             self.last,
             ft.Text(t("backup_auto_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+            *self._erase_controls(),
         ]
+
+    def _erase_controls(self) -> list[ft.Control]:
+        """At the very bottom: erase everything and start as if new (not on the station server: others use it)."""
+        if self.app.shared_station():
+            return []
+        t = self.t
+        return [ft.Divider(height=16),
+                ft.Text(t("reset_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                ft.OutlinedButton(t("reset_title"), icon=ft.Icons.DELETE_FOREVER, style=ft.ButtonStyle(
+                    color=ft.Colors.ERROR, side=ft.BorderSide(1, ft.Colors.ERROR)),
+                    on_click=lambda _e: erase(self.app))]
 
     # ─── helpers ──────────────────────────────────────────────────────────
 
@@ -243,3 +256,55 @@ async def restore(app: App, say=None) -> None:
         actions=[ft.TextButton(t("cancel"), on_click=lambda _e: app.pop_dialog()),
                  ft.FilledButton(t("backup_restore_go"), icon=ft.Icons.SETTINGS_BACKUP_RESTORE, on_click=go)],
     ))
+
+
+def erase(app: App) -> None:
+    """Erase everything and start over: asks, says what is lost, and wants a word typed before it does it."""
+    t = app.t
+    word = t("reset_word")
+    typed = ft.TextField(label=t("reset_type", word=word), width=320, autofocus=True,
+                         capitalization=ft.TextCapitalization.CHARACTERS)
+    go = ft.FilledButton(t("reset_go"), icon=ft.Icons.DELETE_FOREVER, disabled=True)
+    red = ft.ButtonStyle(bgcolor=ft.Colors.ERROR, color=ft.Colors.ON_ERROR)
+
+    def changed(_e) -> None:
+        ok = typed_ok(typed.value, word)
+        # red only once it can be pressed: a fixed colour would make it look ready while it is not
+        go.disabled, go.style = not ok, red if ok else None
+        go.update()
+
+    async def do(_e) -> None:
+        if not typed_ok(typed.value, word):
+            return
+        app.pop_dialog()
+        try:
+            await asyncio.to_thread(backup.stage_reset, app.folder, VERSION)
+        except OSError as err:
+            app.toast(str(err), error=True)
+            return
+        _LOGGER.warning("Everything erased: the app starts as if new")
+        try:
+            await app.restart()
+        except Exception:  # noqa: BLE001 - it is erased at the next start anyway
+            _LOGGER.exception("Restart after erasing failed")
+            app.toast(t("backup_restart_needed"), seconds=30)
+
+    typed.on_change = changed
+    typed.on_submit = do
+    go.on_click = do
+    app.show_dialog(ft.AlertDialog(
+        modal=True,
+        icon=ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, size=36, color=ft.Colors.ERROR),
+        title=ft.Text(t("reset_title"), text_align=ft.TextAlign.CENTER),
+        content=ft.Column([ft.Text(t("reset_warn"), color=ft.Colors.ERROR), typed], tight=True, spacing=14, width=480),
+        actions=[ft.TextButton(t("cancel"), on_click=lambda _e: app.pop_dialog()), go],
+    ))
+
+
+def _plain(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).strip().casefold()
+
+
+def typed_ok(value: str | None, word: str) -> bool:
+    """The word typed, accents or not; ERASE also does in every language (a keyboard without its letters)."""
+    return _plain(value or "") in (_plain(word), "erase")

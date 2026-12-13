@@ -140,6 +140,12 @@ class ClosingTest(unittest.TestCase):
         self.assertTrue(self.app.screens.visible)  # the app shows once the assistant is skipped
         self.assertFalse(self.app.splash.visible)
 
+    def test_dismissed_another_way(self):
+        # e.g. Android's back gesture: never the splash alone with no way on
+        self.wiz.dialog.on_dismiss(None)
+        self.assertFalse(self.app.covered)
+        self.assertTrue(self.app.screens.visible)
+
 
 if __name__ == "__main__":
     unittest.main()

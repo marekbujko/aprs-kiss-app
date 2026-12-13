@@ -115,6 +115,11 @@
   </requires>
 
   <releases>
+    <release version="2.12.2" date="2026-12-13" type="development">
+      <description>
+        <p>Station profiles with names, shared SSIDs and no limit; each profile with its own way of sending, position and Mic-E status; a calmer first start; the setup assistant can be run again, and everything can be erased to start over.</p>
+      </description>
+    </release>
     <release version="2.12.1" date="2026-12-13" type="development">
       <description>
         <p>Map trails in colour, faded trails dashed and a Track box; position from gpsd; macOS, iPhone and iPad in everyday use.</p>

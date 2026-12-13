@@ -5,7 +5,7 @@
 Při prvním spuštění provede základním nastavením **průvodce** ve čtyřech krocích: značka, poloha (souřadnice, lokátor,
 výběr na mapě nebo GPS), připojení (internet APRS-IS s doporučeným serverem, TNC nebo obojí) a tlačítko **TX**: přes
 rádio aplikace vysílá, jen když je TX vpravo nahoře zapnuté (po startu je vypnuté). *Přeskočit* nechá vše na
-Nastavení, jak je popsáno níž.
+Nastavení, jak je popsáno níž. Později jde průvodce spustit znovu v *Nastavení › Stanice › Spustit průvodce znovu*.
 Přecházíš z jiného počítače nebo telefonu? Už v prvním kroku je **Obnovit ze zálohy…** – vrátí nastavení, zprávy i
 vše ostatní.
 
@@ -653,6 +653,11 @@ složky (třeba do cloudu nebo na NAS) a nechá nejnovější (*Nechat nejnověj
 a *Otevřít složku*, pod tím kdy vznikla poslední. **Na telefonu**: *Stáhnout zálohu* nabídne zip k uložení (Stažené,
 cloudový disk). *Obnovit ze zálohy…* zálohu zkontroluje, zeptá se a aplikaci spustí znovu už s daty ze zálohy; to,
 co nahradila, zůstane v before-restore.zip ve složce s daty. Zálohu z počítače jde obnovit i v telefonu a naopak.
+
+**Vše smazat a začít znovu** (úplně dole) smaže všechna nastavení, profily, zprávy a historii a aplikace začne jako
+nová: jazyk, upozornění a průvodce. Upozorní, o co přijdeš, a než něco smaže, chce napsat slovo (SMAZAT); pokud to
+můžeš chtít zpět, ulož si nejdřív zálohu. Offline mapy zůstanou a smazaná data se ještě jednou uloží do
+before-restore.zip ve složce s daty. Na serveru stanice není (používají ho i další).
 
 ## Nastavení › Aplikace
 

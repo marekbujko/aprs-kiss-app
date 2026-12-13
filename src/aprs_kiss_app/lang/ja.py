@@ -1,6 +1,7 @@
 NAME = '日本語'
 
 TEXTS = {
+    "wiz_again": "セットアップアシスタントをもう一度実行", "reset_title": "すべて消去して最初から", "reset_hint": "すべての設定、プロファイル、メッセージ、履歴を消去し、アプリを新規のように起動します（言語、注意事項、アシスタント）。オフライン地図は残ります。", "reset_warn": "設定したものすべて――コールサイン、プロファイル、TNC、APRS-IS、その他すべての設定――と、すべてのメッセージ、受信した局、履歴が失われます。元に戻せません。後で戻したいかもしれない場合は、先にバックアップを保存してください（上）。", "reset_type": "確認のため {word} と入力してください", "reset_word": "消去", "reset_go": "すべて消去",
     "tnc_init": "KISS に入るコマンド（1 行に 1 つ）", "tnc_init_preset": "古い TNC", "tnc_init_none": "なし（常に KISS）", "tnc_exit_kiss": "切断時に KISS モードを終了する", "tnc_init_hint": "コマンドモードで起動するハードウェア TNC（MFJ、AEA、Kantronics）向け：接続のたびに KISS の前にテキストとして送信します。すでに KISS の TNC は無視します。常に KISS の TNC や無線機では空のままにしてください。",
     "tnc_usb_recover": "USB 切断後に TNC を復旧", "tnc_usb_recover_hint": "Raspberry Pi：TNC が USB から消えたとき（送信後に多い、ケーブルへの RF）、30 秒後に USB コントローラーをリセットし、1 分後もまだ戻らなければ Pi を再起動します – 30 分に 1 回まで、アプリ起動後に TNC が一度動作していた場合のみ。", "pi_reboot": "Raspberry Pi を今すぐ再起動", "pi_reboot_text": "Raspberry Pi を再起動します：局、Web、ディスプレイは約 1 分で戻ります。", "pi_reboot_yes": "再起動", "pi_rebooting": "Raspberry Pi を再起動しています…", "pi_reboot_failed": "再起動できませんでした：{err}。Raspberry Pi 用インストーラーをもう一度実行してください（再起動を許可します）。",
     "about_mesnet": "MesNet プロトコル仕様（IA5KRO）",

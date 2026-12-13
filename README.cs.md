@@ -154,9 +154,10 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
 - **Upozornění před vámi, když běží tracker** (vypnutá, dokud je nezapnete): **výstrahy**
   a **jiné jedoucí stanice** (jedou stejným směrem, proti vám, nebo křižují) v laloku před vámi – při
   rychlé jízdě dlouhém a úzkém, ve městě širokém, nikdy za vámi; bublina a zvuk.
-- **Profily**: až tři SSID vaší značky, každé s vlastní ikonou (auto, ručka, domov), komentářem a způsobem
-  trackeru; horní lišta ukazuje vedle značky ikonu aktivního profilu, klepnutím se přepne – poloha, zprávy,
-  terminál, vše jde pod ním.
+- **Profily**: kolik chcete (Doma, Auto, Na cestě…), každý s vlastním jménem, SSID (víc profilů může mít stejné),
+  ikonou, komentářem, způsobem vysílání polohy (ručně, maják, tracker nebo SmartBeaconing), polohou (pevná nebo
+  GPS) a formátem (obyčejný, komprimovaný, Mic-E se statusem); horní lišta ukazuje ikonu a jméno aktivního
+  profilu, klepnutím se přepne – poloha, zprávy, terminál, vše jde pod ním.
 - **APRS-IS**: jedním přepínačem se poloha (teď, pravidelně, tracker) i zprávy posílají i přes internet;
   s vypnutým vysíláním jde vše jen přes internet.
 - **Mic-E**: poloha kratší ve vysílání, se stavem – i **NOUZE (EMERGENCY)** (s potvrzením, červené SOS v horní
@@ -291,7 +292,8 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
 - **Záloha a obnova** (Nastavení › Záloha a obnova): vše, co si aplikace pamatuje, v jednom zipu; na počítači
   uložená, kam řeknete, nebo **jednou denně sama** do složky (v cloudu, na NASu) s ponecháním nejnovějších; telefon
   ji nabídne ke stažení. Obnova zálohu zkontroluje, zeptá se a spustí aplikaci znovu s jejími daty – i z počítače
-  do telefonu.
+  do telefonu. **Vše smazat a začít znovu** (s upozorněním a slovem k napsání) spustí aplikaci jako novou;
+  průvodce jde spustit znovu i z Nastavení › Stanice.
 - **Po spuštění** (počítač a Raspberry Pi, Nastavení › Aplikace): jak to bylo naposledy, nebo rovnou **tracker**,
   **digipeater**, **iGate**, obojí, nebo **BBS SERVER** – případně pro jedno spuštění `aprs-kiss --start digi`
   (i `aprs-kiss-server`, třeba v jednotce systemd).
