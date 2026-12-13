@@ -6,8 +6,8 @@ Aplikace zatím není v App Storu. Vyzkoušet ji ale můžeš hned: počítač j
 nahraje do telefonu. S bezplatným Apple ID vydrží **7 dní**, pak ji stačí obnovit jedním kliknutím. Zabere to
 asi 15 minut.
 
-**Hledáme testery:** iOS verze se sestavuje, ale na skutečném iPhonu ji ještě nikdo nezkoušel. Napiš prosím,
-jak to dopadlo, do [issues](https://github.com/michalsiman/aprs-kiss-app/issues). Hlavně když to nepůjde.
+**Každý den se používá na iPhonu i iPadu** ([William McKeehan](https://github.com/mckeehan)). Napiš prosím, jak to dopadlo u tebe, do
+[issues](https://github.com/michalsiman/aprs-kiss-app/issues). Hlavně když to nepůjde.
 
 ## Co potřebuješ
 

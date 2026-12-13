@@ -4,6 +4,18 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## 2.12.1 – 2026-12-13 (beta)
+
+- **Map trails in colour** (#94, William McKeehan): every station's trail has a colour of its own, chosen from its
+  callsign (a colour picked by hand in the station's details still wins; your own trail stays red). With *Fade
+  stations not heard for* on, a faded station's trail is dashed and faint like its symbol. A **Track** box in the
+  station's details keeps its trail on the map even with the trails off; stations that had a colour chosen before
+  are tracked already.
+- **Position from gpsd** (#80, William McKeehan): *Settings › My Location › gpsd* – on Linux, a Raspberry Pi or a
+  Mac with gpsd running, or another computer's gpsd on the network; which gpsd and whether it answers is shown.
+- **macOS, iPhone and iPad** are used every day (William McKeehan) – the README and the guides say so now.
+- Serbian: one more text in Cyrillic.
+
 ## 2.12.0 – 2026-12-12
 
 Stable version with the betas 2.11.1 – 2.11.10 below, and:

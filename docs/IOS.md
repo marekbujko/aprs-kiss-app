@@ -6,8 +6,8 @@ The app is not in the App Store yet. You can try it right now, though: a compute
 Apple ID and puts it on your phone. With a free Apple ID it runs for **7 days**, then you refresh it with one
 click. It takes about 15 minutes.
 
-**Testers wanted:** the iOS version is built, but nobody has tried it on a real iPhone yet. Please tell us how
-it went in the [issues](https://github.com/michalsiman/aprs-kiss-app/issues), especially if it does not work.
+**Used every day on an iPhone and an iPad** by [William McKeehan](https://github.com/mckeehan). Please tell us how it went for you in the
+[issues](https://github.com/michalsiman/aprs-kiss-app/issues), especially if it does not work.
 
 ## What you need
 

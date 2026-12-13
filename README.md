@@ -31,8 +31,8 @@ Verified also with the **VGC VR-N76** and **AnyTone UV890** handhelds.
 
 **Status: version 2.12, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.12) now and then; between them
 **beta versions** for testers – tick *Also offer beta versions* in Settings (see [CHANGELOG](CHANGELOG.md)).
-Ready for **Linux**, **Windows** and **Android**; **macOS** and **iOS** builds exist but nobody has tried
-them on a real Mac, iPhone or iPad yet – **testers wanted** (see [Platforms](#platforms)).
+Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iPad** are used every day too, by
+[William McKeehan](https://github.com/mckeehan) (see [Platforms](#platforms)) – reports on our ready-made macOS and iOS builds are still welcome.
 
 **Tried on the air** (thank you!): Linux and Windows with a **Quansheng** on a USB cable; Windows with a
 **VGC VR-N76** and an **AnyTone 890** over Bluetooth; **Direwolf** over TCP/IP from another computer; the
@@ -471,8 +471,8 @@ Download **`aprs-kiss-…-macos.dmg`** from the
 *APRS & Packet* to Applications. The app is not signed by Apple (no paid developer account), so the
 first time **right-click it › Open › Open**, or allow it in *System Settings › Privacy & Security ›
 Open Anyway*. The radio on USB shows up as `/dev/cu.usbserial…` / `/dev/cu.usbmodem…` in Settings.
-The macOS build is made on GitHub without a Mac to try it on – **testers wanted**: tell us in the
-[issues](https://github.com/michalsiman/aprs-kiss-app/issues) how it went.
+The app is used every day on macOS by [William McKeehan](https://github.com/mckeehan). The disk image is made on GitHub; if it gives you any
+trouble, tell us in the [issues](https://github.com/michalsiman/aprs-kiss-app/issues).
 
 ## Install (Android)
 
@@ -497,8 +497,8 @@ your device with a sideloading tool such as [AltStore](https://altstore.io/) or
 [Sideloadly](https://sideloadly.io/), which signs it with your own Apple ID (with a free Apple ID it has
 to be refreshed every 7 days). The TNC is reached over the network or over **Bluetooth LE** (KISS over
 BLE – iOS lets apps use no classic serial Bluetooth).
-**Not tried on a real iPhone or iPad yet – testers wanted:** if you can try it, please tell us how it went
-in the [issues](https://github.com/michalsiman/aprs-kiss-app/issues).
+**Used every day on an iPhone and an iPad** by [William McKeehan](https://github.com/mckeehan). Tell us how it went for you in the
+[issues](https://github.com/michalsiman/aprs-kiss-app/issues), especially if something does not work.
 
 **Step by step (Sideloadly, about 15 minutes): [docs/IOS.md](docs/IOS.md)** · also on the
 **[website](https://aprs.ok1sim.cz/ios.html)**.
@@ -651,9 +651,9 @@ Privacy: the app collects nothing; see the [privacy policy](https://aprs.ok1sim.
 
 ## Platforms
 
-Linux, Windows and Android are used every day; macOS and iOS are built but untested (testers wanted).
+Linux, Windows and Android are used every day; macOS, iPhone and iPad too (William McKeehan).
 
-| | Linux | Windows | macOS (untested) | Android | iOS (untested) |
+| | Linux | Windows | macOS | Android | iOS |
 |---|---|---|---|---|---|
 | KISS over TCP | ✅ | ✅ | ✅ | ✅ | ✅ (sideloaded) |
 | USB serial | ✅ | ✅ (COM ports) | ✅ | ✅ (OTG: CDC-ACM, CP210x, FTDI) | ❌ (iOS) |

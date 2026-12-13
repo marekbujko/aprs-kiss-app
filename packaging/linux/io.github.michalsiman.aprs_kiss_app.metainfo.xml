@@ -115,6 +115,11 @@
   </requires>
 
   <releases>
+    <release version="2.12.1" date="2026-12-13" type="development">
+      <description>
+        <p>Map trails in colour, faded trails dashed and a Track box; position from gpsd; macOS, iPhone and iPad in everyday use.</p>
+      </description>
+    </release>
     <release version="2.12.0" date="2026-12-12" type="stable">
       <description>
         <p>A network KISS TNC server (frames heard only, or the app as only the KISS TNC server); a compressed position and messages without numbers; a Raspberry Pi station server installs updates from the web; services in groups; weather alerts on a screen of their own; the last heard box; Quit on iOS.</p>

@@ -31,8 +31,8 @@ Ověřená funkčnost i s ručkami **VGC VR-N76** a **AnyTone UV890**.
 
 **Stav: verze 2.12, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.12) jednou za čas, mezi nimi **beta verze** pro
 testery – zaškrtněte v Nastavení *Nabízet i beta verze* (viz [CHANGELOG](CHANGELOG.md), anglicky).
-Připravená pro **Linux**, **Windows** a **Android**; sestavení pro **macOS** a **iOS** existují, ale na
-skutečném Macu, iPhonu ani iPadu je zatím nikdo nevyzkoušel – **hledáme testery** (viz [Platformy](#platformy)).
+Připravená pro **Linux**, **Windows** a **Android**; na **macOS**, **iPhonu** a **iPadu** ji každý den používá
+[William McKeehan](https://github.com/mckeehan) (viz [Platformy](#platformy)) – zprávy o našich hotových sestaveních pro macOS a iOS jsou pořád vítané.
 
 **Vyzkoušeno na pásmu** (děkuji!): Linux a Windows s **Quanshengem** na USB kabelu; Windows s **VGC VR-N76**
 a **AnyTone 890** přes Bluetooth; **Direwolf** přes TCP/IP z jiného počítače; **tracker** na Androidu v autě
@@ -465,8 +465,8 @@ Stáhněte **`aprs-kiss-…-macos.dmg`** z
 *APRS & Packet* do Aplikací. Aplikace není podepsaná u Applu (bez placeného vývojářského účtu), takže
 poprvé na ni **klikněte pravým › Otevřít › Otevřít**, nebo ji povolte v *Nastavení systému › Soukromí
 a zabezpečení › Přesto otevřít*. Rádio na USB se v Nastavení ukáže jako `/dev/cu.usbserial…` /
-`/dev/cu.usbmodem…`. Verze pro macOS se sestavuje na GitHubu bez Macu, na kterém by se dala vyzkoušet – **hledáme testery**:
-napište do [issues](https://github.com/michalsiman/aprs-kiss-app/issues), jak to dopadlo.
+`/dev/cu.usbmodem…`. Na macOS ji každý den používá [William McKeehan](https://github.com/mckeehan). Obraz disku se sestavuje na GitHubu; kdyby s ním byly potíže,
+napište do [issues](https://github.com/michalsiman/aprs-kiss-app/issues).
 
 ## Instalace (Android)
 
@@ -491,8 +491,8 @@ nástrojem pro sideloading jako [AltStore](https://altstore.io/) nebo [Sideloadl
 ten ho podepíše vaším vlastním Apple ID (s bezplatným Apple ID je potřeba ho každých 7 dní obnovit).
 K TNC se připojuje po síti nebo přes **Bluetooth LE** (KISS over BLE – klasický sériový Bluetooth iOS
 aplikacím nedovolí).
-**Na skutečném iPhonu ani iPadu zatím vyzkoušený není – hledáme testery:** pokud to můžete zkusit,
-napište prosím, jak to dopadlo, do [issues](https://github.com/michalsiman/aprs-kiss-app/issues).
+**Každý den se používá na iPhonu i iPadu** ([William McKeehan](https://github.com/mckeehan)). Napište prosím, jak to dopadlo u vás, do
+[issues](https://github.com/michalsiman/aprs-kiss-app/issues), hlavně když něco nejde.
 
 **Krok za krokem (Sideloadly, asi 15 minut): [docs/IOS.cs.md](docs/IOS.cs.md)** · také na
 **[webu](https://aprs.ok1sim.cz/ios.html)**.
@@ -644,9 +644,9 @@ Soukromí: aplikace nic nesbírá; viz [zásady ochrany osobních údajů](https
 
 ## Platformy
 
-Linux, Windows a Android se používají každý den; macOS a iOS se sestavují, ale nejsou vyzkoušené (hledáme testery).
+Linux, Windows a Android se používají každý den; macOS, iPhone a iPad také (William McKeehan).
 
-| | Linux | Windows | macOS (nevyzkoušeno) | Android | iOS (nevyzkoušeno) |
+| | Linux | Windows | macOS | Android | iOS |
 |---|---|---|---|---|---|
 | KISS přes TCP | ✅ | ✅ | ✅ | ✅ | ✅ (sideloading) |
 | USB sériový port | ✅ | ✅ (COM porty) | ✅ | ✅ (OTG: CDC-ACM, CP210x, FTDI) | ❌ (iOS) |
