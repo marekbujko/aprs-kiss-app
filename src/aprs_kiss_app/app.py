@@ -1949,7 +1949,7 @@ class App:
         return {c.strip().upper() for c in self.engine.config.tracked_callsigns.replace(" ", ",").split(",")
                 if c.strip()}
 
-    # ─── profiles: one callsign, several named profiles with their own SSID and symbol ─────
+    # ─── profiles: one callsign, named profiles, each with its own SSID and symbol ─────
 
     def _pick_profile(self, _e=None) -> None:
         conf = self.engine.config
@@ -1963,10 +1963,10 @@ class App:
             active = i == conf.profile
             call = profiles.full_call(base, p["ssid"])
             what = name or p["symbol"]
+            title = profiles.label(p, base)
             return ft.ListTile(
-                leading=ft.Text(pic, size=26), title=ft.Text(profiles.label(p, base),
-                                                             weight=ft.FontWeight.BOLD if active else None),
-                subtitle=ft.Text(f"{call} · {what}" if p.get("name") else what),
+                leading=ft.Text(pic, size=26), title=ft.Text(title, weight=ft.FontWeight.BOLD if active else None),
+                subtitle=ft.Text(what if title == call else f"{call} · {what}"),
                 trailing=ft.Icon(ft.Icons.CHECK_CIRCLE, color=ft.Colors.PRIMARY) if active else None,
                 selected=active, on_click=lambda _e, i=i: self.page.run_task(self._use_profile, i),
             )
@@ -1976,7 +1976,7 @@ class App:
             self.select("settings")
 
         rows: list[ft.Control] = [tile(i, p) for i, p in enumerate(items)]
-        if len(items) < profiles.MAX:
+        if len(items) < 2:
             rows.append(ft.Text(self.t("profile_add_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT))
         self.show_dialog(ft.AlertDialog(
             title=ft.Text(self.t("profile_title")),
@@ -1999,8 +1999,8 @@ class App:
         if settings and self.current_key == "settings":
             self.select("settings", force=True)
         active = profiles.load(new)[new.profile]
-        self.toast(self.t("profile_now", call=f"{active['name']} ({new.callsign})" if active.get("name")
-                          else new.callsign))
+        name = profiles.label(active, profiles.split_call(new.callsign)[0])
+        self.toast(self.t("profile_now", call=new.callsign if name == new.callsign else f"{name} ({new.callsign})"))
 
     # ─── on a phone: driving with the tracker off - offer to switch it on ─────
 

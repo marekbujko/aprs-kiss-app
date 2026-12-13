@@ -23,7 +23,7 @@ from aprs_kiss_core.startmode import MODES as START_MODES
 from .. import distribution, i18n, manual, offline_map, tak_iconset, theme
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
-from ..symbols import SYMBOLS
+from ..symbols import SYMBOLS, symbol_info
 from .base import View, edit_templates, short_path, walkie_talkie
 
 _LOGGER = logging.getLogger(__name__)
@@ -327,7 +327,7 @@ class SettingsView(View):
         # Station
         self.call = ft.TextField(label=t("callsign"), value=call, width=160,
                                  capitalization=ft.TextCapitalization.CHARACTERS,
-                                 autofocus=not c.configured, on_change=lambda _e: self._mark_call())
+                                 autofocus=not c.configured, on_change=self._call_changed)
         self.bbs_ssid = ft.Dropdown(label=t("bbs_ssid"), value=str(c.bbs_ssid), width=200,
                                     options=[ft.DropdownOption(key=str(i), text=str(i)) for i in range(1, 16)])
         # a phone: its own GPS; a computer: a USB GPS module, or gpsd sharing one
@@ -376,64 +376,19 @@ class SettingsView(View):
         self.tak_net_targets = ft.TextField(label=t("tak_net_targets"), value=c.tak_net_targets, width=440,
                                             hint_text=f"{default[0]}:{default[1]}")
         lang_index = 3 if t.language == "cs" else 2
-        # profiles: each with a name, an SSID (several may share one) and its own symbol; the active one is
-        # picked in the top bar. The rows in use and one empty one show; picking its SSID shows the next.
-        items = profiles.load(c)
-        base_call = profiles.split_call(c.callsign)[0]
-        self.prof_name, self.prof_ssid, self.prof_symbol, self.prof_comment = [], [], [], []
-        self.prof_trk_mode, self.prof_trk_min, self.prof_trk_move = [], [], []
-        mins = lambda values: [ft.DropdownOption(key=str(n), text=f"{n} min") for n in values]  # noqa: E731
-        rows = []
-        for i in range(profiles.MAX):
-            p = items[i] if i < len(items) else None
-            ssid_opts = [ft.DropdownOption(key=str(n), text=label) for n, label in enumerate(ssid_labels(t.language))]
-            if i:
-                ssid_opts.insert(0, ft.DropdownOption(key="", text=t("profile_unused")))
-            sym = p["symbol"] if p else c.symbol
-            sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[lang_index]} ({s[0]})") for s in SYMBOLS]
-            if not any(s[0] == sym for s in SYMBOLS):
-                sym_opts.insert(0, ft.DropdownOption(key=sym, text=sym))
-            self.prof_name.append(ft.TextField(
-                label=t("profile_name"), value=(p or {}).get("name", ""), width=330, max_length=profiles.NAME_MAX,
-                hint_text=profiles.full_call(base_call, p["ssid"]) if p else None))
-            self.prof_ssid.append(ft.Dropdown(label=t("ssid"), value=str(p["ssid"]) if p else "", width=330,
-                                              options=ssid_opts,
-                                              on_select=lambda _e, k=i: self._prof_ssid_changed(k)))
-            self.prof_symbol.append(ft.Dropdown(label=t("symbol"), value=sym, width=330, options=sym_opts))
-            # each profile its own position comment (the first one: the comment so far, if it has none)
-            own = p.get("comment") if p else None
-            self.prof_comment.append(ft.TextField(label=t("comment"), max_length=43, width=670,
-                                                  value=own if isinstance(own, str) else (c.comment if p else "")))
-            # the tracker of this profile: fixed interval, or SmartBeaconing and how we move
-            pm = (p or {}).get("tracker_mode", c.tracker_mode)
-            pmin = int((p or {}).get("tracker_minutes", c.tracker_minutes))
-            self.prof_trk_mode.append(ft.Dropdown(
-                label=t("trk_mode"), value=pm, width=330, on_select=lambda _e, k=i: self._prof_trk_changed(k),
-                options=[ft.DropdownOption(key="fixed", text=t("trk_fixed")),
-                         ft.DropdownOption(key="smart", text=t("trk_smart"))]))
-            self.prof_trk_min.append(ft.Dropdown(label=t("trk_minutes"), value=str(pmin), width=330,
-                                                 options=mins(sorted({*tracker.FIXED_MINUTES, pmin}))))
-            self.prof_trk_move.append(ft.Dropdown(
-                label=t("trk_profile"), value=(p or {}).get("tracker_profile", c.tracker_profile), width=330,
-                options=[ft.DropdownOption(key=k, text=t(f"trk_{k}")) for k in ("walk", "bike", "car")]))
-            self._prof_trk_changed(i, update=False)
-            active = p is not None and i == c.profile
-            mark = ft.Container(ft.Text(str(i + 1), weight=ft.FontWeight.BOLD,
-                                        color=ft.Colors.ON_PRIMARY if active else None),
-                                width=28, height=28, border_radius=14, alignment=ft.Alignment.CENTER,
-                                bgcolor=ft.Colors.PRIMARY if active else ft.Colors.SURFACE_CONTAINER_HIGHEST,
-                                tooltip=t("profile_active") if active else None)
-            head = ft.Row([mark, ft.Text(t("profile_active"), weight=ft.FontWeight.BOLD, color=ft.Colors.PRIMARY,
-                                         visible=active)], spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER)
-            rows.append(ft.Column([head, self.prof_name[i],
-                                   ft.Row([self.prof_ssid[i], self.prof_symbol[i]], wrap=True,
-                                          vertical_alignment=ft.CrossAxisAlignment.CENTER),
-                                   self.prof_comment[i],
-                                   ft.Row([self.prof_trk_mode[i], self.prof_trk_min[i], self.prof_trk_move[i]],
-                                          wrap=True)], spacing=8, tight=True, visible=i <= len(items)))
-        self.prof_rows = rows
+        # profiles: as many as wanted, each folded in a block of its own (the active one open, the others show
+        # their name); "Add a profile" adds one, each can be made the active one or removed (on Save)
+        self._sym_col = lang_index
+        self._prof_base = profiles.split_call(c.callsign)[0]
+        self.prof_rows: list[dict] = []
+        self.prof_active = c.profile
+        self.prof_list = ft.Column(spacing=6, tight=True)
+        for i, p in enumerate(profiles.load(c)):
+            self.prof_list.controls.append(self._prof_row(p, expanded=i == c.profile))
+        self.prof_add_btn = ft.OutlinedButton(t("profile_add"), icon=ft.Icons.ADD, on_click=self._prof_add)
+        self._prof_refresh(update=False)
         self.profile_rows = ft.Column([ft.Text(t("profiles_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                                       *rows], spacing=8, tight=True)
+                                       self.prof_list, self.prof_add_btn], spacing=8, tight=True)
         self.comment = ft.TextField(label=t("comment"), value=c.comment, expand=True, max_length=43,
                                     visible=False)  # the comment is per profile now (above)
         self.path = ft.TextField(label=t("digipath"), value=c.path, width=260,
@@ -875,6 +830,11 @@ class SettingsView(View):
         self.search.value = ""
         self._search_changed()
 
+    def _call_changed(self, _e=None) -> None:
+        self._mark_call()
+        if getattr(self, "prof_rows", None):
+            self._prof_refresh()  # the profiles' callsigns (and names that are just the callsign) follow
+
     def _mark_call(self) -> None:
         """Without a callsign nothing works: the field is framed red until there is one (and it is saved)."""
         missing = not (self.call.value or "").strip() or not self.engine.config.configured
@@ -1202,19 +1162,120 @@ class SettingsView(View):
         if update:
             self.app.update_shown()
 
-    def _prof_ssid_changed(self, i: int) -> None:
-        """A profile's SSID picked: the next empty row shows, for one more profile."""
-        if self.prof_ssid[i].value not in (None, "") and i + 1 < len(self.prof_rows):
-            self.prof_rows[i + 1].visible = True
-        call = profiles.split_call(self.call.value or self.engine.config.callsign)[0]
-        value = self.prof_ssid[i].value
-        self.prof_name[i].hint_text = profiles.full_call(call, int(value)) if value not in (None, "") else None
-        self.app.update_shown()
+    def _prof_row(self, p: dict, expanded: bool = False) -> ft.Control:
+        """One profile's block: folded, its title the name (and whether it is the active one)."""
+        t, c = self.t, self.engine.config
+        # the callsign it had: a name that is just that callsign follows a new SSID or callsign (on Save)
+        row: dict = {"call": profiles.full_call(self._prof_base, p["ssid"])}
+        sym = p.get("symbol") or c.symbol
+        sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[self._sym_col]} ({s[0]})") for s in SYMBOLS]
+        if not any(s[0] == sym for s in SYMBOLS):
+            sym_opts.insert(0, ft.DropdownOption(key=sym, text=sym))
+        changed = lambda _e: self._prof_refresh()  # noqa: E731
+        row["name"] = ft.TextField(label=t("profile_name"), value=p.get("name", ""), width=330,
+                                   max_length=profiles.NAME_MAX, on_change=changed)
+        row["ssid"] = ft.Dropdown(label=t("ssid"), value=str(p["ssid"]), width=330, on_select=changed,
+                                  options=[ft.DropdownOption(key=str(n), text=label)
+                                           for n, label in enumerate(ssid_labels(t.language))])
+        row["symbol"] = ft.Dropdown(label=t("symbol"), value=sym, width=330, options=sym_opts, on_select=changed)
+        own = p.get("comment")
+        row["comment"] = ft.TextField(label=t("comment"), max_length=43, width=670,
+                                      value=own if isinstance(own, str) else c.comment)
+        # the tracker of this profile: fixed interval, or SmartBeaconing and how we move
+        pmin = int(p.get("tracker_minutes", c.tracker_minutes))
+        row["trk_mode"] = ft.Dropdown(
+            label=t("trk_mode"), value=p.get("tracker_mode", c.tracker_mode), width=330,
+            on_select=lambda _e: self._prof_trk_changed(row),
+            options=[ft.DropdownOption(key="fixed", text=t("trk_fixed")),
+                     ft.DropdownOption(key="smart", text=t("trk_smart"))])
+        row["trk_min"] = ft.Dropdown(label=t("trk_minutes"), value=str(pmin), width=330,
+                                     options=[ft.DropdownOption(key=str(n), text=f"{n} min")
+                                              for n in sorted({*tracker.FIXED_MINUTES, pmin})])
+        row["trk_move"] = ft.Dropdown(
+            label=t("trk_profile"), value=p.get("tracker_profile", c.tracker_profile), width=330,
+            options=[ft.DropdownOption(key=k, text=t(f"trk_{k}")) for k in ("walk", "bike", "car")])
+        self._prof_trk_changed(row, update=False)
+        row["pic"] = ft.Text(size=22)
+        row["title"] = ft.Text(weight=ft.FontWeight.BOLD, size=TEXT)
+        row["badge"] = ft.Container(ft.Text(t("profile_active"), size=11, color=ft.Colors.ON_PRIMARY),
+                                    bgcolor=ft.Colors.PRIMARY, border_radius=8,
+                                    padding=ft.Padding.symmetric(horizontal=6, vertical=1))
+        row["sub"] = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        row["use"] = ft.TextButton(t("profile_use"), icon=ft.Icons.CHECK_CIRCLE_OUTLINE,
+                                   on_click=lambda _e: self._prof_use(row))
+        row["remove"] = ft.TextButton(t("profile_remove"), icon=ft.Icons.DELETE_OUTLINE,
+                                      style=ft.ButtonStyle(color=ft.Colors.ERROR),
+                                      on_click=lambda _e: self._prof_remove(row))
+        body = ft.Column([row["name"],
+                          ft.Row([row["ssid"], row["symbol"]], wrap=True,
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                          row["comment"],
+                          ft.Row([row["trk_mode"], row["trk_min"], row["trk_move"]], wrap=True),
+                          ft.Row([row["use"], row["remove"]], wrap=True)], spacing=8, tight=True)
+        _compact(body)
+        shape = ft.RoundedRectangleBorder(radius=10)
+        row["tile"] = ft.ExpansionTile(
+            title=ft.Row([row["title"], row["badge"]], spacing=8, tight=True,
+                         vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            subtitle=row["sub"], leading=row["pic"], expanded=expanded, maintain_state=True,
+            shape=shape, collapsed_shape=shape, dense=True,
+            bgcolor=ft.Colors.with_opacity(0.05, ft.Colors.ON_SURFACE),
+            collapsed_bgcolor=ft.Colors.with_opacity(0.05, ft.Colors.ON_SURFACE),
+            expanded_cross_axis_alignment=ft.CrossAxisAlignment.START, expanded_alignment=ft.Alignment.TOP_LEFT,
+            controls=[ft.Container(body, padding=ft.Padding.only(left=12, right=12, top=8, bottom=8))])
+        self.prof_rows.append(row)
+        return row["tile"]
 
-    def _prof_trk_changed(self, i: int, update: bool = True) -> None:
-        smart = self.prof_trk_mode[i].value == "smart"
-        self.prof_trk_min[i].visible = not smart
-        self.prof_trk_move[i].visible = smart
+    def _prof_refresh(self, update: bool = True) -> None:
+        """The blocks' titles: name (or callsign), callsign and symbol, which one is active."""
+        base = profiles.split_call(self.call.value or self._prof_base)[0]
+        for i, row in enumerate(self.prof_rows):
+            call = profiles.full_call(base, int(row["ssid"].value or 0))
+            sym = row["symbol"].value or "/-"
+            pic, sym_name, _known = symbol_info(sym[:1], sym[1:], self.t.language)
+            row["pic"].value = pic
+            row["title"].value = profiles.renamed(row["name"].value, row["call"], call)
+            row["sub"].value = f"{call} · {sym_name or sym}"
+            row["name"].hint_text = call
+            active = i == self.prof_active
+            row["badge"].visible = active
+            row["use"].visible = not active
+            row["remove"].visible = len(self.prof_rows) > 1
+        if update:
+            self.app.update_shown()
+
+    def _prof_add(self, _e=None) -> None:
+        """One more profile: a copy of the active one (SSID, symbol, comment, tracker), without a name yet."""
+        src = self.prof_rows[self.prof_active] if 0 <= self.prof_active < len(self.prof_rows) else None
+        p = {"ssid": int(src["ssid"].value or 0), "symbol": src["symbol"].value,
+             "comment": src["comment"].value or "", "tracker_mode": src["trk_mode"].value,
+             "tracker_minutes": int(src["trk_min"].value or 2), "tracker_profile": src["trk_move"].value} \
+            if src else {"ssid": 0, "symbol": self.engine.config.symbol}
+        for row in self.prof_rows:
+            row["tile"].expanded = False
+        self.prof_list.controls.append(self._prof_row(p, expanded=True))
+        self.prof_rows[-1]["call"] = ""  # new: its name follows its callsign until one is typed
+        self._prof_refresh()
+
+    def _prof_use(self, row: dict) -> None:
+        """This profile becomes the active one (on Save; the top bar's picker switches at once)."""
+        self.prof_active = self.prof_rows.index(row)
+        self._prof_refresh()
+
+    def _prof_remove(self, row: dict) -> None:
+        if len(self.prof_rows) < 2:
+            return
+        i = self.prof_rows.index(row)
+        self.prof_rows.pop(i)
+        self.prof_list.controls.remove(row["tile"])
+        if i < self.prof_active or self.prof_active >= len(self.prof_rows):
+            self.prof_active = max(0, self.prof_active - 1)
+        self._prof_refresh()
+
+    def _prof_trk_changed(self, row: dict, update: bool = True) -> None:
+        smart = row["trk_mode"].value == "smart"
+        row["trk_min"].visible = not smart
+        row["trk_move"].visible = smart
         if update:
             self.app.update_shown()
 
@@ -1487,20 +1548,19 @@ class SettingsView(View):
         """(the callsign typed, the settings as the form shows them)."""
         old = self.engine.config
         call = (self.call.value or "").strip().upper()
-        items, active = [], 0
-        for i, (ssid_box, sym_box) in enumerate(zip(self.prof_ssid, self.prof_symbol)):
-            value = ssid_box.value if i else (ssid_box.value or "0")
-            if value in (None, ""):
-                continue
-            if i == old.profile:
-                active = len(items)
-            items.append({"name": (self.prof_name[i].value or "").strip(),
-                          "ssid": int(value), "symbol": sym_box.value or "/-",
-                          "comment": (self.prof_comment[i].value or "").strip(),
-                          "tracker_mode": self.prof_trk_mode[i].value or "fixed",
-                          "tracker_minutes": int(self.prof_trk_min[i].value or 2),
-                          "tracker_profile": self.prof_trk_move[i].value or "car"})
-        one = len(items) == 1 and not old.profiles and not items[0]["name"]  # never had profiles: stays so
+        items = []
+        for row in self.prof_rows:
+            ssid = int(row["ssid"].value or 0)
+            items.append({"name": profiles.renamed(row["name"].value, row["call"], profiles.full_call(call, ssid)),
+                          "ssid": ssid, "symbol": row["symbol"].value or "/-",
+                          "comment": (row["comment"].value or "").strip(),
+                          "tracker_mode": row["trk_mode"].value or "fixed",
+                          "tracker_minutes": int(row["trk_min"].value or 2),
+                          "tracker_profile": row["trk_move"].value or "car"})
+        active = min(max(0, self.prof_active), len(items) - 1)
+        # never had profiles and still just the one, named after the callsign: stays so (no profiles stored)
+        one = (len(items) == 1 and not old.profiles
+               and items[0]["name"] == profiles.full_call(call, items[0]["ssid"]))
         data = {
             **old.to_dict(),
             "tnc_enabled": bool(self.tnc_enabled.value),
