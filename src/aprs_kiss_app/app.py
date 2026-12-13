@@ -172,17 +172,14 @@ class App:
         config = await asyncio.to_thread(load_config, self.folder)
         if config.connection in ("usb", "bt") and not self.mobile:  # settings copied from a phone
             config = Config.from_dict({**config.to_dict(), "connection": "tcp"}).validate()
-        if config.gps_source == "phone" and not self.mobile:  # settings copied from a phone
-            config = Config.from_dict({**config.to_dict(), "gps_source": "manual"}).validate()
-        if self.mobile and (config.bbs_enabled or config.connection == "serial" or config.gps_source in ("usb", "gpsd")):
-            # what a phone does not do: BBS SERVER, a USB GPS, gpsd; a serial TNC is reached through USB instead
+        if self.mobile and (config.bbs_enabled or config.connection == "serial"):
+            # what a phone does not do: BBS SERVER; a serial TNC is reached through USB instead
             config = Config.from_dict({**config.to_dict(), "bbs_enabled": False,
                                        "connection": ("usb" if android_usb.available() else "tcp")
-                                       if config.connection == "serial" else config.connection,
-                                       "gps_source": "manual" if config.gps_source in ("usb", "gpsd") else config.gps_source}).validate()
-        if self.mobile and config.gps_source == "manual" and not config.has_position:
-            # a phone with no position typed in: its own GPS, so the map and the beacon know where we are
-            config = Config.from_dict({**config.to_dict(), "gps_source": "phone"}).validate()
+                                       if config.connection == "serial" else config.connection}).validate()
+        fixed = profiles.fix_sources(config.to_dict(), self.mobile)
+        if fixed != config.to_dict():
+            config = Config.from_dict(fixed).validate()
         start_tx = False
         if not self.mobile and not shared.engine() and not _STARTED:
             # computers: what runs after the start (Settings › App, or --start MODE for this run only)
@@ -382,9 +379,10 @@ class App:
 
     async def apply_config(self, config: Config) -> None:
         shown = ("language", "units_distance", "units_temperature", "units_pressure",
-                 "date_format", "clock_format",  # the screens are built again
-                 "mic_e_status")  # the EMERGENCY chip in the top bar
-        language_changed = any(getattr(config, k) != getattr(self.engine.config, k) for k in shown)
+                 "date_format", "clock_format")  # the screens are built again
+        language_changed = (any(getattr(config, k) != getattr(self.engine.config, k) for k in shown)
+                            # the EMERGENCY chip in the top bar (not another profile's Mic-E status)
+                            or (config.mic_e_status == "emergency") != (self.engine.config.mic_e_status == "emergency"))
         old = self.engine.config
         mode_changed = ((config.bbs_enabled, config.tak_enabled, config.kiss_server == "full")
                         != (old.bbs_enabled, old.tak_enabled, old.kiss_server == "full"))
@@ -502,7 +500,8 @@ class App:
 
     async def set_position(self, lat: float, lon: float) -> None:
         """From the map: becomes my position, saved at once and shown in Settings."""
-        conf = Config.from_dict({**self.engine.config.to_dict(), "latitude": lat, "longitude": lon}).validate()
+        # the active profile's typed-in position (each profile has its own)
+        conf = Config.from_dict(profiles.set_active(self.engine.config.to_dict(), latitude=lat, longitude=lon)).validate()
         await self.apply_config(conf)
         self.view("settings").show_position(lat, lon)
         self.toast(self.t("position_set", lat=f"{lat:.5f}", lon=f"{lon:.5f}"))
@@ -930,9 +929,13 @@ class App:
         stacked = sorted(range(len(self.views)), key=lambda i: not self.views[i].keep_alive)  # the map at the bottom
 
         self.callsign = ft.Text(weight=ft.FontWeight.BOLD, size=18)
-        # the active profile's name above; under it, small, the callsign-SSID when the name is something else
+        # the active profile's name above; under it, small, the callsign-SSID when the name is something else,
+        # and beside it the Mic-E status – or, not Mic-E, as much of the position comment as fits
         self.callsign_sub = ft.Text(size=11, color=ft.Colors.ON_SURFACE_VARIANT, visible=False)
-        self.callsign_col = ft.Column([self.callsign, self.callsign_sub], spacing=0, tight=True)
+        for text in (self.callsign, self.callsign_sub):
+            text.no_wrap, text.overflow = True, ft.TextOverflow.ELLIPSIS
+        self.callsign_col = ft.Column([self.callsign, self.callsign_sub], spacing=0, tight=True,
+                                      expand=True, expand_loose=True)  # only as wide as there is room
         self.symbol_pic = ft.Text(size=20)  # the profile's APRS symbol, as on the map
         # a tap on the callsign: pick another profile (SSID and symbol)
         self.callsign_btn = ft.Container(ft.Row([self.symbol_pic, self.callsign_col], spacing=6, tight=True,
@@ -986,9 +989,6 @@ class App:
             visible=self.engine.config.mic_e_status == "emergency")
         if self.compact:
             self.callsign_btn.expand = True
-            for text in (self.callsign, self.callsign_sub):
-                text.no_wrap = True
-                text.overflow = ft.TextOverflow.ELLIPSIS
             links = ft.Column([ft.Row([self.lamps["is"], self.lamps["gps"]], spacing=2, tight=True),
                                self.lamps["tnc"]], spacing=2, tight=True,
                               horizontal_alignment=ft.CrossAxisAlignment.CENTER)
@@ -1002,8 +1002,8 @@ class App:
             ft.Row(
                 row if self.compact else [
                     self.menu_btn,
-                    self.callsign_btn,
-                    ft.Container(expand=True),  # all the lamps on the right
+                    # the lamps on the right; the profile gets what is left (a long comment is cut short)
+                    ft.Container(self.callsign_btn, expand=True, alignment=ft.Alignment.CENTER_LEFT),
                     self.clock,
                     self.lamps["tnc"], self.lamps["is"], self.lamps["gps"],
                     self.sos_chip,
@@ -1535,8 +1535,12 @@ class App:
         call = st["callsign"] or "—"
         name = self.profile_name()
         self.callsign.value = name or call  # the active profile's name (the callsign, if that is its name)
-        self.callsign_sub.value = call
-        self.callsign_sub.visible = bool(name) and name != call
+        conf = self.engine.config
+        extra = (self.t(f"mice_{conf.mic_e_status}") if conf.mic_e and conf.mic_e_status in MIC_E_STATUS
+                 else (conf.comment or "").strip())
+        sub = [*([call] if name and name != call else []), *([extra] if extra and conf.configured else [])]
+        self.callsign_sub.value = " · ".join(sub)
+        self.callsign_sub.visible = bool(sub)
         self.callsign_btn.tooltip = (f"{call} · {self.t('profile_pick')}" if name and name != call
                                      else self.t("profile_pick"))
         sym = self.engine.config.symbol or ""

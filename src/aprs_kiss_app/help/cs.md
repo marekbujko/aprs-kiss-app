@@ -17,8 +17,9 @@ a bez známé polohy se otevře nad zemí, kterou má nastavené zařízení.
 2. **Spojení s rádiem.** V *Nastavení › Připojení k TNC* vyber, jak je TNC nebo rádio připojené: síť (KISS přes TCP),
    USB / sériový port, Bluetooth, Bluetooth LE, zvukový modem Direwolf (na počítači) nebo Data2G. Kontrolka **TNC**
    v horní liště zezelená, jakmile je spojení navázané.
-3. **Poloha.** Zadej ji v *Nastavení › Moje poloha* (stupně, např. 49.7458 a 13.3772), tlačítkem *Vybrat na mapě*
-   (přibliž, klepni na místo, OK), vezmi ji z GPS (telefon, USB GPS), nebo podrž prst (pravé tlačítko myši) na mapě › *Nastavit jako moji polohu*.
+3. **Poloha.** V *Nastavení › Stanice*, ve svém profilu: zadej ji (stupně, např. 49.7458 a 13.3772), tlačítkem
+   *Vybrat na mapě* (přibliž, klepni na místo, OK), vezmi ji z GPS (telefon, USB GPS), nebo podrž prst (pravé
+   tlačítko myši) na mapě › *Nastavit jako moji polohu*.
 4. **Vysílání.** Je ve výchozím stavu **vypnuté** – aplikace jen poslouchá. Tlačítko **TX** v horní liště ho zapne;
    vysílat smí jen držitel radioamatérského oprávnění.
 5. **Internet (APRS-IS)** je volitelný: *Nastavení › APRS-IS*. Bez rádia funguje aplikace i jen přes internet.
@@ -27,8 +28,9 @@ Všechna nastavení najdeš rychle polem **Hledat v nastavení** nahoře v Nasta
 
 ## Horní lišta
 
-- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou a pod
-  vlastním názvem malým písmem značka s SSID.
+- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou. Pod ním malým písmem: značka
+  s SSID (pod vlastním názvem) a vedle ní **stav Mic-E** profilu – nebo, když neposílá Mic-E, začátek jeho
+  **komentáře k poloze**, kolik se ho vejde.
   Klepnutím se přepne profil (každý s vlastním názvem, SSID, ikonou, komentářem a trackerem) – od té chvíle jde
   všechno pod vybraným; *Upravit profily* tam otevře Nastavení › Stanice.
 - **Kontrolky TNC, IS, GPS** svítí zeleně, když fungují. Klepnutí (na počítači najetí myší) řekne jejich stav.
@@ -441,27 +443,41 @@ pořadí; v tom pořadí je ukazuje i seznam v horní liště (po **Uložit**). 
   je vždy jen jeden, takže pro ostatní zůstáváš stejnou stanicí a mění se jen ikona, komentář a majáky.
 - **Ikona (APRS symbol)**, kterou ostatní vidí na mapě.
 - **Komentář** posílaný s polohou (nejvýš 43 znaků).
-- **Kdy posílat polohu** pro tracker: *Pevný interval* (**Každých** N minut) nebo *Chytře (SmartBeaconing)* podle
-  toho, jak se pohybuješ (**Pohybuji se**: pěšky, na kole, autem) – častěji při rychlé jízdě a v zatáčkách.
+- **Posílá moji polohu**: *Jen když ji pošlu* (sama nic; tlačítko polohy ji dál pošle jednou); *Maják* – každých
+  N minut (nejméně 10), zadanou polohu nebo z GPS, pro stanici, která stojí (Doma); *Tracker – pevný interval* –
+  polohu z GPS každých N minut (od 1); nebo *Tracker – SmartBeaconing* podle toho, jak se pohybuješ (**Pohybuji se**:
+  pěšky, na kole, autem) – vstoje zřídka, při rychlé jízdě častěji, v zatáčce hned. Přepnutím na profil se tracker
+  spustí nebo zastaví podle této volby; tlačítkem polohy v horní liště ho mezitím dál spouštíš a zastavuješ (když
+  tracker běží, maják čeká).
+- **Moje poloha z**: *Pevná* – její **zeměpisná šířka a délka** ve stupních, nebo *Vybrat na mapě* (také: pravé
+  tlačítko na mapě › Nastavit jako moji polohu, pro aktivní profil) – nebo *GPS*: ta nastavená v *Nastavení › Moje
+  poloha* (bez fixu pevná poloha, pokud ji profil má).
+- **Formát polohy**: *Obyčejný* (přečte ho každý program), *Komprimovaný* (kratší a přesný asi na 1 m, včetně kurzu
+  a rychlosti; méně přesná poloha z nastavení soukromí jde obyčejně) nebo *Mic-E*: poloha v nejkratším paketu (kratší
+  vysílání) se **stavem Mic-E** (Mimo službu, Na cestě, Ve službě, Na zpáteční cestě, Zaneprázdněn, Zvláštní,
+  Přednostní) – třeba *Ve službě* pro jeden profil a *Zaneprázdněn* pro jiný při zajišťování akce.
 - **Nastavit jako aktivní** na něj hned přepne: nastavení se uloží s ním jako aktivním (i s ostatním, co se ve
   formuláři změnilo). **Odebrat** ho smaže po **Uložit** (vždy zůstane aspoň jeden).
 
 Aktivní profil je označený *Aktivní profil*. Hned přepne i klepnutí na značku v horní liště. Od té chvíle vše (poloha, zprávy, terminál, chat) odchází pod jeho SSID. Zprávy, konverzace a slyšené stanice
 zůstávají, jak byly.
 
+**Mic-E NOUZE** (pod profily) je jedna pro všechny: nejdřív se zeptá, pak jde s každou polohou, vždy jako Mic-E
+a přesně, a zůstane zapnutá i po přepnutí profilu, dokud ji neukončíš – tady, nebo červeným štítkem v horní liště.
+
 ## Nastavení › Moje poloha
 
-Odkud je tvoje poloha: **zadaná ručně**, **GPS telefonu**, **USB GPS modul** (NMEA; jeho port a rychlost –
-*Automaticky* ji zjistí sama; tlačítko obnovit znovu hledá porty), nebo **gpsd** na počítači (Linux, Raspberry Pi, Mac
-s Homebrew): služba, která už GPS obsluhuje a sdílí ho, na tomto počítači na portu 2947 – nebo adresa jiného počítače,
-když jeho gpsd poslouchá v síti (`gpsd -G`). S fixem používá mapa i maják polohu z GPS (i její výšku), tučně ukázanou
-pod poli. Bez GPS **zeměpisná šířka a délka** ve stupních (např. 49.7458 a 13.3772), nebo *Vybrat na mapě* (také:
-pravé tlačítko na mapě › Nastavit jako moji polohu).
+Jestli má poloha pevná, nebo z GPS, a jak ji posílá, si volí každý profil (*Nastavení › Stanice*). Tady GPS – jedna
+pro všechny profily, které ji používají:
 
-**Maják**: posílat polohu každých N minut (0 = vypnuto, nejméně 10). **Formát polohy**: *Obyčejný* (přečte ho každý
-program), *Komprimovaný* (kratší a přesný asi na 1 m, včetně kurzu a rychlosti; méně přesná poloha z nastavení
-soukromí níže jde obyčejně) nebo *Mic-E*: poloha v nejkratším paketu (kratší vysílání) se **stavem Mic-E** (Mimo službu, Na cestě, Ve službě, Na zpáteční cestě, Zaneprázdněn, Zvláštní,
-Přednostní a NOUZE (EMERGENCY), která se nejdřív zeptá a pak jde s každou polohou, vždy přesně).
+- Na telefonu **GPS telefonu**: aplikace se poprvé zeptá na povolení polohy.
+- Na počítači **Moje GPS**: **USB GPS modul** (NMEA; jeho port a rychlost – *Automaticky* ji zjistí sama; tlačítko
+  obnovit znovu hledá porty), nebo **gpsd** (Linux, Raspberry Pi, Mac s Homebrew): služba, která už GPS obsluhuje
+  a sdílí ho, na tomto počítači na portu 2947 – nebo adresa jiného počítače, když jeho gpsd poslouchá v síti
+  (`gpsd -G`).
+
+Když aktivní profil používá GPS, tučně se ukáže, kde podle něj jsi. S fixem používá mapa i maják polohu z GPS (i její
+výšku).
 
 **Soukromí polohy**: jak přesně posílat polohu: přesně, nebo asi 200 m, 2 km, 20 km, 110 km (ostatní uvidí jen
 čtverec). **Posílat rychlost a směr**, **Posílat nadmořskou výšku**. NOUZE jde vždy přesně.
