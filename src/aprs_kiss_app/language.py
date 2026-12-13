@@ -13,7 +13,7 @@ import flet as ft
 
 from aprs_kiss_core.config import save_config
 
-from . import i18n
+from . import disclaimer, i18n
 from .i18n import LANGUAGES
 
 if TYPE_CHECKING:
@@ -60,6 +60,7 @@ def show(app: App, then) -> None:
         app.pop_dialog()
         if (choice.value or detected) != app.t.language:
             app.build()  # everything in the chosen language
+        await asyncio.sleep(disclaimer.CLOSING)  # this one gone before the warning opens
         then()
 
     app.show_dialog(ft.AlertDialog(

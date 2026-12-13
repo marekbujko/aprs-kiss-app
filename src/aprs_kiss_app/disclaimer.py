@@ -21,6 +21,10 @@ if TYPE_CHECKING:
 POINTS = ("disc_licence", "disc_harm", "disc_rx", "disc_resp")
 
 
+# how long a closing dialog takes to fade away (Flutter's dialog transition: 150 ms, plus the trip to the screen)
+CLOSING = 0.3
+
+
 def needed(app: App) -> bool:
     return not app.engine.config.disclaimer_accepted
 
@@ -56,6 +60,7 @@ async def _accept(app: App, dialog: ft.AlertDialog, then=None) -> None:
     app.pop_dialog()
     app.page.update()
     if then:
+        await asyncio.sleep(CLOSING)  # this one gone before the next opens: no dialog showing behind it
         then()
 
 

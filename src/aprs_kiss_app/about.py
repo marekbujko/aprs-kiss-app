@@ -30,12 +30,17 @@ LINKS = [
 AUTHOR_URL = "https://ok1sim.cz/"
 
 
-def _icon() -> ft.Control:
+def logo(size: int = 72) -> ft.Control:
+    """The app's icon (also the first start's splash)."""
     try:
         data = resources.files("aprs_kiss_app").joinpath("icon.png").read_bytes()
-        return ft.Image(src=data, width=72, height=72)
+        return ft.Image(src=data, width=size, height=size)
     except (FileNotFoundError, OSError):
-        return ft.Icon(ft.Icons.CELL_TOWER, size=72)
+        return ft.Icon(ft.Icons.CELL_TOWER, size=size)
+
+
+def _icon() -> ft.Control:
+    return logo(72)
 
 
 def _link(text: str, icon, url: str) -> ft.Control:
