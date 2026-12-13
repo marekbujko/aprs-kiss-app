@@ -1371,7 +1371,7 @@ TEXTS = {
     'about_kiss_app': "F4HWN 固件的 KISS TNC 应用（F4WAT 制作）",
     'about_ha': "同样功能的 Home Assistant 集成",
     'about_author': "作者",
-    "about_coauthor": "共同作者", 'about_helpers': "协助编写代码",
+    "about_coauthor": "共同作者",
     'about_contact': "问题和反馈：GitHub issues，或通过 ok1sim.cz。",
     'about_together': "与 Claude Code（Anthropic）共同编写。",
     'about_licence': "MIT 许可证。地图数据 © OpenStreetMap 贡献者。APRS 解析使用 aprslib。F4HWN 固件由 Armel F4HWN 制作，KISS TNC 应用由 F4WAT 制作。",

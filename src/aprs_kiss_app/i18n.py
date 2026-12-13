@@ -248,7 +248,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_releases": "New versions", "about_firmware": "F4HWN firmware for Quansheng UV-K1/K5 V3",
         "about_kiss_app": "KISS TNC app for the F4HWN firmware (by F4WAT)",
         "about_ha": "The same as a Home Assistant integration",
-        "about_author": "Author", "about_coauthor": "Co-author", "about_helpers": "Helped with the code",
+        "about_author": "Author", "about_coauthor": "Co-authors",
         "about_contact": "Questions and feedback: GitHub issues, or through ok1sim.cz.",
         "about_together": "Written together with Claude Code (Anthropic).",
         "about_licence": "MIT licence. Map data © OpenStreetMap contributors. APRS parsing by aprslib. "
@@ -494,7 +494,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_releases": "Nové verze", "about_firmware": "Firmware F4HWN pro Quansheng UV-K1/K5 V3",
         "about_kiss_app": "Aplikace KISS TNC pro firmware F4HWN (od F4WAT)",
         "about_ha": "Totéž jako integrace pro Home Assistant",
-        "about_author": "Autor", "about_coauthor": "Spoluautor", "about_helpers": "Pomohli s kódem",
+        "about_author": "Autor", "about_coauthor": "Spoluautoři",
         "about_contact": "Dotazy a připomínky: GitHub issues nebo přes ok1sim.cz.",
         "about_together": "Napsáno společně s Claude Code (Anthropic).",
         "about_licence": "Licence MIT. Mapová data © přispěvatelé OpenStreetMap. Parsování APRS: aprslib. "

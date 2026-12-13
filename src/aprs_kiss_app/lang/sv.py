@@ -230,7 +230,7 @@ TEXTS = {
     "about_releases": "Nya versioner", "about_firmware": "F4HWN-firmware för Quansheng UV-K1/K5 V3",
     "about_kiss_app": "KISS TNC-app för F4HWN-firmware (av F4WAT)",
     "about_ha": "Samma sak som en Home Assistant-integration",
-    "about_author": "Upphovsman", "about_coauthor": "Medförfattare", "about_helpers": "Har hjälpt till med koden",
+    "about_author": "Upphovsman", "about_coauthor": "Medförfattare",
     "about_contact": "Frågor och synpunkter: GitHub issues eller via ok1sim.cz.",
     "about_together": "Skriven tillsammans med Claude Code (Anthropic).",
     "about_licence": "MIT-licens. Kartdata © OpenStreetMap-bidragsgivare. APRS-tolkning med aprslib. "

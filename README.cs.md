@@ -668,8 +668,8 @@ Linux, Windows a Android se používají každý den; macOS, iPhone a iPad také
 ## Autoři a licence
 
 - Napsal [Michal Šiman](https://github.com/michalsiman) ([OK1SIM](https://ok1sim.cz/)) společně
-  s [Claude Code](https://claude.com/claude-code); spoluautor **[Russell, KV4S](https://github.com/Russell-KV4S)**,
-  s kódem pomohl **[William McKeehan](https://github.com/mckeehan)**.
+  s [Claude Code](https://claude.com/claude-code); spoluautoři **[Russell, KV4S](https://github.com/Russell-KV4S)**
+  a **[William McKeehan](https://github.com/mckeehan)** (macOS, iPhone a iPad).
 - Uživatelské rozhraní [Flet](https://flet.dev) (Flutter), mapy [flutter_map](https://github.com/fleaflet/flutter_map)
   přes flet-map, mapová data © přispěvatelé OpenStreetMap.
 - Offline mapa z [Natural Earth](https://www.naturalearthdata.com/) (volné dílo) a

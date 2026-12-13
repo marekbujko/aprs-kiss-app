@@ -230,7 +230,7 @@ TEXTS = {
     "about_releases": "Nye versjoner", "about_firmware": "F4HWN-fastvare for Quansheng UV-K1/K5 V3",
     "about_kiss_app": "KISS TNC-app for F4HWN-fastvaren (av F4WAT)",
     "about_ha": "Det samme som en Home Assistant-integrasjon",
-    "about_author": "Forfatter", "about_coauthor": "Medforfatter", "about_helpers": "Har hjulpet med koden",
+    "about_author": "Forfatter", "about_coauthor": "Medforfattere",
     "about_contact": "Spørsmål og tilbakemeldinger: GitHub issues eller via ok1sim.cz.",
     "about_together": "Skrevet sammen med Claude Code (Anthropic).",
     "about_licence": "MIT-lisens. Kartdata © OpenStreetMap-bidragsytere. APRS-tolking med aprslib. "

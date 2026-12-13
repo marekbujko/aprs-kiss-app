@@ -230,7 +230,7 @@ TEXTS = {
     "about_releases": "Nové verzie", "about_firmware": "Firmvér F4HWN pre Quansheng UV-K1/K5 V3",
     "about_kiss_app": "Aplikácia KISS TNC pre firmvér F4HWN (od F4WAT)",
     "about_ha": "To isté ako integrácia pre Home Assistant",
-    "about_author": "Autor", "about_coauthor": "Spoluautor", "about_helpers": "Pomohli s kódom",
+    "about_author": "Autor", "about_coauthor": "Spoluautori",
     "about_contact": "Otázky a pripomienky: GitHub issues alebo cez ok1sim.cz.",
     "about_together": "Napísané spoločne s Claude Code (Anthropic).",
     "about_licence": "Licencia MIT. Mapové dáta © prispievatelia OpenStreetMap. Spracovanie APRS: aprslib. "

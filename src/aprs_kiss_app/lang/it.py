@@ -231,7 +231,7 @@ TEXTS = {
     "about_releases": "Nuove versioni", "about_firmware": "Firmware F4HWN per Quansheng UV-K1/K5 V3",
     "about_kiss_app": "App KISS TNC per il firmware F4HWN (di F4WAT)",
     "about_ha": "La stessa cosa come integrazione per Home Assistant",
-    "about_author": "Autore", "about_coauthor": "Coautore", "about_helpers": "Hanno aiutato con il codice",
+    "about_author": "Autore", "about_coauthor": "Coautori",
     "about_contact": "Domande e suggerimenti: GitHub issues oppure tramite ok1sim.cz.",
     "about_together": "Scritto insieme a Claude Code (Anthropic).",
     "about_licence": "Licenza MIT. Dati della mappa © contributori di OpenStreetMap. Analisi APRS: aprslib. "

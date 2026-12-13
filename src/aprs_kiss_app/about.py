@@ -109,7 +109,6 @@ def show_about(app: App) -> None:
                 ft.Text("Russell, KV4S"),
                 ft.TextButton("GitHub", icon=ft.Icons.CODE, url="https://github.com/Russell-KV4S"),
             ], wrap=True, spacing=4),
-            ft.Text(t("about_helpers"), weight=ft.FontWeight.BOLD),
             ft.Row([
                 ft.Text("William McKeehan"),
                 ft.TextButton("GitHub", icon=ft.Icons.CODE, url="https://github.com/mckeehan"),

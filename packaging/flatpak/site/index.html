@@ -102,6 +102,7 @@
     <a class="link" href="#features" data-t="nav_features">Features</a>
     <a class="link" href="#screens" data-t="nav_screens">Screenshots</a>
     <a class="link" href="#download" data-t="nav_download">Download</a>
+    <a class="link" href="#authors" data-t="nav_authors">Authors</a>
     <a class="link" href="https://github.com/michalsiman/aprs-kiss-app">GitHub</a>
     <button class="lang" id="lang" type="button">Česky</button>
   </nav>
@@ -174,11 +175,22 @@
     </div>
     <p class="version"><a href="RELEASES" data-t="all">All releases and betas</a> · <a href="https://github.com/michalsiman/aprs-kiss-app/blob/main/CHANGELOG.md" data-t="changes">What's new</a></p>
   </section>
+  <section id="authors">
+    <h2 data-t="authors">Authors</h2>
+    <p class="sub" data-t="authors_sub">Made by radio amateurs for radio amateurs, free and open source.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">📻</div><h3>Michal Šiman, OK1SIM</h3><p><span data-t="a_author">Author</span> · <a href="https://ok1sim.cz/">ok1sim.cz</a> · <a href="https://github.com/michalsiman">GitHub</a></p></div>
+      <div class="card"><div class="ico">🤝</div><h3>Russell, KV4S</h3><p><span data-t="a_coauthor">Co-author</span> · <a href="https://github.com/Russell-KV4S">GitHub</a></p></div>
+      <div class="card"><div class="ico">🤝</div><h3>William McKeehan</h3><p><span data-t="a_coauthor_apple">Co-author · macOS, iPhone and iPad</span> · <a href="https://github.com/mckeehan">GitHub</a></p></div>
+    </div>
+    <p class="sub" style="margin-top:16px" data-t="a_claude">Written together with Claude Code. Thanks to everyone who tests it, reports issues and sends ideas.</p>
+  </section>
+
 </div>
 
 <footer>
   <div class="wrap">
-    APRS &amp; Packet · Michal Šiman, OK1SIM ·
+    APRS &amp; Packet · Michal Šiman, OK1SIM · <span data-t="coauthors_short">co-authors</span> Russell KV4S, William McKeehan ·
     <a href="https://github.com/michalsiman/aprs-kiss-app">GitHub</a> ·
     <a href="https://github.com/michalsiman/aprs-kiss-ha" data-t="ha">Home Assistant version</a> ·
     <a href="privacy.html" data-t="privacy">Privacy</a> ·
@@ -207,6 +219,9 @@ const T = {
     all: "All releases and betas", changes: "What's new", ha: "Home Assistant version", privacy: "Privacy",
     licence: "MIT licence · map data © OpenStreetMap contributors", version: "Latest version: {v}", lang: "Česky",
     lead: "A full APRS station and a packet radio terminal for a radio with a KISS TNC – on your computer and your phone. Map with the standard APRS symbols, messages, tracker, APRS OTA, Winlink e-mail, BBS, TAK, and it even tunes your radio.",
+    authors: "Authors", authors_sub: "Made by radio amateurs for radio amateurs, free and open source.", a_author: "Author",
+    a_coauthor: "Co-author", a_coauthor_apple: "Co-author · macOS, iPhone and iPad", nav_authors: "Authors", coauthors_short: "co-authors",
+    a_claude: "Written together with Claude Code. Thanks to everyone who tests it, reports issues and sends ideas.",
     new_badge: "New in 2.12", ota_h: "A network KISS TNC and the last heard station on the map",
     ota_p: "The app's TNC serves other programs in your network – YAAC, Xastir, APRSIS32, Pat – like Direwolf's KISS port, on a computer or a Raspberry Pi next to the radio. And the map shows the last station heard in its corner, as a Kenwood radio does.",
     news: "New lately", news_sub: "What came in 2.x – newest first.",
@@ -226,6 +241,9 @@ const T = {
     all: "Všechna vydání a bety", changes: "Co je nového", ha: "Verze pro Home Assistant", privacy: "Soukromí",
     licence: "Licence MIT · mapová data © přispěvatelé OpenStreetMap", version: "Poslední verze: {v}", lang: "English",
     lead: "Plnohodnotná APRS stanice a packet terminál pro rádio s KISS TNC – na počítači i v telefonu. Mapa se standardními APRS symboly, zprávy, tracker, APRS OTA, Winlink e-mail, BBS, TAK, a rádio dokonce i naladí.",
+    authors: "Autoři", authors_sub: "Od radioamatérů pro radioamatéry, zdarma a s otevřeným kódem.", a_author: "Autor",
+    a_coauthor: "Spoluautor", a_coauthor_apple: "Spoluautor · macOS, iPhone a iPad", nav_authors: "Autoři", coauthors_short: "spoluautoři",
+    a_claude: "Psáno společně s Claude Code. Díky všem, kdo testují, hlásí chyby a posílají nápady.",
     new_badge: "Novinka ve 2.12", ota_h: "Síťové KISS TNC a naposledy slyšená stanice na mapě",
     ota_p: "TNC aplikace slouží jiným programům v síti – YAAC, Xastir, APRSIS32, Pat – stejně jako KISS port Direwolfu, na počítači nebo na Raspberry Pi vedle rádia. A mapa ukazuje v rohu naposledy slyšenou stanici, jako to dělá rádio Kenwood.",
     news: "Novinky", news_sub: "Co přibylo ve 2.x – nejnovější první.",

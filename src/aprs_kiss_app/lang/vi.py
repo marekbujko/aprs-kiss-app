@@ -1371,7 +1371,7 @@ TEXTS = {
     'about_kiss_app': "Ứng dụng KISS TNC cho firmware F4HWN (của F4WAT)",
     'about_ha': "Tương tự dưới dạng tích hợp Home Assistant",
     'about_author': "Tác giả",
-    "about_coauthor": "Đồng tác giả", 'about_helpers': "Đã giúp viết mã",
+    "about_coauthor": "Đồng tác giả",
     'about_contact': "Câu hỏi và góp ý: GitHub issues, hoặc qua ok1sim.cz.",
     'about_together': "Được viết cùng Claude Code (Anthropic).",
     'about_licence': "Giấy phép MIT. Dữ liệu bản đồ © những người đóng góp OpenStreetMap. Phân tích APRS bằng aprslib. Firmware F4HWN của Armel F4HWN, ứng dụng KISS TNC của F4WAT.",

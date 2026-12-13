@@ -1371,7 +1371,7 @@ TEXTS = {
     'about_kiss_app': "F4HWN ファームウェア用 KISS TNC アプリ（F4WAT 作）",
     'about_ha': "Home Assistant 統合としても同じものがあります",
     'about_author': "作者",
-    "about_coauthor": "共同作者", 'about_helpers': "コードに協力",
+    "about_coauthor": "共著者",
     'about_contact': "質問とフィードバック：GitHub issues、または ok1sim.cz から。",
     'about_together': "Claude Code（Anthropic）と一緒に書かれました。",
     'about_licence': "MIT ライセンス。地図データ © OpenStreetMap contributors。APRS の解析は aprslib。F4HWN ファームウェアは Armel F4HWN、KISS TNC アプリは F4WAT による。",

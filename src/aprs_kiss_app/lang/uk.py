@@ -231,7 +231,7 @@ TEXTS = {
     "about_releases": "Нові версії", "about_firmware": "Прошивка F4HWN для Quansheng UV-K1/K5 V3",
     "about_kiss_app": "Застосунок KISS TNC для прошивки F4HWN (від F4WAT)",
     "about_ha": "Те саме як інтеграція для Home Assistant",
-    "about_author": "Автор", "about_coauthor": "Співавтор", "about_helpers": "Допомогли з кодом",
+    "about_author": "Автор", "about_coauthor": "Співавтори",
     "about_contact": "Запитання та відгуки: GitHub issues або через ok1sim.cz.",
     "about_together": "Написано разом із Claude Code (Anthropic).",
     "about_licence": "Ліцензія MIT. Дані мапи © учасники OpenStreetMap. Розбір APRS: aprslib. "

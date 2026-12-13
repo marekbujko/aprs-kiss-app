@@ -1371,7 +1371,7 @@ TEXTS = {
     'about_kiss_app': "F4HWN फ़र्मवेयर के लिए KISS TNC ऐप (F4WAT द्वारा)",
     'about_ha': "Home Assistant इंटीग्रेशन के रूप में भी यही",
     'about_author': "लेखक",
-    "about_coauthor": "सह-लेखक", 'about_helpers': "कोड में मदद की",
+    "about_coauthor": "सह-लेखक",
     'about_contact': "प्रश्न और प्रतिक्रिया: GitHub issues, या ok1sim.cz के माध्यम से।",
     'about_together': "Claude Code (Anthropic) के साथ मिलकर लिखा गया।",
     'about_licence': "MIT लाइसेंस। नक्शा डेटा © OpenStreetMap योगदानकर्ता। APRS पार्सिंग aprslib द्वारा। F4HWN फ़र्मवेयर Armel F4HWN द्वारा, KISS TNC ऐप F4WAT द्वारा।",
