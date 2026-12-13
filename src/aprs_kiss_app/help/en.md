@@ -17,8 +17,9 @@ position known, it opens over the country the device is set to.
 2. **The radio.** In *Settings › TNC connection* choose how the TNC or radio is connected: network (KISS over TCP),
    USB / serial port, Bluetooth, Bluetooth LE, the Direwolf sound-card modem (on a computer) or Data2G. The **TNC** lamp
    in the top bar turns green once it is connected.
-3. **Your position.** Type it in *Settings › My Location* (degrees, e.g. 49.7458 and 13.3772), use *Pick on the map*
-   there (zoom, tap the place, OK), take it from a GPS (the phone's, a USB GPS), or long-press (right-click) the map › *Set as my position*.
+3. **Your position.** In *Settings › Station*, in your profile: type it in (degrees, e.g. 49.7458 and 13.3772), use
+   *Pick on the map* there (zoom, tap the place, OK), take it from a GPS (the phone's, a USB GPS), or long-press
+   (right-click) the map › *Set as my position*.
 4. **Transmitting** is **off** at first – the app only listens. The **TX** button in the top bar switches it on; only
    licensed radio amateurs may transmit.
 5. **The internet (APRS-IS)** is optional: *Settings › APRS-IS*. Without a radio the app works over the internet alone.
@@ -27,8 +28,9 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 
 ## The top bar
 
-- **The active profile's name** (its callsign, unless you named it) with its icon and, under
-  a name of your own, the callsign-SSID in small letters.
+- **The active profile's name** (its callsign, unless you named it) with its icon. Under it, in small letters: the
+  callsign-SSID (under a name of your own) and, beside it, the profile's **Mic-E status** – or, when it does not send
+  Mic-E, the start of its **position comment**, as much as there is room for.
   A tap switches the profile (each with its own name, SSID, icon, comment and tracker) – from then on everything goes
   out under it; *Edit profiles* there opens Settings › Station.
 - **TNC, IS and GPS lamps** are green when they work. A tap (on a computer, the mouse over them) tells their state.
@@ -453,27 +455,41 @@ Each profile has:
   one is active at a time, so to others you stay the same station and only the icon, comment and beacons change.
 - **Icon (APRS symbol)** shown on the maps of others.
 - **Comment** sent with the position (up to 43 characters).
-- **When to send the position** for the tracker: *Fixed interval* (**Every** N minutes) or *Smart (SmartBeaconing)*
-  by how you travel (**I travel**: on foot, by bike, by car) – more often when moving fast or turning.
+- **Sends my position**: *Only when I send it* (nothing by itself; the position button still sends it once);
+  *Beacon* – every N minutes (at least 10), the typed-in position or the GPS's, for a station that stays put (Home);
+  *Tracker – fixed interval* – the GPS position every N minutes (from 1); or *Tracker – SmartBeaconing* by how you
+  travel (**I travel**: on foot, by bike, by car) – rarely when standing, more often when moving fast, at once in a
+  turn. Switching to the profile starts or stops the tracker as chosen here; the position button in the top bar still
+  starts and stops it in between (while the tracker runs, the beacon waits).
+- **My position from**: *Fixed* – its **latitude and longitude** in degrees, or *Pick on the map* (also: right-click
+  the map › Set as my position, for the active profile) – or *GPS*: the one set up in *Settings › My Location*
+  (without a fix, the fixed position, if the profile has one).
+- **Position format**: *Plain* (readable by every program), *Compressed* (shorter and exact to about 1 m, course and
+  speed included; a less exact position from the privacy setting goes plain) or *Mic-E*: the position in the shortest
+  packet (less time on air) with a **Mic-E status** (Off duty, En route, In service, Returning, Committed, Special,
+  Priority) – e.g. *In service* for one profile, *Committed* for another at a public service event.
 - **Make active** switches to it at once: the settings are saved with it as the active one (with anything else
   changed in the form). **Remove** deletes it on **Save** (there is always at least one).
 
 The active profile is marked *Active profile*. A tap on your callsign in the top bar switches at once too. From then on everything (position, messages, terminal, chat) goes out under its SSID. Messages, conversations
 and heard stations stay as they were.
 
+**Mic-E EMERGENCY** (under the profiles) is one for all of them: it asks first, then goes with every position, always
+as Mic-E and exact, and stays on when you switch profiles until you end it – here, or with the red chip in the top bar.
+
 ## Settings › My Location
 
-Where your position comes from: **typed in**, the **phone's GPS**, a **USB GPS module** (NMEA; its port, and the
-speed – *Automatic* finds it by itself; the refresh button looks for ports again), or **gpsd** on a computer (Linux, the
-Raspberry Pi, a Mac with Homebrew): the service that already owns the GPS and shares it, on this computer at port 2947 –
-or another computer's address, when its gpsd listens on the network (`gpsd -G`). With a fix the map and the beacon use
-the GPS position (and its altitude), shown in bold under the fields. Without a GPS, your **latitude and longitude** in
-degrees (e.g. 49.7458 and 13.3772), or *Pick on the map* (also: right-click the map › Set as my position).
+Each profile chooses whether its position is fixed or from the GPS, and how it goes out (*Settings › Station*). Here,
+the GPS – one for every profile that uses it:
 
-The **beacon**: send the position every N minutes (0 = off, at least 10). **Position format**: *Plain* (readable by
-every program), *Compressed* (shorter and exact to about 1 m, course and speed included; a less exact position from
-the privacy setting below goes plain) or *Mic-E*: the position in the shortest packet (less time on air) with a **Mic-E status** (Off duty, En route, In service, Returning, Committed, Special, Priority
-and EMERGENCY, which asks first and then goes with every position, always exact).
+- On a phone, the **phone's GPS**: the app asks for the location permission the first time.
+- On a computer, **My GPS**: a **USB GPS module** (NMEA; its port, and the speed – *Automatic* finds it by itself; the
+  refresh button looks for ports again), or **gpsd** (Linux, the Raspberry Pi, a Mac with Homebrew): the service that
+  already owns the GPS and shares it, on this computer at port 2947 – or another computer's address, when its gpsd
+  listens on the network (`gpsd -G`).
+
+When the active profile uses a GPS, where it says you are shows in bold. With a fix the map and the beacon use the GPS
+position (and its altitude).
 
 **Position privacy**: how exactly your position goes out: exact, or about 200 m, 2 km, 20 km, 110 km (others see only
 a square). **Send speed and course**, **Send altitude**. An EMERGENCY always goes exact.

@@ -7,14 +7,14 @@ leaves Settings open, as before.
 
 from __future__ import annotations
 
-import dataclasses
 from typing import TYPE_CHECKING
 
 import flet as ft
 
-from aprs_kiss_core import geotext
+from aprs_kiss_core import geotext, profiles
 from aprs_kiss_core.aprsis import DEFAULT_SERVER, licence_confirmed
 from aprs_kiss_core.ax25 import Address
+from aprs_kiss_core.config import Config
 
 from . import i18n
 from .views.base import adapt
@@ -292,7 +292,8 @@ class Wizard:
             changes.update(aprsis_enabled=True, licence_confirmed=True, aprsis_host=self.server.value.strip(),
                            beacon_is=not self.use_tnc.value)  # no radio: our beacon goes over the internet
         changes["tnc_enabled"] = bool(self.use_tnc.value)  # none: no attempts to reach a TNC that is not there
-        return dataclasses.replace(old, **changes).validate()
+        # profiles there already (a backup's settings with no callsign): the active one gets the position too
+        return Config.from_dict(profiles.set_active(old.to_dict(), **changes)).validate()
 
     async def _finish(self) -> None:
         try:

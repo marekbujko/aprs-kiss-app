@@ -15,7 +15,7 @@ import flet as ft
 
 from aprs_kiss_core import aprsfi, objects_api
 from aprs_kiss_core import android_bt, android_usb, ble, direwolf, pirecover, profiles, roadalert, telemetry, tilemaps, tracker, units, watch
-from aprs_kiss_core.aprs import AMBIGUITY_KM, MIC_E_STATUS
+from aprs_kiss_core.aprs import AMBIGUITY_KM
 from aprs_kiss_core.aprsis import licence_confirmed
 from aprs_kiss_core.config import Config, is_placeholder_call
 from aprs_kiss_core.startmode import MODES as START_MODES
@@ -165,6 +165,22 @@ def _words(control, out: list[str], depth: int = 0) -> list[str]:
 
 def _section_text(card: ft.Card) -> str:
     return _plain(" ".join(_words(card.content, [])))
+
+
+# a profile's beacon: every this many minutes (10 at least: a beacon is for a station that stays put)
+BEACON_MINUTES = (10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360, 720, 1440)
+
+
+def _coord_typed(text: str | None) -> float | str | None:
+    """A coordinate as typed: a number (a decimal comma too), nothing, or the text itself when it is not a
+    number (Save says so)."""
+    text = (text or "").replace(",", ".").strip()
+    if not text:
+        return None
+    try:
+        return float(text)
+    except ValueError:
+        return text
 
 
 def _compact(control: ft.Control) -> None:
@@ -331,12 +347,12 @@ class SettingsView(View):
                                  autofocus=not c.configured, on_change=self._call_changed)
         self.bbs_ssid = ft.Dropdown(label=t("bbs_ssid"), value=str(c.bbs_ssid), width=200,
                                     options=[ft.DropdownOption(key=str(i), text=str(i)) for i in range(1, 16)])
-        # a phone: its own GPS; a computer: a USB GPS module, or gpsd sharing one
-        sources = ("manual", "phone") if self.app.mobile else ("manual", "usb", "gpsd")
-        self.gps_source = ft.Dropdown(label=t("gps_source"), value=c.gps_source if c.gps_source in sources
-                                      else "manual", width=320, on_select=lambda _e: self._gps_changed(),
-                                      options=[ft.DropdownOption(key=k, text=t(f"gps_{k}").split(" (")[0] if self.app.compact
-                                                                   else t(f"gps_{k}")) for k in sources])
+        # where a profile's position comes from (each profile picks, Station): a fixed one, or the GPS – which
+        # GPS is one for all (here, My Location): a phone's own; on a computer a USB GPS module, or gpsd sharing one
+        kind = "phone" if self.app.mobile else c.gps_type if c.gps_type in ("usb", "gpsd") else "usb"
+        self.gps_type = ft.Dropdown(label=t("gps_type"), value=kind, width=330, visible=not self.app.mobile,
+                                    on_select=lambda _e: self._gps_type_changed(),
+                                    options=[ft.DropdownOption(key=k, text=t(f"gps_{k}")) for k in ("usb", "gpsd")])
         self.gps_device = ft.Dropdown(label=t("gps_device"), value=c.gps_device or None, editable=True, expand=True,
                                       options=self._port_options(c.gps_device))
         self.gps_baud = ft.Dropdown(label=t("baudrate"), value=str(c.gps_baudrate or 0), width=170,
@@ -353,7 +369,7 @@ class SettingsView(View):
                                       keyboard_type=ft.KeyboardType.NUMBER, on_change=lambda _e: self._gpsd_typed())
         self.gpsd_row = ft.Row([self.gpsd_host, self.gpsd_port])
         self.gpsd_hint = ft.Text(t("gpsd_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
-        self._gps_changed(update=False)
+        self._gps_type_changed(update=False)
         self.vara_host = ft.TextField(label=t("vara_host"), value=c.vara_host, width=260, hint_text="127.0.0.1")
         self.vara_port = ft.TextField(label=t("vara_port"), value=str(c.vara_port or 8300), width=260,
                                       keyboard_type=ft.KeyboardType.NUMBER, input_filter=ft.NumbersOnlyInputFilter())
@@ -388,10 +404,12 @@ class SettingsView(View):
                                                 build_controls_on_demand=False, on_reorder=self._prof_reorder)
         for i, p in enumerate(profiles.load(c)):
             self.prof_list.controls.append(self._prof_row(p, expanded=i == c.profile))
+        self._prof_saved_row = self.prof_rows[c.profile] if 0 <= c.profile < len(self.prof_rows) else None
         self.prof_add_btn = ft.OutlinedButton(t("profile_add"), icon=ft.Icons.ADD, on_click=self._prof_add)
         self._prof_refresh(update=False)
-        self.profile_rows = ft.Column([ft.Text(t("profiles_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                                       self.prof_list, self.prof_add_btn], spacing=8, tight=True)
+        self.profile_rows = ft.Column([self.prof_list, self.prof_add_btn,
+                                       ft.Text(t("send_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)],
+                                      spacing=8, tight=True)
         self.comment = ft.TextField(label=t("comment"), value=c.comment, expand=True, max_length=43,
                                     visible=False)  # the comment is per profile now (above)
         self.path = ft.TextField(label=t("digipath"), value=c.path, width=260,
@@ -407,13 +425,9 @@ class SettingsView(View):
             content=ft.Container(ft.Icon(ft.Icons.ARROW_DROP_DOWN_CIRCLE_OUTLINED, color=ft.Colors.PRIMARY),
                                  padding=ft.Padding.symmetric(horizontal=8)),
             tooltip=t("digipath_pick"), items=items)
-        self.lat = ft.TextField(label=t("latitude"), value="" if c.latitude is None else str(c.latitude), width=160)
-        self.lon = ft.TextField(label=t("longitude"), value="" if c.longitude is None else str(c.longitude), width=160)
-        # with a GPS chosen: where it says we are, under the (then unused) typed-in fields
-        self.pick_btn = ft.OutlinedButton(t("pick_on_map"), icon=ft.Icons.MAP_OUTLINED, on_click=self._pick_on_map)
-        self.gps_now = ft.Text(size=13, weight=ft.FontWeight.BOLD, color=ft.Colors.PRIMARY, visible=False)
-        self._gps_changed(update=False)
-        self.beacon = ft.TextField(label=t("beacon"), value=str(c.beacon_minutes or 0), width=420, input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
+        # the GPS in use (the active profile's): where it says we are
+        self.gps_now = ft.Text(size=13, weight=ft.FontWeight.BOLD, color=ft.Colors.PRIMARY)
+        self._show_gps_now()
         self.beacon_is = ft.Checkbox(label=t("beacon_is"), value=c.beacon_is)
         self.tracked = ft.TextField(label=t("tracked"), value=c.tracked_callsigns, width=420,
                                     capitalization=ft.TextCapitalization.CHARACTERS)
@@ -605,15 +619,10 @@ class SettingsView(View):
         self.msg_groups = ft.TextField(label=t("msg_groups"), value=c.message_groups, width=320,
                                        helper=t("msg_groups_helper"))
         self.backup = BackupSection(self.app, c)
-        # how our position goes out: plain, compressed (shorter, ~1 m exact) or Mic-E (shortest, with a status)
-        self.pos_format = ft.Dropdown(
-            label=t("pos_format"), width=420,
-            value="mic_e" if c.mic_e else "compressed" if c.compressed else "plain",
-            options=[ft.DropdownOption(key=k, text=t(f"pos_{k}")) for k in ("plain", "compressed", "mic_e")])
-        self.mic_e_status = ft.Dropdown(label=t("mice_status"), value=c.mic_e_status, width=300,
-                                        options=[ft.DropdownOption(key=k, text=t(f"mice_{k}")) for k in MIC_E_STATUS],
-                                        on_select=self._mic_e_status_picked)
-        self._mic_e_last = c.mic_e_status
+        # Mic-E EMERGENCY: for all profiles (it stays on across a switch), only after a clear yes
+        self.sos = ft.Checkbox(label=t("mice_sos_switch"), value=c.mic_e_status == "emergency",
+                               on_change=self._sos_changed,
+                               label_style=ft.TextStyle(color=ft.Colors.ERROR, weight=ft.FontWeight.BOLD))
         # privacy: how exact our position goes out, and whether speed, course and altitude go with it
         self.ambiguity = ft.Dropdown(
             label=t("priv_ambiguity"), value=str(c.position_ambiguity), width=320,
@@ -639,19 +648,15 @@ class SettingsView(View):
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
                 tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
                 station := _section(t("station"), ft.Icons.PERSON_PIN_CIRCLE, ft.Row([self.call]), self.profile_rows,
-                         ft.Row([self.comment]),
+                         ft.Row([self.comment]), ft.Divider(height=8), self.sos,
+                         ft.Text(t("mice_sos_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                          expanded=first),
-                # where we are (a GPS, or typed in / picked on the map), how often and how exactly it goes out
-                _section(t("loc_section"), ft.Icons.MY_LOCATION, self.gps_source,
+                # the GPS (each profile chooses whether it uses it, Station) and what our position tells others
+                _section(t("loc_section"), ft.Icons.MY_LOCATION,
+                         ft.Text(t("loc_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                          *([self.gps_phone_hint] if self.app.mobile else
-                           [self.gps_row, self.gps_hint, self.gpsd_row, self.gpsd_hint]),
-                         ft.Row([self.lat, self.lon, self.pick_btn], wrap=True,
-                                vertical_alignment=ft.CrossAxisAlignment.CENTER), self.gps_now,
-                         ft.Text(t("position_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                         ft.Divider(height=8),
-                         self.beacon,
-                         self.pos_format, self.mic_e_status,
-                         ft.Text(t("mice_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                           [self.gps_type, self.gps_row, self.gps_hint, self.gpsd_row, self.gpsd_hint]),
+                         self.gps_now,
                          ft.Divider(height=8),
                          ft.Text(t("priv_section"), weight=ft.FontWeight.BOLD),
                          self.ambiguity, self.send_motion, self.send_altitude,
@@ -905,7 +910,10 @@ class SettingsView(View):
             await asyncio.sleep(0.8)
 
     def show_position(self, lat: float, lon: float) -> None:
-        self.lat.value, self.lon.value = str(lat), str(lon)
+        """Set on the map: the active profile's typed-in position."""
+        if 0 <= self.prof_active < len(self.prof_rows):
+            row = self.prof_rows[self.prof_active]
+            row["lat"].value, row["lon"].value = str(lat), str(lon)
 
     # ─── the objects' API ───────────────────────────────────────────────
 
@@ -1126,12 +1134,15 @@ class SettingsView(View):
             self.app.update_shown()
 
     def _show_gps_now(self) -> None:
+        """The GPS the active profile uses (saved): where it says we are; none: that the position is typed in."""
+        used = self.engine.config.gps_source
+        self.gps_now.visible = used in ("phone", "usb", "gpsd")
         if not self.gps_now.visible:
             return
-        source = self.t(f"gps_{self.gps_source.value}").split(" (")[0]
+        source = self.t(f"gps_{used}").split(" (")[0]
         fix = self.engine.gps_fix()
         gps = self.engine.status().get("gps") or {}
-        if self.gps_source.value == "gpsd" and gps.get("gpsd"):  # which gpsd, and whether it answers
+        if used == "gpsd" and gps.get("gpsd"):  # which gpsd, and whether it answers
             source = f"gpsd {gps['gpsd']}"
             typed = f"{(self.gpsd_host.value or '').strip() or 'localhost'}:{(self.gpsd_port.value or '').strip() or 2947}"
             unsaved = f" · {self.t('tnc_connect')}: {typed}" if typed != gps["gpsd"] else ""  # a new address not saved yet
@@ -1145,7 +1156,7 @@ class SettingsView(View):
             if unsaved:
                 self.gps_now.value = f"{source}: {fix.latitude:.5f}, {fix.longitude:.5f}{unsaved}"
                 return
-        if fix and self.gps_source.value == self.engine.config.gps_source:
+        if fix:
             accuracy = f" (±{units.current.length(fix.accuracy_m)})" if fix.accuracy_m else ""
             self.gps_now.value = f"{source}: {fix.latitude:.5f}, {fix.longitude:.5f}{accuracy}"
         else:
@@ -1201,20 +1212,48 @@ class SettingsView(View):
         own = p.get("comment")
         row["comment"] = ft.TextField(label=t("comment"), max_length=43, width=670,
                                       value=own if isinstance(own, str) else c.comment)
-        # the tracker of this profile: fixed interval, or SmartBeaconing and how we move
-        pmin = int(p.get("tracker_minutes", c.tracker_minutes))
-        row["trk_mode"] = ft.Dropdown(
-            label=t("trk_mode"), value=p.get("tracker_mode", c.tracker_mode), width=330,
-            on_select=lambda _e: self._prof_trk_changed(row),
-            options=[ft.DropdownOption(key="fixed", text=t("trk_fixed")),
-                     ft.DropdownOption(key="smart", text=t("trk_smart"))])
+        # how this profile sends its position: nothing by itself, the beacon, the tracker (fixed or smart)
+        own = lambda key, default: p[key] if key in p else default  # noqa: E731
+        send = own("send", "off")
+        row["trk_keep"] = own("tracker_mode", c.tracker_mode)  # the tracker's way while it is not the choice
+        shown = row["trk_keep"] if send == "tracker" else send
+        visible = lambda _e: self._prof_send_changed(row)  # noqa: E731
+        row["send"] = ft.Dropdown(label=t("send_label"), value=shown, width=330, on_select=visible,
+                                  options=[ft.DropdownOption(key=k, text=t(f"send_{k}"))
+                                           for k in ("off", "beacon", "fixed", "smart")])
+        bmin = int(own("beacon_minutes", c.beacon_minutes or profiles.BEACON_DEFAULT))
+        row["beacon_min"] = ft.Dropdown(label=t("beacon_every"), value=str(bmin), width=330,
+                                        options=[ft.DropdownOption(key=str(n), text=f"{n} min")
+                                                 for n in sorted({*BEACON_MINUTES, bmin})])
+        pmin = int(own("tracker_minutes", c.tracker_minutes))
         row["trk_min"] = ft.Dropdown(label=t("trk_minutes"), value=str(pmin), width=330,
                                      options=[ft.DropdownOption(key=str(n), text=f"{n} min")
                                               for n in sorted({*tracker.FIXED_MINUTES, pmin})])
         row["trk_move"] = ft.Dropdown(
-            label=t("trk_profile"), value=p.get("tracker_profile", c.tracker_profile), width=330,
+            label=t("trk_profile"), value=own("tracker_profile", c.tracker_profile), width=330,
             options=[ft.DropdownOption(key=k, text=t(f"trk_{k}")) for k in ("walk", "bike", "car")])
-        self._prof_trk_changed(row, update=False)
+        # where its position comes from: a fixed one (typed in, or picked on the map), or the GPS (My Location)
+        source = own("gps_source", "gps" if c.gps_source in profiles.GPS_TYPES else "manual")
+        row["source"] = ft.Dropdown(label=t("gps_source"), value=source, width=330, on_select=visible,
+                                    options=[ft.DropdownOption(key=k, text=t(f"pos_from_{k}"))
+                                             for k in profiles.SOURCES])
+        lat, lon = (p["latitude"], p["longitude"]) if "latitude" in p else (c.latitude, c.longitude)
+        row["lat"] = ft.TextField(label=t("latitude"), value="" if lat is None else str(lat), width=160)
+        row["lon"] = ft.TextField(label=t("longitude"), value="" if lon is None else str(lon), width=160)
+        row["pick"] = ft.OutlinedButton(t("pick_on_map"), icon=ft.Icons.MAP_OUTLINED,
+                                        on_click=lambda _e: self._pick_on_map(row))
+        row["where"] = ft.Row([row["lat"], row["lon"], row["pick"]], wrap=True,
+                              vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        row["gps_note"] = ft.Text(t("profile_gps_note"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        # how it goes out: plain, compressed (shorter, ~1 m exact) or Mic-E (shortest, with a status)
+        fmt = own("pos_format", "mic_e" if c.mic_e else "compressed" if c.compressed else "plain")
+        row["format"] = ft.Dropdown(label=t("pos_format"), value=fmt, width=330, on_select=visible,
+                                    options=[ft.DropdownOption(key=k, text=t(f"pos_{k}")) for k in profiles.FORMATS])
+        status = own("mic_e_status", c.mic_e_status if c.mic_e_status in profiles.STATUSES else "en_route")
+        row["status"] = ft.Dropdown(label=t("mice_status"), value=status, width=330,
+                                    options=[ft.DropdownOption(key=k, text=t(f"mice_{k}")) for k in profiles.STATUSES])
+        row["mice_hint"] = ft.Text(t("mice_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        self._prof_send_changed(row, update=False)
         row["pic"] = ft.Text(size=22)
         row["title"] = ft.Text(weight=ft.FontWeight.BOLD, size=TEXT)
         row["badge"] = ft.Container(ft.Text(t("profile_active"), size=11, color=ft.Colors.ON_PRIMARY),
@@ -1230,7 +1269,11 @@ class SettingsView(View):
                           ft.Row([row["ssid"], row["symbol"]], wrap=True,
                                  vertical_alignment=ft.CrossAxisAlignment.CENTER),
                           row["comment"],
-                          ft.Row([row["trk_mode"], row["trk_min"], row["trk_move"]], wrap=True),
+                          ft.Row([row["send"], row["beacon_min"], row["trk_min"], row["trk_move"]], wrap=True),
+                          ft.Row([row["source"], row["gps_note"]], wrap=True,
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                          row["where"],
+                          ft.Row([row["format"], row["status"]], wrap=True), row["mice_hint"],
                           ft.Row([row["use"], row["remove"]], wrap=True)], spacing=8, tight=True)
         _compact(body)
         shape = ft.RoundedRectangleBorder(radius=10)
@@ -1268,12 +1311,14 @@ class SettingsView(View):
             self.app.update_shown()
 
     def _prof_add(self, _e=None) -> None:
-        """One more profile: a copy of the active one (SSID, symbol, comment, tracker), without a name yet."""
+        """One more profile: a copy of the active one (SSID, symbol, comment, how and where from it sends its
+        position), without a name yet."""
         src = self.prof_rows[self.prof_active] if 0 <= self.prof_active < len(self.prof_rows) else None
-        p = {"ssid": int(src["ssid"].value or 0), "symbol": src["symbol"].value,
-             "comment": src["comment"].value or "", "tracker_mode": src["trk_mode"].value,
-             "tracker_minutes": int(src["trk_min"].value or 2), "tracker_profile": src["trk_move"].value} \
-            if src else {"ssid": 0, "symbol": self.engine.config.symbol}
+        p = self._prof_item(src, "") if src else {"ssid": 0, "symbol": self.engine.config.symbol}
+        p.pop("name", None)
+        if not isinstance(p.get("latitude"), float) or not isinstance(p.get("longitude"), float):
+            p.pop("latitude", None)
+            p.pop("longitude", None)
         for row in self.prof_rows:
             row["tile"].expanded = False
         self.prof_list.controls.append(self._prof_row(p, expanded=True))
@@ -1323,17 +1368,45 @@ class SettingsView(View):
 
     def _prof_saved(self, conf: Config) -> None:
         """Saved: what each profile is now named after (its name follows a later change of SSID or callsign
-        only while it is that callsign)."""
+        only while it is that callsign), and which one is active."""
+        self._prof_saved_row = self.prof_rows[self.prof_active] if 0 <= self.prof_active < len(self.prof_rows) else None
         self._prof_base = profiles.split_call(conf.callsign)[0]
         for row in self.prof_rows:
             row["call"] = profiles.full_call(self._prof_base, int(row["ssid"].value or 0))
 
-    def _prof_trk_changed(self, row: dict, update: bool = True) -> None:
-        smart = row["trk_mode"].value == "smart"
-        row["trk_min"].visible = not smart
-        row["trk_move"].visible = smart
+    def _prof_send_changed(self, row: dict, update: bool = True) -> None:
+        """What a profile's block shows: the beacon's or the tracker's interval as it sends; the typed-in
+        position or a note on the GPS; the Mic-E status with Mic-E."""
+        send = row["send"].value
+        row["beacon_min"].visible = send == "beacon"
+        row["trk_min"].visible = send == "fixed"
+        row["trk_move"].visible = send == "smart"
+        manual = row["source"].value == "manual"
+        row["where"].visible = manual
+        row["gps_note"].visible = not manual
+        row["status"].visible = row["mice_hint"].visible = row["format"].value == "mic_e"
         if update:
             self.app.update_shown()
+
+    def _prof_item(self, row: dict, call: str) -> dict:
+        """A profile's block as it would be stored (call: the callsign typed, for a name that is just it)."""
+        ssid = int(row["ssid"].value or 0)
+        send = row["send"].value or "off"
+        tracking = send in ("fixed", "smart")
+        if tracking:
+            row["trk_keep"] = send
+        return {"name": profiles.renamed(row["name"].value, row["call"], profiles.full_call(call, ssid)),
+                "ssid": ssid, "symbol": row["symbol"].value or "/-",
+                "comment": (row["comment"].value or "").strip(),
+                "send": "tracker" if tracking else send,
+                "beacon_minutes": int(row["beacon_min"].value or profiles.BEACON_DEFAULT),
+                "tracker_mode": send if tracking else row["trk_keep"],
+                "tracker_minutes": int(row["trk_min"].value or 2),
+                "tracker_profile": row["trk_move"].value or "car",
+                "pos_format": row["format"].value or "plain",
+                "mic_e_status": row["status"].value or "en_route",
+                "gps_source": row["source"].value or "manual",
+                "latitude": _coord_typed(row["lat"].value), "longitude": _coord_typed(row["lon"].value)}
 
     # ─── imported offline maps: take effect at once, no Save needed ─────
 
@@ -1528,34 +1601,17 @@ class SettingsView(View):
         self.path.value = path
         self.path.update()
 
-    def _gps_changed(self, update: bool = True) -> None:
-        usb = self.gps_source.value == "usb"
-        self.gps_row.visible = self.gps_hint.visible = usb
-        self.gps_phone_hint.visible = self.gps_source.value == "phone"
-        self.gpsd_row.visible = self.gpsd_hint.visible = self.gps_source.value == "gpsd"
-        if not hasattr(self, "gps_now"):
-            return  # still building the form: called again once the position fields exist
-        gps = self.gps_source.value in ("phone", "usb", "gpsd")
-        self.lat.disabled = self.lon.disabled = gps
-        if hasattr(self, "pick_btn"):
-            self.pick_btn.disabled = gps
-        self.lat.hint_text = self.lon.hint_text = "GPS" if gps else None
-        self.gps_now.visible = gps
-        self._show_gps_now()
-        if update:
-            self.app.update_shown()
-
-    def _pick_on_map(self, _e=None) -> None:
-        """Our position picked on a map: its coordinates into the two fields (saved with the rest)."""
+    def _pick_on_map(self, row: dict) -> None:
+        """A profile's position picked on a map: its coordinates into its two fields (saved with the rest)."""
         from .. import pickmap  # noqa: PLC0415
 
         try:
-            start = (float(self.lat.value), float(self.lon.value))
+            start = (float(row["lat"].value), float(row["lon"].value))
         except (TypeError, ValueError):
             start = None
 
         def picked(lat: float, lon: float) -> None:
-            self.lat.value, self.lon.value = f"{lat:.5f}", f"{lon:.5f}"
+            row["lat"].value, row["lon"].value = f"{lat:.5f}", f"{lon:.5f}"
             self.app.update_shown()
 
         pickmap.show(self.app, start, picked)
@@ -1569,6 +1625,14 @@ class SettingsView(View):
             self.baudrate.value = baud
         self.baud_note.visible = bool(baud)
         self.app.update_shown()
+
+    def _gps_type_changed(self, update: bool = True) -> None:
+        """My Location: the USB GPS's port, or gpsd's address, as the GPS chosen."""
+        usb = self.gps_type.value != "gpsd" and not self.app.mobile
+        self.gps_row.visible = self.gps_hint.visible = usb
+        self.gpsd_row.visible = self.gpsd_hint.visible = not usb and not self.app.mobile
+        if update:
+            self.app.update_shown()
 
     def _gpsd_typed(self) -> None:
         """Host or port typed in: the line under the position says it takes a save to use them."""
@@ -1604,19 +1668,19 @@ class SettingsView(View):
         """(the callsign typed, the settings as the form shows them)."""
         old = self.engine.config
         call = (self.call.value or "").strip().upper()
-        items = []
-        for row in self.prof_rows:
-            ssid = int(row["ssid"].value or 0)
-            items.append({"name": profiles.renamed(row["name"].value, row["call"], profiles.full_call(call, ssid)),
-                          "ssid": ssid, "symbol": row["symbol"].value or "/-",
-                          "comment": (row["comment"].value or "").strip(),
-                          "tracker_mode": row["trk_mode"].value or "fixed",
-                          "tracker_minutes": int(row["trk_min"].value or 2),
-                          "tracker_profile": row["trk_move"].value or "car"})
+        items = [self._prof_item(row, call) for row in self.prof_rows]
         active = min(max(0, self.prof_active), len(items) - 1)
+        item = items[active]
         # never had profiles and still just the one, named after the callsign: stays so (no profiles stored)
         one = (len(items) == 1 and not old.profiles
-               and items[0]["name"] == profiles.full_call(call, items[0]["ssid"]))
+               and item["name"] == profiles.full_call(call, item["ssid"]))
+        # the tracker starts or stops as the profile says when another one becomes active, or when the active
+        # one's way of sending changed; otherwise it stays as the top bar's button left it
+        saved = profiles.load(old)
+        before = saved[old.profile]["send"] if 0 <= old.profile < len(saved) and "send" in saved[old.profile] \
+            else "tracker" if old.tracker_on else "off"
+        switched = self.prof_rows[active] is not self._prof_saved_row
+        tracker_on = item["send"] == "tracker" if switched or item["send"] != before else old.tracker_on
         data = {
             **old.to_dict(),
             "tnc_enabled": bool(self.tnc_enabled.value),
@@ -1629,16 +1693,20 @@ class SettingsView(View):
             "kiss_server": self.kiss_server.value or "off", "kiss_server_port": self.kiss_port.value or 8001,
             "callsign": profiles.full_call(call, items[active]["ssid"]),
             "symbol": items[active]["symbol"], "profiles": "" if one else profiles.dump(items),
-            "profile": 0 if one else active, "comment": items[active]["comment"], "path": self.path.value, "own_paths": self._own_paths(),
-            "latitude": (self.lat.value or "").replace(",", ".").strip(),
-            "longitude": (self.lon.value or "").replace(",", ".").strip(),
-            "beacon_minutes": self.beacon.value, "beacon_is": self.beacon_is.value,
+            "profile": 0 if one else active, "comment": item["comment"], "path": self.path.value, "own_paths": self._own_paths(),
+            # the active profile's: where from and how its position goes out
+            "latitude": item["latitude"], "longitude": item["longitude"], "gps_type": self.gps_type.value or "usb",
+            "gps_source": self.gps_type.value or "usb" if item["gps_source"] == "gps" else "manual",
+            "beacon_minutes": item["beacon_minutes"] if item["send"] == "beacon" else 0, "tracker_on": tracker_on,
+            "mic_e": item["pos_format"] == "mic_e", "compressed": item["pos_format"] == "compressed",
+            "mic_e_status": "emergency" if self.sos.value else item["mic_e_status"],
+            "beacon_is": self.beacon_is.value,
             "tracked_callsigns": self.tracked.value, "accept_incoming": self.incoming.value,
             "watch_on_air": bool(self.watch_on_air.value), "watch_near_km": self.watch_near.value or "0",
             "watch_direct": bool(self.watch_direct.value), "watch_silent_min": self.watch_silent.value or "0",
             "sos_alerts": bool(self.sos_alerts.value), "answer_queries": bool(self.answer_queries.value),
             "bbs_ssid": self.bbs_ssid.value or "1",
-            "gps_source": self.gps_source.value or "manual", "gps_device": (self.gps_device.value or "").strip(),
+            "gps_device": (self.gps_device.value or "").strip(),
             "gps_baudrate": self.gps_baud.value or "0",
             "gpsd_host": (self.gpsd_host.value or "").strip() or "localhost", "gpsd_port": self.gpsd_port.value or "2947",
             "vara_host": (self.vara_host.value or "").strip(), "vara_port": self.vara_port.value or "8300",
@@ -1664,11 +1732,11 @@ class SettingsView(View):
             "aprsfi_key": (self.aprsfi_key.value or "").strip(), "aprsfi_calls": self.aprsfi_calls.value or "",
             "position_ambiguity": int(self.ambiguity.value or 0), "send_motion": bool(self.send_motion.value),
             "send_altitude": bool(self.send_altitude.value),
-            "mic_e": self.pos_format.value == "mic_e", "compressed": self.pos_format.value == "compressed", "message_ids": bool(self.message_ids.value), "message_ascii": bool(self.message_ascii.value), "msg_retries": self.msg_retries.value or "", "message_groups": self.msg_groups.value or "", "mic_e_status": self.mic_e_status.value or "en_route",
+            "message_ids": bool(self.message_ids.value), "message_ascii": bool(self.message_ascii.value), "msg_retries": self.msg_retries.value or "", "message_groups": self.msg_groups.value or "",
             "check_updates": self.check_updates.value, "update_beta": bool(self.update_beta.value),
             **{key: box.value for key, box in self.sound_boxes.items()},
-            "tracker_mode": items[active]["tracker_mode"], "tracker_minutes": items[active]["tracker_minutes"],
-            "tracker_profile": items[active]["tracker_profile"], "tracker_still_minutes": self.trk_still.value or "60",
+            "tracker_mode": item["tracker_mode"], "tracker_minutes": item["tracker_minutes"],
+            "tracker_profile": item["tracker_profile"], "tracker_still_minutes": self.trk_still.value or "60",
             "offer_tracker": bool(self.offer_tracker.value), "offer_tracker_off": bool(self.offer_tracker_off.value), "road_alerts": bool(self.road_alerts.value), "meet_alerts": bool(self.meet_alerts.value),
             "road_alert_km": self.road_km.value or "5",
             "digi_mode": self.digi_mode.value or "off", "digi_viscous": bool(self.digi_viscous.value), "digi_max_hops": self.digi_hops.value or "2",
@@ -1683,22 +1751,19 @@ class SettingsView(View):
         }
         return call, data
 
-    def _mic_e_status_picked(self, e) -> None:
-        """EMERGENCY only after a clear yes: everybody sees it, digipeaters spread it."""
-        if e.control.value != "emergency":
-            self._mic_e_last = e.control.value
+    def _sos_changed(self, _e=None) -> None:
+        """EMERGENCY only after a clear yes: everybody sees it, digipeaters spread it (ending it: no question)."""
+        if not self.sos.value:
             return
         if is_placeholder_call(self.call.value or ""):  # nobody could tell who needs help
-            self.mic_e_status.value = self._mic_e_last
+            self.sos.value = False
             self.app.toast(self.t("mice_sos_no_call"), error=True)
             self.app.update_shown()
             return
 
         def answer(yes: bool) -> None:
             self.app.pop_dialog()
-            self.mic_e_status.value = "emergency" if yes else self._mic_e_last
-            if yes:
-                self._mic_e_last = "emergency"
+            self.sos.value = yes
             self.app.update_shown()
 
         self.app.show_dialog(ft.AlertDialog(
@@ -1764,13 +1829,12 @@ class SettingsView(View):
         self._sync_wl_password()
         old = self.engine.config
         call, data = self._form()
+        items = [self._prof_item(row, call) for row in self.prof_rows]
         try:
-            for key in ("latitude", "longitude"):
-                if data[key]:
-                    try:
-                        float(data[key])
-                    except ValueError:
-                        raise ValueError(self.t(key)) from None
+            for item in items:  # each profile's typed-in position: numbers (or nothing)
+                for key in ("latitude", "longitude"):
+                    if isinstance(item[key], str):
+                        raise ValueError(f"{item['name'] or call} – {self.t(key)}")
             if data["aprsis_enabled"] and not old.licence_confirmed:
                 # Switching APRS-IS on needs the licence statement typed out.
                 statements = [texts["licence_text"] for texts in TEXTS.values() if "licence_text" in texts]
@@ -1787,11 +1851,13 @@ class SettingsView(View):
             self.error.value = self.t("call_required")
             await self.require_call()
             return False
-        if data["gps_source"] == "usb" and not data["gps_device"]:
+        # a profile uses the GPS, and that is a USB one (My Location): its port is needed
+        usb = data["gps_type"] == "usb" and any(item["gps_source"] == "gps" for item in items)
+        if usb and not data["gps_device"]:
             self.error.value = f"{self.t('invalid')}: {self.t('gps_device')}"
             self.app.update_shown()
             return False
-        if (data["gps_source"] == "usb" and data["connection"] == "serial"
+        if (usb and data["connection"] == "serial"
                 and data["gps_device"] == data["device"]):
             self.error.value = f"{self.t('invalid')}: {self.t('gps_same_port')}"
             self.app.update_shown()
