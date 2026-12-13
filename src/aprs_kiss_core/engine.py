@@ -1327,6 +1327,9 @@ class Engine:
     # ─── tracker: the GPS position sent by itself, at a fixed rate or "smart" ─────
 
     TRACKER_TICK = 2.0
+    GOOD_FIX_METERS = 50.0  # the first beacon after the start waits for a fix this exact (a phone's estimate)…
+    GOOD_FIX_WAIT = 30.0  # …but no longer than this, then the best there is goes out
+    _tracker_wait_since: float | None = None  # since when the first beacon waits for a good fix
 
     def _tracker_settings(self) -> None:
         c, t = self.config, self.tracker
@@ -1337,11 +1340,16 @@ class Engine:
         """Start (the first position goes out at once) or stop the tracker."""
         self.config.tracker_on = bool(on)
         self.tracker.last_time = None
+        self._tracker_wait_since = None
         wake = getattr(self, "_tracker_wake", None)
         if wake is not None:
             wake.set()
         self._emit("tracker")
         self._on_update()
+
+    def can_send_position(self) -> bool:
+        """Our position can go out: by radio, or over APRS-IS when beaconing there is chosen."""
+        return not self.exclusive_mode and self._can_send_position()
 
     def _can_send_position(self) -> bool:
         return self.station.tx_enabled or bool(self.config.beacon_is and self.aprsis and self.aprsis.connected)
@@ -1352,13 +1360,22 @@ class Engine:
             return None
         fix = self.gps_fix()
         if not fix or not self._can_send_position():
+            self._tracker_wait_since = None  # the wait for a good fix starts once it could go out
             return None  # waits for the GPS, or for transmitting to be switched on
         self._tracker_settings()
         now = time.time() if now is None else now
+        if self.tracker.last_time is None and fix.accuracy_m and fix.accuracy_m > self.GOOD_FIX_METERS:
+            # the first beacon: a phone may still have a rough (Wi-Fi) fix while its GPS starts – iOS saving,
+            # or transmitting just switched on. A moment's wait for a better one, but not for ever.
+            if self._tracker_wait_since is None:
+                self._tracker_wait_since = now
+            if now - self._tracker_wait_since < self.GOOD_FIX_WAIT:
+                return None
         position = (fix.latitude, fix.longitude)
         why = self.tracker.why(now, fix.speed_kmh, fix.course, position)
         if why and await self.beacon():
             self.tracker.sent(now, fix.course, position)
+            self._tracker_wait_since = None
             self._emit("tracker")
             return why
         return None

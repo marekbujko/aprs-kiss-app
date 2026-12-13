@@ -44,7 +44,7 @@ SAVING_METERS = 100  # Wi-Fi-class fixes, one per this many metres moved
 SAVING_LEAD_SECONDS = 45  # GPS-class fixes again this long before a beacon is due
 SAVING_MIN_SECONDS = 180  # beacons closer together: the GPS stays on (switching costs more than it saves)
 MOVING_HOLD_SECONDS = 120  # smart beaconing: GPS-class fixes until this long after the last sign of moving
-KEEP_FIX_SECONDS = 300  # saving and no fix for this long (we have not moved): the last one is still good
+KEEP_FIX_SECONDS = 300  # calm or saving and no fix for this long (we have not moved): the last one is still good
 IDLE_SECONDS = 600  # a stream that only holds the background service: how rarely it may report
 GUIDING_SECONDS = 10  # in the background service, the tracker or navigation running: a fix this often
 CALM_SECONDS = 20  # …neither of them: often enough for the map and to notice that you drive
@@ -99,11 +99,15 @@ class PhoneGps:
     @property
     def saving(self) -> bool:
         """iOS, the tracker running alone (no navigation) and "More accurate" off, and no beacon near and no
-        sign of moving: Wi-Fi-class fixes are enough for now (see precise_due)."""
+        sign of moving, or the tracker cannot send at all: Wi-Fi-class fixes are enough for now (see
+        precise_due). Once it can send, the first beacon is due: the GPS again, and the engine's tracker waits
+        a moment for a fix from it (Engine.GOOD_FIX_METERS)."""
         engine = self.app.engine
         conf = engine.config
         if not (self.app.ios and self.following and conf.tracker_on) or conf.nav_target or conf.tracker_accurate:
             return False
+        if not engine.can_send_position():
+            return True  # nothing goes out (transmitting off, no APRS-IS beacon): no beacon needs the GPS
         if engine.gps_fix() is None:
             return False  # the tracker waits for a fix
         return not precise_due(engine.tracker, time.time(), self._moving_until)
@@ -190,11 +194,20 @@ class PhoneGps:
         if self.wanted and (self.app.ios or not self.app.screen_hidden()):
             self._apply_mode()
 
+    def _coarse(self) -> bool:
+        """iOS, following, the stream running with a distance filter (calm or saving): it reports only after
+        moving that far, so standing still it says nothing at all."""
+        mode = self._mode_on
+        if not (self.app.ios and mode and mode[1]):
+            return False
+        background, _following, guiding, _wifi, saving = mode
+        return saving or (background and not guiding)
+
     def _keep_fix(self) -> None:
-        """Saving: the stream reports only after SAVING_METERS moved, so a quiet one means we are still
-        where the last fix was. It goes to the engine again (standing), or the fix would grow too old for the
-        tracker and the map."""
-        if not (self._mode_on and self._mode_on[-1]) or not self.last:
+        """A coarse stream (calm or saving) reports only after moving IOS_CALM_METERS or SAVING_METERS, so a
+        quiet one means we are still where the last fix was. It goes to the engine again (standing), or the
+        fix would grow too old for the tracker, a fixed beacon and the map (PHONE_FIX_MAX_AGE)."""
+        if not self._coarse() or not self.last:
             return
         if time.time() - self._pushed_at >= KEEP_FIX_SECONDS:
             target = self._target()

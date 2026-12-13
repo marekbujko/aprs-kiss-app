@@ -35,7 +35,9 @@ class FakeApp:
             config=Config(gps_source=gps_source, run_background=False),
             tracker=Tracker(),
             gps_fix=lambda: self.gps.fix if self.gps.fix.usable() else None,
+            can_send_position=lambda: self.can_send,
         )
+        self.can_send = True
 
     def screen_hidden(self):
         return self.hidden
@@ -519,6 +521,16 @@ class IosSavingTest(unittest.TestCase):
         self.assertEqual(len(pushed), 1)
         self.assertEqual((pushed[0]["latitude"], pushed[0]["speed_ms"], pushed[0]["course"]), (50.0, None, None))
 
+    def test_a_tracker_that_cannot_send_saves(self):
+        self.app.engine.tracker.last_time = None  # nothing sent yet: the first beacon would need the GPS…
+        self.assertFalse(self.pg.saving)
+        self.app.can_send = False  # …but transmitting is off and there is no APRS-IS beacon
+        self.assertTrue(self.pg.saving)
+        self.app.gps.fix.time -= 3600  # not even a fix: still nothing to send it for
+        self.assertTrue(self.pg.saving)
+        self.app.can_send = True
+        self.assertFalse(self.pg.saving)
+
     def test_ios_switches_the_stream_off_screen(self):
         updates = []
         self.pg.running = True
@@ -530,6 +542,60 @@ class IosSavingTest(unittest.TestCase):
         self.pg.check()
         self.assertEqual(updates, [1])
         self.assertEqual(self.pg.geo.configuration.distance_filter, 0)
+
+
+class IosCalmKeepsTheFixTest(unittest.TestCase):
+    """Background running, the tracker paused: the calm stream reports only after 25 m, so standing still the
+    last fix goes to the engine again before it grows too old (PHONE_FIX_MAX_AGE)."""
+
+    def setUp(self):
+        modules = _fake_flet_modules(None)
+        patcher = mock.patch.dict(sys.modules, modules)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.app = FakeApp()
+        self.app.ios = True
+        self.app.engine.config.run_background = True
+        self.pushed = []
+        self.app.gps.push = lambda **kw: self.pushed.append(kw)
+        self.pg = phone_gps.PhoneGps(self.app)
+        self.pg.running = True
+        self.pg.geo = types.SimpleNamespace(update=lambda: None, configuration=None)
+        self.pg.last = {"latitude": 50.0, "longitude": 14.0, "altitude_m": None, "speed_ms": None,
+                        "course": None, "accuracy_m": 65.0}
+
+    def quiet_for_a_while(self):
+        self.pg._configure()
+        self.pg._pushed_at = phone_gps.time.time() - phone_gps.KEEP_FIX_SECONDS
+        self.app.hidden = True
+        self.pg.check()
+
+    def test_calm_stream_keeps_the_fix_fresh(self):
+        self.quiet_for_a_while()
+        self.assertEqual(self.pg.geo.configuration.distance_filter, phone_gps.IOS_CALM_METERS)
+        self.assertEqual(len(self.pushed), 1)
+        self.assertEqual(self.pushed[0]["latitude"], 50.0)
+
+    def test_not_while_the_gps_reports_all_the_time(self):
+        conf = self.app.engine.config
+        conf.tracker_on, conf.tracker_accurate = True, True
+        self.quiet_for_a_while()
+        self.assertEqual(self.pg.geo.configuration.distance_filter, 0)
+        self.assertEqual(self.pushed, [])
+
+    def test_not_without_background_or_on_android(self):
+        self.app.engine.config.run_background = False
+        self.quiet_for_a_while()  # off screen without background running: iOS has suspended the app anyway
+        self.assertEqual(self.pushed, [])
+        self.app.engine.config.run_background = True
+        self.app.ios, self.app.android = False, True  # Android asks for a fix every so many seconds
+        self.pg._mode_on = self.pg._mode()
+        self.assertFalse(self.pg._coarse())
+
+    def test_not_with_another_position_source(self):
+        self.app.engine.config.gps_source = "manual"
+        self.quiet_for_a_while()
+        self.assertEqual(self.pushed, [])
 
 
 if __name__ == "__main__":
