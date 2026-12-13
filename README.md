@@ -676,7 +676,7 @@ Linux, Windows and Android are used every day; macOS, iPhone and iPad too (Willi
 
 - Written by [Michal Šiman](https://github.com/michalsiman) ([OK1SIM](https://ok1sim.cz/)) together with
   [Claude Code](https://claude.com/claude-code); co-authors **[Russell, KV4S](https://github.com/Russell-KV4S)** and
-  **[William McKeehan](https://github.com/mckeehan)** (macOS, iPhone and iPad).
+  **[William McKeehan, KI4HDU](https://github.com/mckeehan)** (macOS, iPhone and iPad).
 - User interface by [Flet](https://flet.dev) (Flutter), maps by [flutter_map](https://github.com/fleaflet/flutter_map)
   through flet-map, map data © OpenStreetMap contributors.
 - Offline map from [Natural Earth](https://www.naturalearthdata.com/) (public domain) and
