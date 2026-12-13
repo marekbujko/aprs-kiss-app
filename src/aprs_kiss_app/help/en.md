@@ -27,8 +27,10 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 
 ## The top bar
 
-- **Your callsign** with the active profile's icon. A tap switches the profile (up to three SSIDs, each with its own
-  icon, comment and tracker) – from then on everything goes out under it.
+- **The active profile's name** (its callsign, unless you named it) with its icon and, under
+  a name of your own, the callsign-SSID in small letters.
+  A tap switches the profile (each with its own name, SSID, icon, comment and tracker) – from then on everything goes
+  out under it; *Edit profiles* there opens Settings › Station.
 - **TNC, IS and GPS lamps** are green when they work. A tap (on a computer, the mouse over them) tells their state.
   IS turns red for a second when something goes to the internet.
 - **The position button**: a **tap sends your position** at once (by radio when transmitting is on, over the
@@ -438,16 +440,26 @@ notification.
 
 ## Settings › Station
 
-The **callsign** (without the SSID) and up to three **profiles**. Each profile has:
+The **callsign** (without the SSID) and your **profiles**. A new installation starts with one, made from what the
+first start asked for; **Add a profile** adds another (a copy of the active one, to change what differs). Each profile
+is a block of its own: the active one is open, the others show their name, callsign and icon – a tap opens them.
+Drag a profile by the handle at its left (⠿) to change the order; the top bar's list shows them in that order (on
+**Save**).
+Each profile has:
 
-- **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…); the 2nd and 3rd can be *— unused*.
+- **Name** (Home, Mobile, Walking, En route…), shown when you switch. Left empty, the profile is named after its
+  callsign (e.g. OK1ABC-9), and that name follows a new SSID or callsign; profiles from older versions get theirs so.
+- **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…). Several profiles may share an SSID: only
+  one is active at a time, so to others you stay the same station and only the icon, comment and beacons change.
 - **Icon (APRS symbol)** shown on the maps of others.
 - **Comment** sent with the position (up to 43 characters).
 - **When to send the position** for the tracker: *Fixed interval* (**Every** N minutes) or *Smart (SmartBeaconing)*
   by how you travel (**I travel**: on foot, by bike, by car) – more often when moving fast or turning.
+- **Make active** switches to it at once: the settings are saved with it as the active one (with anything else
+  changed in the form). **Remove** deletes it on **Save** (there is always at least one).
 
-The active profile is marked; switch it by tapping your callsign in the top bar. From then on everything (position,
-messages, terminal, chat) goes out under its SSID.
+The active profile is marked *Active profile*. A tap on your callsign in the top bar switches at once too. From then on everything (position, messages, terminal, chat) goes out under its SSID. Messages, conversations
+and heard stations stay as they were.
 
 ## Settings › My Location
 

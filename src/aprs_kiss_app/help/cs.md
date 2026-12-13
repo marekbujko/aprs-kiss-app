@@ -27,8 +27,10 @@ Všechna nastavení najdeš rychle polem **Hledat v nastavení** nahoře v Nasta
 
 ## Horní lišta
 
-- **Značka** s ikonou aktivního profilu. Klepnutím se přepne profil (až tři SSID, každé s vlastní ikonou,
-  komentářem a trackerem) – od té chvíle jde všechno pod vybraným.
+- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou a pod
+  vlastním názvem malým písmem značka s SSID.
+  Klepnutím se přepne profil (každý s vlastním názvem, SSID, ikonou, komentářem a trackerem) – od té chvíle jde
+  všechno pod vybraným; *Upravit profily* tam otevře Nastavení › Stanice.
 - **Kontrolky TNC, IS, GPS** svítí zeleně, když fungují. Klepnutí (na počítači najetí myší) řekne jejich stav.
   IS na vteřinu zčervená, když něco odchází na internet.
 - **Tlačítko polohy**: **klepnutí rovnou pošle polohu** (rádiem, když je zapnuté vysílání, internetem, když je
@@ -427,16 +429,25 @@ vypnutí – jednou za zastávku; na telefonu na pozadí jako upozornění.
 
 ## Nastavení › Stanice
 
-**Značka** (bez SSID) a až tři **profily**. Každý profil má:
+**Značka** (bez SSID) a tvoje **profily**. Nová instalace začíná jedním, z toho, na co se ptalo první spuštění;
+**Přidat profil** přidá další (kopii aktivního, změníš, co se liší). Každý profil má vlastní blok: aktivní je
+otevřený, ostatní ukazují název, značku a ikonu – klepnutím se otevřou. Přetažením za úchyt vlevo (⠿) změníš
+pořadí; v tom pořadí je ukazuje i seznam v horní liště (po **Uložit**). Každý profil má:
 
-- **SSID** (s tím, co obvykle znamená: -7 ručka, -9 auto, -10 internet…); 2. a 3. může být *— nepoužit*.
+- **Název** (Doma, Auto, Pěšky, Na cestě…), který se ukáže při přepínání. Necháš-li ho prázdný, profil se jmenuje
+  podle své značky (např. OK1ABC-9) a ten název se mění s novým SSID nebo značkou; profily ze starších verzí ho
+  dostanou stejně.
+- **SSID** (s tím, co obvykle znamená: -7 ručka, -9 auto, -10 internet…). Víc profilů může mít stejné SSID: aktivní
+  je vždy jen jeden, takže pro ostatní zůstáváš stejnou stanicí a mění se jen ikona, komentář a majáky.
 - **Ikona (APRS symbol)**, kterou ostatní vidí na mapě.
 - **Komentář** posílaný s polohou (nejvýš 43 znaků).
 - **Kdy posílat polohu** pro tracker: *Pevný interval* (**Každých** N minut) nebo *Chytře (SmartBeaconing)* podle
   toho, jak se pohybuješ (**Pohybuji se**: pěšky, na kole, autem) – častěji při rychlé jízdě a v zatáčkách.
+- **Nastavit jako aktivní** na něj hned přepne: nastavení se uloží s ním jako aktivním (i s ostatním, co se ve
+  formuláři změnilo). **Odebrat** ho smaže po **Uložit** (vždy zůstane aspoň jeden).
 
-Aktivní profil je označený; přepíná se klepnutím na značku v horní liště. Od té chvíle vše (poloha, zprávy, terminál,
-chat) odchází pod jeho SSID.
+Aktivní profil je označený *Aktivní profil*. Hned přepne i klepnutí na značku v horní liště. Od té chvíle vše (poloha, zprávy, terminál, chat) odchází pod jeho SSID. Zprávy, konverzace a slyšené stanice
+zůstávají, jak byly.
 
 ## Nastavení › Moje poloha
 

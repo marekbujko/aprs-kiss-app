@@ -954,9 +954,12 @@ class App:
         stacked = sorted(range(len(self.views)), key=lambda i: not self.views[i].keep_alive)  # the map at the bottom
 
         self.callsign = ft.Text(weight=ft.FontWeight.BOLD, size=18)
+        # the active profile's name above; under it, small, the callsign-SSID when the name is something else
+        self.callsign_sub = ft.Text(size=11, color=ft.Colors.ON_SURFACE_VARIANT, visible=False)
+        self.callsign_col = ft.Column([self.callsign, self.callsign_sub], spacing=0, tight=True)
         self.symbol_pic = ft.Text(size=20)  # the profile's APRS symbol, as on the map
         # a tap on the callsign: pick another profile (SSID and symbol)
-        self.callsign_btn = ft.Container(ft.Row([self.symbol_pic, self.callsign], spacing=6, tight=True,
+        self.callsign_btn = ft.Container(ft.Row([self.symbol_pic, self.callsign_col], spacing=6, tight=True,
                                                 vertical_alignment=ft.CrossAxisAlignment.CENTER),
                                          on_click=self._pick_profile, border_radius=6,
                                          padding=ft.Padding.symmetric(vertical=2),  # no side padding: room for the SSID
@@ -1007,8 +1010,9 @@ class App:
             visible=self.engine.config.mic_e_status == "emergency")
         if self.compact:
             self.callsign_btn.expand = True
-            self.callsign.no_wrap = True
-            self.callsign.overflow = ft.TextOverflow.ELLIPSIS
+            for text in (self.callsign, self.callsign_sub):
+                text.no_wrap = True
+                text.overflow = ft.TextOverflow.ELLIPSIS
             links = ft.Column([ft.Row([self.lamps["is"], self.lamps["gps"]], spacing=2, tight=True),
                                self.lamps["tnc"]], spacing=2, tight=True,
                               horizontal_alignment=ft.CrossAxisAlignment.CENTER)
@@ -1555,7 +1559,13 @@ class App:
 
     def _update_status(self) -> None:
         st = self.engine.status()
-        self.callsign.value = st["callsign"] or "—"
+        call = st["callsign"] or "—"
+        name = self.profile_name()
+        self.callsign.value = name or call  # the active profile's name (the callsign, if that is its name)
+        self.callsign_sub.value = call
+        self.callsign_sub.visible = bool(name) and name != call
+        self.callsign_btn.tooltip = (f"{call} · {self.t('profile_pick')}" if name and name != call
+                                     else self.t("profile_pick"))
         sym = self.engine.config.symbol or ""
         pic, name, _known = symbol_info(sym[:1], sym[1:], self.t.language) if len(sym) == 2 else ("", "", False)
         self.symbol_pic.value, self.symbol_pic.tooltip = pic, name or None
@@ -1976,7 +1986,16 @@ class App:
         return {c.strip().upper() for c in self.engine.config.tracked_callsigns.replace(" ", ",").split(",")
                 if c.strip()}
 
-    # ─── profiles: one callsign, up to three SSIDs with their own symbol ─────
+    # ─── profiles: one callsign, named profiles, each with its own SSID and symbol ─────
+
+    def profile_name(self) -> str:
+        """The active profile's name for the top bar ("" before the first start has a callsign)."""
+        conf = self.engine.config
+        if not conf.configured:
+            return ""
+        items = profiles.load(conf)
+        active = items[conf.profile] if 0 <= conf.profile < len(items) else items[0]
+        return profiles.label(active, profiles.split_call(conf.callsign)[0])
 
     def _pick_profile(self, _e=None) -> None:
         conf = self.engine.config
@@ -1988,24 +2007,32 @@ class App:
         def tile(i: int, p: dict) -> ft.Control:
             pic, name, _known = symbol_info(p["symbol"][:1], p["symbol"][1:], self.t.language)
             active = i == conf.profile
+            call = profiles.full_call(base, p["ssid"])
+            what = name or p["symbol"]
+            title = profiles.label(p, base)
             return ft.ListTile(
-                leading=ft.Text(pic, size=26), title=ft.Text(profiles.full_call(base, p["ssid"]),
-                                                             weight=ft.FontWeight.BOLD if active else None),
-                subtitle=ft.Text(name or p["symbol"]),
+                leading=ft.Text(pic, size=26), title=ft.Text(title, weight=ft.FontWeight.BOLD if active else None),
+                subtitle=ft.Text(what if title == call else f"{call} · {what}"),
                 trailing=ft.Icon(ft.Icons.CHECK_CIRCLE, color=ft.Colors.PRIMARY) if active else None,
                 selected=active, on_click=lambda _e, i=i: self.page.run_task(self._use_profile, i),
             )
 
-        def edit(_e) -> None:
+        async def edit(_e) -> None:  # Settings, at its Station block with the active profile open
             self.pop_dialog()
             self.select("settings")
+            if self.current_key == "settings":  # not held back by unsaved changes elsewhere
+                await self.view("settings").open_station()
 
         rows: list[ft.Control] = [tile(i, p) for i, p in enumerate(items)]
-        if len(items) < profiles.MAX:
+        room = max(200, int((self.page.height or 700) - 240))  # the dialog's title, buttons and margins
+        if len(items) < 2:
             rows.append(ft.Text(self.t("profile_add_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT))
         self.show_dialog(ft.AlertDialog(
             title=ft.Text(self.t("profile_title")),
-            content=ft.Column(rows, tight=True, width=360, spacing=4),
+            content=ft.Column(rows, tight=True, width=360, spacing=4,
+                              # more than fit on the screen: the list scrolls (fewer: as tall as they need)
+                              height=room if len(items) * 64 + 40 > room else None,
+                              scroll=ft.ScrollMode.AUTO if len(items) * 64 + 40 > room else None),
             actions=[ft.TextButton(self.t("profile_edit"), on_click=edit),
                      ft.TextButton(self.t("cancel"), on_click=lambda _e: self.pop_dialog())],
         ))
@@ -2023,7 +2050,9 @@ class App:
         await self.apply_config(new)
         if settings and self.current_key == "settings":
             self.select("settings", force=True)
-        self.toast(self.t("profile_now", call=new.callsign))
+        active = profiles.load(new)[new.profile]
+        name = profiles.label(active, profiles.split_call(new.callsign)[0])
+        self.toast(self.t("profile_now", call=new.callsign if name == new.callsign else f"{name} ({new.callsign})"))
 
     # ─── on a phone: driving with the tracker off - offer to switch it on ─────
 
