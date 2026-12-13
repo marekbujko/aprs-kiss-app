@@ -108,6 +108,11 @@ class ClosingTest(unittest.TestCase):
         self.app.page = page
         self.app.close_dialog = lambda d: App.close_dialog(self.app, d)
         self.app.show_dialog = page.show_dialog
+        # the first start: the screens hidden behind the assistant until it is done or skipped
+        self.app.covered = True
+        self.app.screens = types.SimpleNamespace(visible=False)
+        self.app.splash = types.SimpleNamespace(visible=True)
+        self.app.uncover = lambda: App.uncover(self.app)
         self.wiz = wizard.Wizard(self.app)
         self.wiz.dialog.update = lambda: None  # not on a page here
         self.wiz.open()
@@ -126,10 +131,14 @@ class ClosingTest(unittest.TestCase):
         asyncio.run(self.wiz._finish())
         self.assertFalse(self.wiz.dialog.open)
         self.assertTrue(self.notice.open)  # left alone: it closes by itself
+        self.assertFalse(self.app.covered)  # built again, uncovered
 
     def test_skip(self):
         self.wiz._skip(None)
         self.assertFalse(self.wiz.dialog.open)
+        self.assertFalse(self.app.covered)
+        self.assertTrue(self.app.screens.visible)  # the app shows once the assistant is skipped
+        self.assertFalse(self.app.splash.visible)
 
 
 if __name__ == "__main__":

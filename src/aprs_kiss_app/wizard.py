@@ -102,11 +102,14 @@ class Wizard:
         self.tnc_hint = ft.Text(t("wiz_tnc_hint"), size=13, color=ft.Colors.ON_SURFACE_VARIANT, visible=False)
         self.error = ft.Text(color=ft.Colors.ERROR, visible=False)
         self.counter = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
-        self.body = ft.Column(tight=True, spacing=12, scroll=ft.ScrollMode.AUTO)
+        self.body = ft.Column(tight=True, spacing=12)  # the dialog scrolls (below), not this
         self.back = ft.TextButton(t("wiz_back"), on_click=self._back)
         self.next = ft.FilledButton(t("wiz_next"), icon=ft.Icons.ARROW_FORWARD, on_click=self._next)
+        # scrollable: on a short screen (a phone with its keyboard up) the step scrolls above the buttons
+        # instead of running under them
         self.dialog = ft.AlertDialog(
             modal=True,
+            scrollable=True,
             icon=ft.Icon(ft.Icons.WAVING_HAND_OUTLINED, size=36, color=ft.Colors.PRIMARY),
             title=ft.Text(t("wiz_title"), text_align=ft.TextAlign.CENTER),
             content=ft.Container(ft.Column([self.counter, self.body, self.error], tight=True, spacing=10), width=460),
@@ -269,6 +272,7 @@ class Wizard:
 
     def _skip(self, _e) -> None:
         self.app.close_dialog(self.dialog)
+        self.app.uncover()
         self.app.page.update()
 
     # ─── saving ─────────────────────────────────────────────────────────
@@ -300,6 +304,7 @@ class Wizard:
             return
         self.app.close_dialog(self.dialog)
         await self.app.apply_config(conf)
+        self.app.covered = False  # the screens show again, built with what was filled in
         self.app.build()  # Settings and the rest show what was filled in
         if self.use_tnc.value:
             self.app.select("settings", force=True)

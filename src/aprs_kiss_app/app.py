@@ -32,7 +32,7 @@ from . import theme, titlebar
 from aprs_kiss_core.engine import Engine, TransmitRefused
 
 from .about import show_about
-from . import backup_ui, disclaimer, distribution, drawer, i18n, language, manual, offline_map, updates, whatsnew, wizard
+from . import about, backup_ui, disclaimer, distribution, drawer, i18n, language, manual, offline_map, updates, whatsnew, wizard
 from .sounds import Sounds
 from .i18n import Translator
 from .phone_gps import PhoneGps
@@ -112,6 +112,10 @@ def _on_page(control: ft.Control) -> bool:
         return False
 
 class App:
+    # the first start: the screens hidden (a blank page) until its dialogs are through - language, the warning,
+    # the assistant - so nothing of the app shows behind them or between them
+    covered = False
+
     def __init__(self, page: ft.Page) -> None:
         self.page = page
         self.folder = data_dir()
@@ -212,16 +216,20 @@ class App:
         self.phone_gps = PhoneGps(self)
         await language.detect(page)  # phones say their language only this way
         await self.apply_theme()
-        self.build()
-        if not config.configured:
-            self.select("settings")
         if language.needed(self) and config.disclaimer_accepted:
             config.language_asked = True  # an existing install: its language is set already
             self.save_config_soon()
         first_start = language.needed(self) or disclaimer.needed(self)
+        self.covered = first_start or wizard.needed(self)
+        self.build()
+        if not config.configured:
+            self.select("settings")
+
         def assistant() -> None:  # no callsign yet: the first start's assistant (callsign, position, connection)
             if wizard.needed(self):
-                wizard.show(self)
+                wizard.show(self)  # it uncovers the screens when it is done or skipped
+            else:
+                self.uncover()
 
         def first_warning() -> None:
             if disclaimer.needed(self):
@@ -663,6 +671,22 @@ class App:
             adapt(dialog)
         self.page.show_dialog(dialog)
 
+    def uncover(self) -> None:
+        """The first start's dialogs are through: the screens show."""
+        if self.covered:
+            self.covered = False
+            self.screens.visible, self.splash.visible = True, False
+            self.page.update()
+
+    def _splash(self) -> ft.Control:
+        """The first start: the app's logo and name behind its dialogs (language, the warning, the assistant)."""
+        logo = about.logo(180)
+        return ft.Container(
+            ft.Column([logo, ft.Text(self.page.title or "APRS & Packet", size=26, weight=ft.FontWeight.BOLD)],
+                      horizontal_alignment=ft.CrossAxisAlignment.CENTER, alignment=ft.MainAxisAlignment.CENTER,
+                      spacing=16, tight=True),
+            alignment=ft.Alignment.CENTER, expand=True, visible=self.covered)
+
     def pop_dialog(self) -> ft.DialogControl | None:
         """Close the newest open dialog that is not a message bar. Flet's page.pop_dialog() closes the newest one of
         all, and message bars (toast, notices) sit on the same stack: a dialog's Close tapped while a toast was up
@@ -1028,7 +1052,7 @@ class App:
         self.rail_box.visible = self.rail_divider.visible = not self.side_menu
         self.page.controls.clear()
         self.page.add(
-            ft.SafeArea(
+            screens := ft.SafeArea(
                 ft.Row(
                     [self.rail_box, self.rail_divider,
                      ft.Column([self.sos_bar, status, ft.Stack([self.holders[i] for i in stacked], expand=True)],
@@ -1037,8 +1061,11 @@ class App:
                     spacing=0,
                 ),
                 expand=True,
-            )
+                visible=not self.covered,  # the first start: the splash behind its dialogs instead
+            ),
+            splash := self._splash(),
         )
+        self.screens, self.splash = screens, splash
         self._building = True
         try:
             self.select(key)
