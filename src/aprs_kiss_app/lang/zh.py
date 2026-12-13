@@ -1128,6 +1128,7 @@ TEXTS = {
     'licence_text': "我持有有效的业余无线电执照",
     'licence_required': "要开启 APRS-IS，请严格按所示输入关于你执照的句子。",
     'app_section': "应用",
+    'appearance_section': "外观",
     'language': "语言",
     'lang_auto': "系统",
     'theme': "外观",

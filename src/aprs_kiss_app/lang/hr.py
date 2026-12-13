@@ -175,7 +175,7 @@ TEXTS = {
     "licence_ask": "APRS-IS je samo za licencirane radioamatere. Za uključivanje upišite:",
     "licence_text": "Imam važeću radioamatersku dozvolu",
     "licence_required": "Za uključivanje APRS-IS upišite rečenicu o dozvoli točno kako je prikazana.",
-    "app_section": "Aplikacija", "language": "Jezik", "lang_auto": "Kao sustav",
+    "app_section": "Aplikacija", "appearance_section": "Izgled", "language": "Jezik", "lang_auto": "Kao sustav",
     "theme": "Izgled", "theme_auto": "Kao sustav", "theme_light": "Svijetli", "theme_dark": "Tamni",
     "save": "Spremi", "saved": "Spremljeno; veza se ponovno pokreće s novim postavkama.",
     "first_run": "Dobro došli! Unesite pozivni znak i vezu s TNC-om, zatim pritisnite Spremi.",

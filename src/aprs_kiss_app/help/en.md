@@ -50,7 +50,7 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 The screens are in two tinted sections: **APRS** (Map, Messages, Stations and **More**: Bulletins, Weather alerts, APRS Thursday, APRS OTA,
 *Who hears me*, *Network analysis* and *My APRS objects*) and **Packet
 Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is always last. On a phone the menu slides in with
-☰; on a computer it is the bar on the left (it can hide behind ☰ there too: *Settings › App*). On a computer
+☰; on a computer it is the bar on the left (it can hide behind ☰ there too: *Settings › Appearance*). On a computer
 *Quit* at the bottom of the menu ends the app (it asks first, as closing the window does). On an iPhone or iPad
 *Quit* is there too: it closes the TNC, GPS and internet connections, saves everything and ends the app – with
 *Keep running in the background* on, iOS would otherwise keep it going after you leave it.
@@ -409,37 +409,39 @@ the tracker when it looks like you are driving. The other way round: with the tr
 150 m) for **an hour and a half**, the app offers to switch it off – once a stop; on a phone in the background as a
 notification.
 
-## Settings › TNC connection
+## Settings › App
 
-- **Use a TNC**: off = no TNC (APRS-IS only, say), its settings kept. Under it the **state** (connected,
-  connecting… with the reason, off) and **Save and connect** (saves the settings and connects at once) and
-  **Disconnect**. *Tune* works only with the TNC connected.
-- **KISS over TCP**: Direwolf, a network bridge, a Wi-Fi TNC – address and port. On a computer the **Data2G (HF)**
-  button fills in 127.0.0.1:8100 and **VARA FM (KISS)** fills in VARA FM's KISS port (APRS and the packet chat over
-  VARA FM).
-- **Serial port (USB)**: pick the port and the speed; *Look for serial ports* refreshes the list. On Windows only one
-  program at a time can have a port open – close others that use it. For a port that looks like an Icom radio the
-  speed is filled in as 38400 Bd (a note says so) – try another one when nothing comes in.
-- **Raspberry Pi** (a serial or USB TNC): **Recover the TNC after a USB dropout** – 30 s after the TNC is gone from USB
-  (RF in the cable, often after transmitting) the USB controllers are reset; still gone a minute later, the Pi
-  restarts (at most once in 30 minutes, only after the TNC has worked since the start). **Restart the Raspberry Pi
-  now** restarts it from anywhere over the web, asked first.
-- **Network KISS server** (a computer and the Raspberry Pi): other programs – YAAC, Xastir, APRSIS32, Pat – use this
-  TNC over the network, as Direwolf's KISS port (TCP, port 8001 by default; only programs in the local network are let
-  in). *On – frames heard only*: every frame the radio hears goes to them, what they send is dropped and the app goes
-  on as usual. *Only the KISS TNC server*: the programs receive and transmit through it (the TX switch still rules) and
-  the app does nothing else – no APRS, APRS-IS, beacon, digipeater; the screen and the Pi's display show only
-  **KISS TNC SERVER** with the programs connected and the frames that went through, until it is switched back.
-- **USB TNC (OTG cable)** on a phone, **Bluetooth** (a paired TNC, serial profile) and **Bluetooth LE** (KISS over BLE,
-  found by a scan). Also **LoRa APRS trackers** with the CA2RXU firmware and other Nordic UART (BLE) devices – in KISS
-  or text (TNC2) mode, the app tells by itself.
-- **Sound-card modem (Direwolf)** on a computer: the sound card and PTT (VOX, CM108, serial port); the app sets
-  Direwolf up and starts it. *Direwolf log* shows its output.
-- **Older TNC** (serial): an MFJ, AEA or Kantronics TNC that wakes up in its command mode is typed into KISS on every connect – pick it, or type its commands; *Leave KISS mode when disconnecting* gives it back to its command mode.
-- **TX delay** for the TNC; **Switch transmitting on after every start** (an unattended digipeater or iGate).
-- The **path via digipeaters** your packets go out with (e.g. WIDE1-1,WIDE2-1): pick a usual one from the list in the
-  field (the button at its end; paths you typed before are there too), or type your own.
-- **Radio frequency**: VR-N76, UV-PRO and GA-5WB radios are tuned from the app (*Tune*, *Original*). Other radios (Kenwood TH-D74/D75, Yaesu…) ignore the command in KISS mode, even though the app says it was sent.
+Language (20), units (km / mi, °C / °F, hPa / inHg), **date and time
+format** – all from the system or chosen. Checking for new versions once a day, and offering betas to testers.
+On a Raspberry Pi station server the new version's button installs it from the web: the package is downloaded and
+checked, *Install* puts it in and the station restarts (about a minute off the air; settings and data stay).
+
+**Last heard box** (off unless chosen): a small box in the map's bottom left corner, always the same size, with the last
+station or object heard – as a Kenwood radio shows it. Its symbol and callsign (and under it the radio or program it sends with, e.g.
+*Kenwood TH-D72*, or whose object it is), the time, how far and which way from you (the red
+arrow), its speed and course, the Mic-E status (*[In Service]*, EMERGENCY in red), a weather station's readings
+(rain, temperature, wind direction and speed, pressure, humidity; --- for what it does not send), the comment, and the way it came:
+the digipeaters that relayed it (*via N1CALL-1, N2CALL-1*, or *direct*) and, over the internet, the iGate. *Details*
+opens the station, *Message* writes to it (not to an object). *Stations heard by radio* or *Heard by radio or
+internet* (busy: over the internet a station comes every few seconds). Only stations and objects with a position
+show (not services such as ANSRVR, heard only by their messages). × hides it until the next station is heard.
+
+**After the start** (computers and the Raspberry Pi only): what the app does right after it starts – *As it was left*
+(the default; tracker, digipeater, iGate and BBS remember being on), *Tracker*, *Digipeater*, *iGate*, *Digipeater
+and iGate* or *BBS SERVER*. Tracker, digipeater and BBS switch Transmit on too; the iGate only when it sends
+internet messages to the radio. The iGate needs the licence sentence confirmed once, the BBS its sentence typed once.
+For one run (a desktop shortcut, autostart, systemd) the mode can be given on the command line: `aprs-kiss --start
+tracker` (or `digi`, `igate`, `digigate`, `bbs`, `last`), the same for `aprs-kiss-server`, or the environment variable
+`APRS_KISS_START`. Such a run leaves the saved settings as they were.
+
+**Background and screen**: **Keep running in the background** (Android, iOS): receiving, beacons and messages go on
+with the phone locked (more battery). Android shows a notification meanwhile. iOS keeps an app running only while it
+follows the location, so the blue location indicator shows; to spare the battery the app asks iOS for a rough
+position (about 100 m from Wi-Fi and the mobile network, or about 3 km when the position comes from another GPS) and
+uses the GPS only while the tracker or navigation runs. On iOS the app shows no notifications of its own yet: new
+messages wait in the app. **Keep the screen on**: never, while TAK runs, or always.
+
+*About* shows the version, the licence and the credits.
 
 ## Settings › Station
 
@@ -495,6 +497,79 @@ position (and its altitude).
 **Position privacy**: how exactly your position goes out: exact, or about 200 m, 2 km, 20 km, 110 km (others see only
 a square). **Send speed and course**, **Send altitude**. An EMERGENCY always goes exact.
 
+## Settings › Tracker
+
+The tracker's own settings (how often and how it sends is per profile, in Settings › Station):
+
+- **Standing still, once in**: how often the position goes while you do not move.
+- **Offer the tracker when I seem to be driving** (a phone; needs running in the background).
+- **Offer to switch the tracker off when I have stood still for 1.5 hours**.
+
+Alerts for warnings and stations ahead are in Settings › Notifications.
+
+## Settings › TNC connection
+
+- **Use a TNC**: off = no TNC (APRS-IS only, say), its settings kept. Under it the **state** (connected,
+  connecting… with the reason, off) and **Save and connect** (saves the settings and connects at once) and
+  **Disconnect**. *Tune* works only with the TNC connected.
+- **KISS over TCP**: Direwolf, a network bridge, a Wi-Fi TNC – address and port. On a computer the **Data2G (HF)**
+  button fills in 127.0.0.1:8100 and **VARA FM (KISS)** fills in VARA FM's KISS port (APRS and the packet chat over
+  VARA FM).
+- **Serial port (USB)**: pick the port and the speed; *Look for serial ports* refreshes the list. On Windows only one
+  program at a time can have a port open – close others that use it. For a port that looks like an Icom radio the
+  speed is filled in as 38400 Bd (a note says so) – try another one when nothing comes in.
+- **Raspberry Pi** (a serial or USB TNC): **Recover the TNC after a USB dropout** – 30 s after the TNC is gone from USB
+  (RF in the cable, often after transmitting) the USB controllers are reset; still gone a minute later, the Pi
+  restarts (at most once in 30 minutes, only after the TNC has worked since the start). **Restart the Raspberry Pi
+  now** restarts it from anywhere over the web, asked first.
+- **Network KISS server** (a computer and the Raspberry Pi): other programs – YAAC, Xastir, APRSIS32, Pat – use this
+  TNC over the network, as Direwolf's KISS port (TCP, port 8001 by default; only programs in the local network are let
+  in). *On – frames heard only*: every frame the radio hears goes to them, what they send is dropped and the app goes
+  on as usual. *Only the KISS TNC server*: the programs receive and transmit through it (the TX switch still rules) and
+  the app does nothing else – no APRS, APRS-IS, beacon, digipeater; the screen and the Pi's display show only
+  **KISS TNC SERVER** with the programs connected and the frames that went through, until it is switched back.
+- **USB TNC (OTG cable)** on a phone, **Bluetooth** (a paired TNC, serial profile) and **Bluetooth LE** (KISS over BLE,
+  found by a scan). Also **LoRa APRS trackers** with the CA2RXU firmware and other Nordic UART (BLE) devices – in KISS
+  or text (TNC2) mode, the app tells by itself.
+- **Sound-card modem (Direwolf)** on a computer: the sound card and PTT (VOX, CM108, serial port); the app sets
+  Direwolf up and starts it. *Direwolf log* shows its output.
+- **Older TNC** (serial): an MFJ, AEA or Kantronics TNC that wakes up in its command mode is typed into KISS on every connect – pick it, or type its commands; *Leave KISS mode when disconnecting* gives it back to its command mode.
+- **TX delay** for the TNC; **Switch transmitting on after every start** (an unattended digipeater or iGate).
+- The **path via digipeaters** your packets go out with (e.g. WIDE1-1,WIDE2-1): pick a usual one from the list in the
+  field (the button at its end; paths you typed before are there too), or type your own.
+- **Radio frequency**: VR-N76, UV-PRO and GA-5WB radios are tuned from the app (*Tune*, *Original*). Other radios (Kenwood TH-D74/D75, Yaesu…) ignore the command in KISS mode, even though the app says it was sent.
+
+## Settings › APRS-IS
+
+The internet APRS network. **Connect to APRS-IS**: switching it on asks for the licence sentence, typed once.
+
+- **Send over the internet too**: your position (now, regular, tracker) and your messages go to APRS-IS as well as by
+  radio.
+- **Server** and **port** (e.g. euro.aprs2.net 14580), **passcode** (empty = worked out from your callsign).
+- **Receive packets within** (km or mi of your position, 0 = none).
+- **iGate: send packets heard on the radio to APRS-IS** and **iGate: send internet messages to local stations by
+  radio** (only while transmitting).
+
+Under it the state; the *IS* lamp lights when the login is verified.
+
+**Own APRS-IS filter** (advanced): instead of the area around you, the server gets the whole filter as you type it,
+e.g. `m/100 p/OK t/n -p/CW` (100 km around your position, callsigns starting OK, NWS objects, without the prefix
+CW). Useful with special servers (e.g. firenet.aprs2.net). Each server remembers its own filter: change the server
+and the filter you typed for it before comes back. Empty = the area as before. The filters: aprs-is.net › Filters.
+
+## Settings › Digipeater
+
+**Digipeater**: *Off*, **fill-in** (WIDE1-1 – the right choice for a home station) or **full** (WIDEn-N up to the
+**Max hops** chosen – only as agreed with the local network). **Aliases** it answers to too (e.g. RELAY). It repeats only
+while transmitting is on; frames addressed to your callsign too; the same packet at most once in 30 s. The **viscous
+delay** for fill-in (on by default): the digipeater waits 5 s, and when a wide digipeater repeats the packet meanwhile,
+it stays quiet – a calmer network.
+
+**Station telemetry**: for a digipeater or an iGate. **Send telemetry** *Off*, *Over the internet* (nothing on the air),
+*By radio* or *Both*, **Every** 10–60 minutes: five numbers (heard by radio, digipeated, radio → internet, internet →
+radio, the farthest station heard directly in km) as APRS telemetry; by radio also their names every few hours. Under
+it the line sent last; aprs.fi draws graphs of them (*Graphs on aprs.fi*).
+
 ## Settings › Messaging
 
 - **Accept incoming packet connections**: another station may connect to your callsign over packet (an AX.25
@@ -523,57 +598,6 @@ their own board and are not groups here.
 bulletins, APRS OTA, GeoChat, Winlink, objects), *Manage templates…*. The text button next to a field puts one in;
 nothing is sent by itself.
 
-## Settings › Tracker
-
-The tracker's own settings (how often and how it sends is per profile, in Settings › Station):
-
-- **Standing still, once in**: how often the position goes while you do not move.
-- **Offer the tracker when I seem to be driving** (a phone; needs running in the background).
-- **Offer to switch the tracker off when I have stood still for 1.5 hours**.
-
-Alerts for warnings and stations ahead are in Settings › Notifications.
-
-## Settings › Digipeater
-
-**Digipeater**: *Off*, **fill-in** (WIDE1-1 – the right choice for a home station) or **full** (WIDEn-N up to the
-**Max hops** chosen – only as agreed with the local network). **Aliases** it answers to too (e.g. RELAY). It repeats only
-while transmitting is on; frames addressed to your callsign too; the same packet at most once in 30 s. The **viscous
-delay** for fill-in (on by default): the digipeater waits 5 s, and when a wide digipeater repeats the packet meanwhile,
-it stays quiet – a calmer network.
-
-**Station telemetry**: for a digipeater or an iGate. **Send telemetry** *Off*, *Over the internet* (nothing on the air),
-*By radio* or *Both*, **Every** 10–60 minutes: five numbers (heard by radio, digipeated, radio → internet, internet →
-radio, the farthest station heard directly in km) as APRS telemetry; by radio also their names every few hours. Under
-it the line sent last; aprs.fi draws graphs of them (*Graphs on aprs.fi*).
-
-## Settings › APRS-IS
-
-The internet APRS network. **Connect to APRS-IS**: switching it on asks for the licence sentence, typed once.
-
-- **Send over the internet too**: your position (now, regular, tracker) and your messages go to APRS-IS as well as by
-  radio.
-- **Server** and **port** (e.g. euro.aprs2.net 14580), **passcode** (empty = worked out from your callsign).
-- **Receive packets within** (km or mi of your position, 0 = none).
-- **iGate: send packets heard on the radio to APRS-IS** and **iGate: send internet messages to local stations by
-  radio** (only while transmitting).
-
-Under it the state; the *IS* lamp lights when the login is verified.
-
-**Own APRS-IS filter** (advanced): instead of the area around you, the server gets the whole filter as you type it,
-e.g. `m/100 p/OK t/n -p/CW` (100 km around your position, callsigns starting OK, NWS objects, without the prefix
-CW). Useful with special servers (e.g. firenet.aprs2.net). Each server remembers its own filter: change the server
-and the filter you typed for it before comes back. Empty = the area as before. The filters: aprs-is.net › Filters.
-
-## Settings › Online logbooks
-
-For the **Upload** buttons in the APRS OTA log: your contacts go to the online logbooks.
-
-- **QRZ logbook API key**: from your QRZ logbook's settings (the API needs a QRZ subscription).
-- **eQSL user** (empty = your callsign), **eQSL password**, and the **eQSL QTH nickname** only if your eQSL account has
-  more than one QTH.
-
-The key and the password stay on this device (and in its backups).
-
 ## Settings › Message history
 
 With your own **aprs.fi API key** (free, shown in your aprs.fi account) your conversations are completed from aprs.fi:
@@ -586,6 +610,16 @@ messages, so a long absence may not be filled completely; messages you wrote on 
 stations you have lately talked with; they show no delivery state.
 
 *Get a key: your aprs.fi account* opens the page where the key is.
+
+## Settings › Online logbooks
+
+For the **Upload** buttons in the APRS OTA log: your contacts go to the online logbooks.
+
+- **QRZ logbook API key**: from your QRZ logbook's settings (the API needs a QRZ subscription).
+- **eQSL user** (empty = your callsign), **eQSL password**, and the **eQSL QTH nickname** only if your eQSL account has
+  more than one QTH.
+
+The key and the password stay on this device (and in its backups).
 
 ## Settings › TAK
 
@@ -637,6 +671,22 @@ known).
 **Fill of the warning areas on the map** (0–60 %), shown at once. **Clear all weather alerts** removes them from the
 board and the map, asked first.
 
+## Settings › API for other programs
+
+Computers and the Raspberry Pi. A REST API (JSON) for other programs: make, change, switch and delete your APRS objects;
+read the state, the stations heard, the frames on the air and stations sending EMERGENCY (and acknowledge them).
+**Allow the API**; **Also from other computers in the network** (otherwise this computer only) and its **port**
+(8765); **Also send messages and queries** (POST /send, at most 10 in 10 minutes). It needs the **key** (*Copy key*,
+*New key* – the old one stops working). Under it the address and whether it runs. *How to use it (API.md)*.
+
+## Settings › Appearance
+
+Theme (light / dark / system) and the menu behind ☰.
+
+**Colours**: four schemes – Sage (soft green, the default), Slate (muted blue), Sand (warm beige) and Classic
+(indigo). The appearance and the colours show at once when picked, but are kept only with *Save*; leaving Settings
+without saving asks, and *Discard* brings the saved look back.
+
 ## Settings › Notifications
 
 The **callsigns highlighted on the map**, and **alerts about them**: when one comes on the air after an hour of
@@ -675,52 +725,6 @@ what it replaced stays in before-restore.zip in the data folder. A computer's ba
 app starts as if new: the language, the warning and the assistant. It warns what will be lost and wants a word
 typed (ERASE) before it does it; save a backup first if you may want it back. The offline maps stay, and the data
 it erased is kept once more in before-restore.zip in the data folder. Not on the station server (others use it).
-
-## Settings › App
-
-**Colours**: four schemes – Sage (soft green, the default), Slate (muted blue), Sand (warm beige) and Classic
-(indigo). The appearance and the colours show at once when picked, but are kept only with *Save*; leaving Settings
-without saving asks, and *Discard* brings the saved look back.
-
-Language (20), theme (light / dark / system), the menu behind ☰, units (km / mi, °C / °F, hPa / inHg), **date and time
-format** – all from the system or chosen. Checking for new versions once a day, and offering betas to testers.
-On a Raspberry Pi station server the new version's button installs it from the web: the package is downloaded and
-checked, *Install* puts it in and the station restarts (about a minute off the air; settings and data stay).
-
-**Last heard box** (off unless chosen): a small box in the map's bottom left corner, always the same size, with the last
-station or object heard – as a Kenwood radio shows it. Its symbol and callsign (and under it the radio or program it sends with, e.g.
-*Kenwood TH-D72*, or whose object it is), the time, how far and which way from you (the red
-arrow), its speed and course, the Mic-E status (*[In Service]*, EMERGENCY in red), a weather station's readings
-(rain, temperature, wind direction and speed, pressure, humidity; --- for what it does not send), the comment, and the way it came:
-the digipeaters that relayed it (*via N1CALL-1, N2CALL-1*, or *direct*) and, over the internet, the iGate. *Details*
-opens the station, *Message* writes to it (not to an object). *Stations heard by radio* or *Heard by radio or
-internet* (busy: over the internet a station comes every few seconds). Only stations and objects with a position
-show (not services such as ANSRVR, heard only by their messages). × hides it until the next station is heard.
-
-**After the start** (computers and the Raspberry Pi only): what the app does right after it starts – *As it was left*
-(the default; tracker, digipeater, iGate and BBS remember being on), *Tracker*, *Digipeater*, *iGate*, *Digipeater
-and iGate* or *BBS SERVER*. Tracker, digipeater and BBS switch Transmit on too; the iGate only when it sends
-internet messages to the radio. The iGate needs the licence sentence confirmed once, the BBS its sentence typed once.
-For one run (a desktop shortcut, autostart, systemd) the mode can be given on the command line: `aprs-kiss --start
-tracker` (or `digi`, `igate`, `digigate`, `bbs`, `last`), the same for `aprs-kiss-server`, or the environment variable
-`APRS_KISS_START`. Such a run leaves the saved settings as they were.
-
-**Background and screen**: **Keep running in the background** (Android, iOS): receiving, beacons and messages go on
-with the phone locked (more battery). Android shows a notification meanwhile. iOS keeps an app running only while it
-follows the location, so the blue location indicator shows; to spare the battery the app asks iOS for a rough
-position (about 100 m from Wi-Fi and the mobile network, or about 3 km when the position comes from another GPS) and
-uses the GPS only while the tracker or navigation runs. On iOS the app shows no notifications of its own yet: new
-messages wait in the app. **Keep the screen on**: never, while TAK runs, or always.
-
-*About* shows the version, the licence and the credits.
-
-## Settings › API for other programs
-
-Computers and the Raspberry Pi. A REST API (JSON) for other programs: make, change, switch and delete your APRS objects;
-read the state, the stations heard, the frames on the air and stations sending EMERGENCY (and acknowledge them).
-**Allow the API**; **Also from other computers in the network** (otherwise this computer only) and its **port**
-(8765); **Also send messages and queries** (POST /send, at most 10 in 10 minutes). It needs the **key** (*Copy key*,
-*New key* – the old one stops working). Under it the address and whether it runs. *How to use it (API.md)*.
 
 ## Disk space
 

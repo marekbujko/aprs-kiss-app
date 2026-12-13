@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import glob
+import inspect
 import logging
 import os
 import sys
@@ -109,6 +110,7 @@ def _tint_sections(controls: list[ft.Control]) -> None:
 
 
 TRACKER_KEY = "settings-tracker"
+FLOAT_SHOWN, FLOAT_HIDDEN = ft.Offset(0, 0), ft.Offset(0, 3)  # the floating Save: in view, below the edge
 STATION_KEY = "settings-station"
 
 
@@ -201,6 +203,36 @@ def _compact(control: ft.Control) -> None:
         for c in child if isinstance(child, list) else [child]:
             if isinstance(c, ft.Control):
                 _compact(c)
+
+
+# what a field or box tells when it is changed (a button: when it is pressed, e.g. a profile added or the folder
+# for backups picked); the form follows them all to show its floating Save while something is not saved
+_EVENTS = ("on_change", "on_select", "on_click")
+_INPUTS = (ft.TextField, ft.Checkbox, ft.Switch, ft.Slider, ft.RadioGroup)
+
+
+def _watch(control, then, seen: set[int], depth: int = 0) -> None:
+    """Every field, box and button inside `control`: after its own handler, `then()` (each one wrapped once)."""
+    if depth > 40 or not isinstance(control, ft.Control) or id(control) in seen:
+        return
+    seen.add(id(control))
+    for name in _EVENTS:
+        own = getattr(control, name, None)
+        if own is None and not (name == "on_change" and isinstance(control, _INPUTS)
+                                or name == "on_select" and isinstance(control, ft.Dropdown)):
+            continue
+
+        async def wrapped(e, own=own) -> None:
+            result = own(e) if own else None
+            if inspect.isawaitable(result):
+                await result
+            then()
+
+        setattr(control, name, wrapped)
+    for name in ("content", "controls", "title", "subtitle", "leading", "trailing", "actions"):
+        child = getattr(control, name, None)
+        for c in child if isinstance(child, list) else [child]:
+            _watch(c, then, seen, depth + 1)
 
 
 class SettingsView(View):
@@ -645,8 +677,21 @@ class SettingsView(View):
         form = ft.Column(
             [
                 self.intro,
-                # the radio side: the link to the TNC, and the digipeater path the packets go out with
-                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
+                # the language, units and formats, what happens at the start, updates, the background
+                _section(t("app_section"), ft.Icons.TUNE, ft.Row([self.language]),
+                         ft.Row([self.units_distance, self.units_temperature, self.units_pressure], wrap=True),
+                         ft.Row([self.date_format, self.clock_format], wrap=True),
+                         self.last_heard_box, ft.Text(t("lh_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                         self.start_mode, self.start_hint,
+                         self.check_updates, self.update_beta,
+                         # running in the background (a phone) and keeping the screen on
+                         ft.Divider(height=8),
+                         ft.Text(t("bg_section"), weight=ft.FontWeight.BOLD),
+                         *([self.run_bg, ft.Text(t("bg_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)]
+                           if self.app.mobile else []),
+                         self.keep_screen,
+                         ft.Row([ft.OutlinedButton(t("about"), icon=ft.Icons.INFO_OUTLINE,
+                                                   on_click=lambda _e: self._about())])),
                 station := _section(t("station"), ft.Icons.PERSON_PIN_CIRCLE,
                          ft.Row([self.call, ft.TextButton(t("wiz_again"), icon=ft.Icons.AUTO_FIX_HIGH,
                                                           on_click=lambda _e: wizard.show(self.app))],
@@ -664,6 +709,18 @@ class SettingsView(View):
                          ft.Text(t("priv_section"), weight=ft.FontWeight.BOLD),
                          self.ambiguity, self.send_motion, self.send_altitude,
                          ft.Text(t("priv_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)),
+                trk := _section(t("trk_section"), ft.Icons.ROUTE, self.trk_still, self.trk_hint,
+                                self.offer_tracker, self.offer_tracker_off),
+                # the radio side: the link to the TNC, and the digipeater path the packets go out with
+                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
+                _section(t("aprsis"), ft.Icons.PUBLIC, self.aprsis, self.licence_box, self.is_fields, self.is_state),
+                _section(t("digi"), ft.Icons.REPEAT, self.digi_mode, self.digi_hops, self.digi_viscous, self.digi_aliases,
+                         self.digi_hint,
+                         # the digipeater's (and iGate's) numbers as telemetry, for aprs.fi's graphs
+                         ft.Divider(height=8),
+                         ft.Text(t("tel_section"), weight=ft.FontWeight.BOLD),
+                         ft.Row([self.tel_via, self.tel_minutes], wrap=True),
+                         ft.Text(t("tel_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT), self.tel_last, self.tel_graphs),
                 # Messaging: how messages go out, who may connect, what is answered by itself; the message groups
                 # read (APRS 1.2 ch. 14); the message templates
                 _section(t("messaging_section"), ft.Icons.FORUM_OUTLINED, self.incoming, self.answer_queries,
@@ -680,23 +737,13 @@ class SettingsView(View):
                          ft.Text(t("tpl_settings_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                          ft.Row([ft.OutlinedButton(t("tpl_manage"), icon=ft.Icons.EDIT_OUTLINED,
                                                    on_click=lambda _e: edit_templates(self.app))])),
-                trk := _section(t("trk_section"), ft.Icons.ROUTE, self.trk_still, self.trk_hint,
-                                self.offer_tracker, self.offer_tracker_off),
-                _section(t("digi"), ft.Icons.REPEAT, self.digi_mode, self.digi_hops, self.digi_viscous, self.digi_aliases,
-                         self.digi_hint,
-                         # the digipeater's (and iGate's) numbers as telemetry, for aprs.fi's graphs
-                         ft.Divider(height=8),
-                         ft.Text(t("tel_section"), weight=ft.FontWeight.BOLD),
-                         ft.Row([self.tel_via, self.tel_minutes], wrap=True),
-                         ft.Text(t("tel_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT), self.tel_last, self.tel_graphs),
-                _section(t("aprsis"), ft.Icons.PUBLIC, self.aprsis, self.licence_box, self.is_fields, self.is_state),
-                _section(t("logbook_section"), ft.Icons.CLOUD_UPLOAD_OUTLINED,
-                         ft.Text(t("logbook_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                         self.qrz_key, self.eqsl_user, self.eqsl_password, self.eqsl_nickname),
                 _section(t("aprsfi_section"), ft.Icons.HISTORY,
                          ft.Text(t("aprsfi_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
                          self.aprsfi_key, self.aprsfi_calls,
                          ft.TextButton(t("aprsfi_account"), icon=ft.Icons.OPEN_IN_NEW, url=aprsfi.ACCOUNT)),
+                _section(t("logbook_section"), ft.Icons.CLOUD_UPLOAD_OUTLINED,
+                         ft.Text(t("logbook_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                         self.qrz_key, self.eqsl_user, self.eqsl_password, self.eqsl_nickname),
                 _section(t("tak"), ft.Icons.RADAR, ft.Row([self.tak_callsign, self.tak_team, self.tak_role], wrap=True),
                          self.tak_interval, self.tak_uvcore, ft.Divider(height=8),
                          ft.Text(t("tak_net_title"), weight=ft.FontWeight.BOLD),
@@ -723,6 +770,17 @@ class SettingsView(View):
                                                    on_click=lambda _e: self._open_bbs_settings())]))]),
                 self._maps_section(),
                 self._alerts_section(),
+                # the API: computers only (as BBS SERVER) – other programs on a phone or tablet make no sense
+                *([] if self.app.mobile else [
+                    _section(t("api_section"), ft.Icons.API,
+                             ft.Text(t("api_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+                             self.api_on, self.api_box,
+                             ft.TextButton(t("api_docs"), icon=ft.Icons.OPEN_IN_NEW,
+                                           on_click=lambda _e: self.app.page.run_task(ft.UrlLauncher().launch_url,
+                                                                                      API_DOCS)))]),
+                # how the app looks: light or dark, its colours, the menu (shown at once, kept with Save)
+                _section(t("appearance_section"), ft.Icons.PALETTE_OUTLINED,
+                         ft.Row([self.theme, self.scheme], wrap=True), self.menu_hidden),
                 # everything that pops up or sounds: the highlighted callsigns, warnings and stations ahead, the sounds
                 _section(t("notif_section"), ft.Icons.NOTIFICATIONS_OUTLINED, self.tracked, self.watch_box,
                          ft.Divider(height=8),
@@ -733,31 +791,9 @@ class SettingsView(View):
                          ft.Row([ft.OutlinedButton(t("sound_test"), icon=ft.Icons.PLAY_ARROW,
                                                    on_click=self._test_sounds)])),
                 _section(t("backup_section"), ft.Icons.BACKUP, *self.backup.controls()),
-                _section(t("app_section"), ft.Icons.TUNE, ft.Row([self.language, self.theme, self.scheme], wrap=True), self.menu_hidden,
-                         ft.Row([self.units_distance, self.units_temperature, self.units_pressure], wrap=True),
-                         ft.Row([self.date_format, self.clock_format], wrap=True),
-                         self.last_heard_box, ft.Text(t("lh_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                         self.start_mode, self.start_hint,
-                         self.check_updates, self.update_beta,
-                         # running in the background (a phone) and keeping the screen on
-                         ft.Divider(height=8),
-                         ft.Text(t("bg_section"), weight=ft.FontWeight.BOLD),
-                         *([self.run_bg, ft.Text(t("bg_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)]
-                           if self.app.mobile else []),
-                         self.keep_screen,
-                         ft.Row([ft.OutlinedButton(t("about"), icon=ft.Icons.INFO_OUTLINE,
-                                                   on_click=lambda _e: self._about())])),
-                # the API: computers only (as BBS SERVER) – other programs on a phone or tablet make no sense
-                *([] if self.app.mobile else [
-                    _section(t("api_section"), ft.Icons.API,
-                             ft.Text(t("api_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-                             self.api_on, self.api_box,
-                             ft.TextButton(t("api_docs"), icon=ft.Icons.OPEN_IN_NEW,
-                                           on_click=lambda _e: self.app.page.run_task(ft.UrlLauncher().launch_url,
-                                                                                      API_DOCS)))]),
                 self.error,
                 ft.Row([ft.FilledButton(t("save"), icon=ft.Icons.SAVE, on_click=self._save)]),
-                ft.Container(height=24),
+                ft.Container(height=72),  # room for the floating Save over the end of the form
             ],
             scroll=ft.ScrollMode.AUTO,
             horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -793,9 +829,42 @@ class SettingsView(View):
         help_btn = ft.IconButton(ft.Icons.HELP_OUTLINE, tooltip=t("help"),
                                  on_click=lambda _e: manual.open_help(self.app, manual.settings_chapter(
                                      "cs" if t.language == "cs" else "en"), self.search.value or ""))
-        return ft.Column([ft.Row([self.search, self.search_clear, help_btn], spacing=0,
+        # while something is changed and not saved: Save floats at the bottom of the screen, wherever the form
+        # is scrolled to. Always there, only slid below the edge (and off) while nothing is changed: a control
+        # added to the screen while typing took the focus from the field typed in (the macOS app)
+        self.float_save = ft.FilledButton(t("save"), icon=ft.Icons.SAVE, on_click=self._float_save_click,
+                                          elevation=6, disabled=True, offset=FLOAT_HIDDEN,
+                                          animate_offset=ft.Animation(200, ft.AnimationCurve.EASE_OUT))
+        self.float_row = ft.Row([self.float_save], alignment=ft.MainAxisAlignment.CENTER,
+                                left=0, right=0, bottom=16)
+        self._watched: set[int] = set()
+        _watch(form, self._show_float_save, self._watched)
+        page = ft.Column([ft.Row([self.search, self.search_clear, help_btn], spacing=0,
                                  vertical_alignment=ft.CrossAxisAlignment.CENTER), form], expand=True, spacing=8,
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        return ft.Stack([page, self.float_row], expand=True)
+
+    def _show_float_save(self, update: bool = True) -> None:
+        """The floating Save while the form differs from what is saved."""
+        button = getattr(self, "float_save", None)
+        if button is None:
+            return
+        _watch(self.prof_list, self._show_float_save, self._watched)  # a profile added since
+        shown = self.dirty()
+        if shown == (not button.disabled):
+            return
+        button.disabled = not shown
+        button.offset = FLOAT_SHOWN if shown else FLOAT_HIDDEN
+        if update:
+            try:
+                button.update()  # the button alone: nothing else on the screen is touched while typing
+            except RuntimeError:  # not on the screen (yet)
+                pass
+
+    async def _float_save_click(self, _e) -> None:
+        """Saved from the floating button: what is wrong said here (the message under the form is out of view)."""
+        if not await self._save(None) and self.error.value:
+            self.app.toast(self.error.value, error=True)
 
     def _help_buttons(self, controls: list[ft.Control]) -> None:
         """A small ? after each block's title: the help opened at that block's chapter."""
@@ -1310,6 +1379,7 @@ class SettingsView(View):
             row["badge"].visible = active
             row["use"].visible = not active
             row["remove"].visible = len(self.prof_rows) > 1
+        self._show_float_save(update=False)
         if update:
             self.app.update_shown()
 
@@ -1873,5 +1943,6 @@ class SettingsView(View):
         self._mark_call()
         self._aprsis_changed()  # the licence sentence, once typed, goes away
         self._api_changed(update=False)  # running now (or why not)
+        self._show_float_save()  # saved: the floating Save goes
         await asyncio.sleep(0)
         return True

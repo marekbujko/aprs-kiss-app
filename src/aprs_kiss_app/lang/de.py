@@ -175,7 +175,7 @@ TEXTS = {
     "licence_ask": "APRS-IS ist nur für lizenzierte Funkamateure. Zum Einschalten tippe:",
     "licence_text": "Ich habe eine gültige Amateurfunklizenz",
     "licence_required": "Um APRS-IS einzuschalten, tippe den Satz über deine Lizenz genau wie angezeigt.",
-    "app_section": "App", "language": "Sprache", "lang_auto": "Wie das System",
+    "app_section": "App", "appearance_section": "Darstellung", "language": "Sprache", "lang_auto": "Wie das System",
     "theme": "Darstellung", "theme_auto": "Wie das System", "theme_light": "Hell", "theme_dark": "Dunkel",
     "save": "Speichern", "saved": "Gespeichert; die Verbindung startet mit den neuen Einstellungen neu.",
     "first_run": "Willkommen! Gib dein Rufzeichen und die Verbindung zum TNC ein und drücke Speichern.",
