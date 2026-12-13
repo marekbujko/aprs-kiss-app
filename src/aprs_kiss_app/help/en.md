@@ -68,7 +68,9 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
 - Buttons on the bar: *Internet stations*, the **clock** – how old the stations shown may be (heard in the last 30 min,
   1, 2, 6 or 24 h, or all; 2 h at first, the Stations list too; in the same menu
   *Fade stations not heard for* 15 min to 6 h: they stay on the map faded until they go, and come back to full
-  colour when heard again; never at first, and an emergency does not fade), *Trails* (where stations went: off, or the last 15 or 30 min, 1, 3, 6, 9, 12 or 24 h; 30 min at first). The
+  colour when heard again; never at first, and an emergency does not fade; a faded station's trail is drawn dashed
+  and fainter too), *Trails* (where stations went: off, or the last 15 or 30 min, 1, 3, 6, 9, 12 or 24 h; 30 min at
+  first; every station's trail in a colour of its own, the same each time for its callsign). The
   map source menu also has *Muted map* (stations stand out more), *Nearby temperature*, *Weather radar* (live rain
   over the online map: NEXRAD in the US, LibreWXR elsewhere (OPERA radars in Europe), its time in the corner; *Radar strength* below it, 10–90 %, so the roads still show through), *Points on the map* and
   *Legend*.
@@ -250,8 +252,9 @@ APRS messages through the **OTA** bot, which logs every contact on the website's
 **Search**: the magnifier opens a field with a ✕ (closed only by the ✕ or back). Stations heard by radio or seen on the internet: distance, direction, how heard, **device** (Kenwood TH-D75,
 APRSdroid… from the APRS device database), icon and comment. Sort by time, distance or callsign, search, the colour
 legend. **A station's details**: its last packet, path, weather, speed and altitude, *Show on map* (the map
-moves there and a red ring blinks round it five times), *Send message*, callbooks (QRZ.com, HamQTH, QRZCQ, aprs.fi). **Trail colour**: red, or another from the palette; a station with its
-own colour has its trail on the map always, even with the trails off – an easy way to follow a few stations.
+moves there and a red ring blinks round it five times), *Send message*, callbooks (QRZ.com, HamQTH, QRZCQ, aprs.fi). **Track**: the station's trail is on the map always, even with the trails off – an easy way to follow a few
+stations. **Trail colour** (behind ⓘ): its own colour (marked A, chosen by its callsign), or another from the palette;
+the colour alone no longer keeps the trail on the map (stations given a colour before keep Track ticked).
 
 **Graphs** (the curve button in the details' header, only when there is something to draw): a weather station's
 last 24 hours (temperature, humidity, pressure, wind, gusts, rain) and a station's telemetry (the channels with the

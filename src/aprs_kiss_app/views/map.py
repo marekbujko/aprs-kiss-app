@@ -18,6 +18,7 @@ from aprs_kiss_core import locgrid
 from .. import iss_ui, theme
 from ..lastheard_box import BOTTOM as LH_BOTTOM, HEIGHT as LH_HEIGHT, LastHeardBox
 from aprs_kiss_core import routes as routes_mod
+from aprs_kiss_core import trails as trails_mod
 
 from .. import nav_ui
 from ..legend import COLOR_ME, emergency, heard_via, map_label, show_legend, station_color, visible
@@ -73,7 +74,7 @@ MAX_MARKERS = 400  # the most recently heard stations in the area on screen
 MAX_MARKERS_PHONE = 150
 CAMERA_WATCH_SECONDS = 1.0  # while the map is on screen, how often it is asked where it looks
 CAMERA_SECONDS = 2.0  # while the map is shown, where it is looking is asked for no more often than this
-TRAIL_COLOR = "#E53935"  # one red, like aprs.fi
+TRAIL_COLOR = "#E53935"  # our own trail red, like aprs.fi; the stations each their own colour (trails.py)
 MEASURE_COLOR = "#6A1B9A"  # the measured line: a colour no station label uses
 GRID_LINE = "#80D32F2F"  # the locator grid: faint red lines (ARGB)…
 FLASH_PX = 64  # "Show on map": a red ring this wide…
@@ -93,6 +94,7 @@ COVER_COLORS = (ft.Colors.BLUE_700, ft.Colors.PURPLE_600, ft.Colors.ORANGE_800, 
 OVERLAP_PX = 22  # markers closer than this (their symbols' discs touch) count as one place for a tap
 DR_OPACITY = 0.3  # the symbol where a moving station would be now (dead reckoning): very faded
 GHOST_OPACITY = 0.55  # a station not heard for a while: faded, still readable
+GHOST_DASHES = [8, 6]  # …and its trail dashed (px drawn, px left out)
 DR_MIN_PX = 8  # nearer to the last position on the screen: no estimate drawn (it would hide under the symbol)
 DR_STEP_SECONDS = 10  # while an estimate is drawn, the map is redrawn this often: the faded symbol moves on
 LEADER_COLOR = "#8E8E8E"  # from a spread-out marker to where the station really is
@@ -106,6 +108,26 @@ DISC_ABOVE_PX = 13  # the symbol's disc is this far above the middle of its mark
 RADAR_CHECK_SECONDS = 30.0  # how often the radar looks whether a newer picture is due
 RADAR_RETRY_SECONDS = 60.0  # after a failed download, try again this soon
 MUTED_OPACITY = 0.45  # muted map: tiles faded over a neutral background, so the colours recede
+
+
+def station_trail(e: dict, now: float, seconds: float, trails_on: bool, tracked: set[str], chosen: dict[str, str],
+                  faded: bool) -> tuple | None:
+    """What of a station's trail the map draws: (call, points, colour, faded), or None. With the trails on
+    every station's, else only a tracked one's; the colour chosen by hand or else its own; faded with it."""
+    if not trails_on and e["call"].upper() not in tracked:
+        return None
+    points = tuple((p[1], p[2]) for p in e.get("track", ()) if now - p[0] <= seconds)
+    if len(points) < 2:
+        return None
+    return e["call"], points, trails_mod.color_for(e["call"], chosen), faded
+
+
+def trail_line(points, color: str, faded: bool = False) -> fm.PolylineMarker:
+    """A station's trail; a faded station's (not heard for a while) dashed and as faint as its symbol."""
+    return fm.PolylineMarker(
+        coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in points],
+        color=ft.Colors.with_opacity(GHOST_OPACITY, color) if faded else color, stroke_width=2.5,
+        stroke_pattern=fm.DashedStrokePattern(segments=list(GHOST_DASHES)) if faded else fm.SolidStrokePattern())
 
 
 def map_tools_icon() -> ft.Control:
@@ -1527,7 +1549,8 @@ class MapView(View):
         trail_s = self._trail_min() * 60  # how far back the trails go (the trails button)
         shapes = []
         everywhere: list[tuple[float, float, str]] = []
-        colors = self.app.trail_colors()
+        colors = self.app.trail_colors()  # chosen by hand; the others their own (trails.auto_color)
+        always = self.app.trail_calls()  # tracked (their details: Track): their trails even with the trails off
         tracked = self.app.tracked()  # callsigns highlighted on the map (Settings): a blue tag
         estimates = []  # dead reckoning: (call, icon, colour, estimate)
         coloured = conf.map_tag_colors  # off: every tag white, as before
@@ -1561,14 +1584,13 @@ class MapView(View):
                            self._course(e, now)))
             if quiet and now - e["last_heard"] > quiet and not emergency(e):
                 ghosts.add(e["call"])  # an emergency never fades
-            own_color = colors.get(e["call"].upper())  # its own colour: its trail even with the trails off
+            color = trails_mod.color_for(e["call"], colors)
             est = deadreckon.estimate(e, now) if conf.show_internet or not by_internet else None
             if est:  # the last position (heard by internet hidden: none) said it moves
-                estimates.append((e["call"], wanted[-1][3], own_color or TRAIL_COLOR, est))
-            if conf.map_trails or own_color:
-                points = tuple((p[1], p[2]) for p in e.get("track", ()) if now - p[0] <= trail_s)
-                if len(points) >= 2:
-                    trails.append((e["call"], points, own_color or TRAIL_COLOR))
+                estimates.append((e["call"], wanted[-1][3], color, est))
+            trail = station_trail(e, now, trail_s, conf.map_trails, always, colors, e["call"] in ghosts)
+            if trail:
+                trails.append(trail)
         wanted.sort()  # a steady order: the list changes only where stations come, go or move
         self._draw_shapes(shapes, self.engine.alerts_on_map(now) if conf.map_wx_shapes else [])
         self._count_points = everywhere
@@ -1656,17 +1678,18 @@ class MapView(View):
         self.dr_ghosts.markers = ghosts
 
     def _draw_trails(self, trails: list) -> None:
-        """A thin red line joining where the station was (the marker shows where it is now); unchanged ones
-        are not sent again."""
+        """A thin line in the station's colour joining where it was (the marker shows where it is now), dashed
+        and fainter for a faded station; unchanged ones are not sent again."""
         cache, lines = {}, []
         for key in sorted(set(trails)):  # one line object only once
             line = self._trail_cache.get(key)
             if line is None:
                 kind, points = key[:2]
-                leader = kind == "leader"
-                line = fm.PolylineMarker(coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in points],
-                                         color=LEADER_COLOR if leader else key[2] if len(key) > 2 else TRAIL_COLOR,
-                                         stroke_width=1.5 if leader else 2.5)
+                if kind == "leader":
+                    line = fm.PolylineMarker(coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in points],
+                                             color=LEADER_COLOR, stroke_width=1.5)
+                else:
+                    line = trail_line(points, key[2] if len(key) > 2 else TRAIL_COLOR, len(key) > 3 and key[3])
             cache[key] = line
             lines.append(line)
         self._trail_cache = cache
