@@ -1528,7 +1528,11 @@ class App:
 
     def _update_status(self) -> None:
         st = self.engine.status()
-        self.callsign.value = st["callsign"] or "—"
+        call = st["callsign"] or "—"
+        name = self.profile_name()
+        self.callsign.value = name or call  # the active profile's name (the callsign, if that is its name)
+        self.callsign_btn.tooltip = (f"{call} · {self.t('profile_pick')}" if name and name != call
+                                     else self.t("profile_pick"))
         sym = self.engine.config.symbol or ""
         pic, name, _known = symbol_info(sym[:1], sym[1:], self.t.language) if len(sym) == 2 else ("", "", False)
         self.symbol_pic.value, self.symbol_pic.tooltip = pic, name or None
@@ -1951,6 +1955,15 @@ class App:
 
     # ─── profiles: one callsign, named profiles, each with its own SSID and symbol ─────
 
+    def profile_name(self) -> str:
+        """The active profile's name for the top bar ("" before the first start has a callsign)."""
+        conf = self.engine.config
+        if not conf.configured:
+            return ""
+        items = profiles.load(conf)
+        active = items[conf.profile] if 0 <= conf.profile < len(items) else items[0]
+        return profiles.label(active, profiles.split_call(conf.callsign)[0])
+
     def _pick_profile(self, _e=None) -> None:
         conf = self.engine.config
         if not conf.configured or self.engine.exclusive_mode:
@@ -1971,9 +1984,11 @@ class App:
                 selected=active, on_click=lambda _e, i=i: self.page.run_task(self._use_profile, i),
             )
 
-        def edit(_e) -> None:
+        async def edit(_e) -> None:  # Settings, at its Station block with the active profile open
             self.pop_dialog()
             self.select("settings")
+            if self.current_key == "settings":  # not held back by unsaved changes elsewhere
+                await self.view("settings").open_station()
 
         rows: list[ft.Control] = [tile(i, p) for i, p in enumerate(items)]
         if len(items) < 2:

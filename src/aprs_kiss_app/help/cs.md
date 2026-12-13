@@ -27,8 +27,9 @@ Všechna nastavení najdeš rychle polem **Hledat v nastavení** nahoře v Nasta
 
 ## Horní lišta
 
-- **Značka** s ikonou aktivního profilu. Klepnutím se přepne profil (každý s vlastním názvem, SSID, ikonou,
-  komentářem a trackerem) – od té chvíle jde všechno pod vybraným.
+- **Název aktivního profilu** (jeho značka, pokud ho nepojmenuješ) s jeho ikonou; značka je v bublině nápovědy.
+  Klepnutím se přepne profil (každý s vlastním názvem, SSID, ikonou, komentářem a trackerem) – od té chvíle jde
+  všechno pod vybraným; *Upravit profily* tam otevře Nastavení › Stanice.
 - **Kontrolky TNC, IS, GPS** svítí zeleně, když fungují. Klepnutí (na počítači najetí myší) řekne jejich stav.
   IS na vteřinu zčervená, když něco odchází na internet.
 - **Tlačítko polohy**: **klepnutí rovnou pošle polohu** (rádiem, když je zapnuté vysílání, internetem, když je
@@ -440,10 +441,10 @@ otevřený, ostatní ukazují název, značku a ikonu – klepnutím se otevřou
 - **Komentář** posílaný s polohou (nejvýš 43 znaků).
 - **Kdy posílat polohu** pro tracker: *Pevný interval* (**Každých** N minut) nebo *Chytře (SmartBeaconing)* podle
   toho, jak se pohybuješ (**Pohybuji se**: pěšky, na kole, autem) – častěji při rychlé jízdě a v zatáčkách.
-- **Nastavit jako aktivní** (a **Uložit**) z něj udělá používaný; **Odebrat** ho smaže (vždy zůstane aspoň jeden).
+- **Nastavit jako aktivní** na něj hned přepne: nastavení se uloží s ním jako aktivním (i s ostatním, co se ve
+  formuláři změnilo). **Odebrat** ho smaže po **Uložit** (vždy zůstane aspoň jeden).
 
-Aktivní profil je označený *Aktivní profil*. Kromě **Nastavit jako aktivní** přepne hned i klepnutí na značku v horní
-liště. Od té chvíle vše (poloha, zprávy, terminál, chat) odchází pod jeho SSID. Zprávy, konverzace a slyšené stanice
+Aktivní profil je označený *Aktivní profil*. Hned přepne i klepnutí na značku v horní liště. Od té chvíle vše (poloha, zprávy, terminál, chat) odchází pod jeho SSID. Zprávy, konverzace a slyšené stanice
 zůstávají, jak byly.
 
 ## Nastavení › Moje poloha

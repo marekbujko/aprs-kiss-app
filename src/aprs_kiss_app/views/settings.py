@@ -109,6 +109,7 @@ def _tint_sections(controls: list[ft.Control]) -> None:
 
 
 TRACKER_KEY = "settings-tracker"
+STATION_KEY = "settings-station"
 
 
 def _section(title: str, icon: str, *controls: ft.Control, expanded: bool = False) -> ft.Control:
@@ -775,6 +776,7 @@ class SettingsView(View):
         self.station_tile = station.content
         self.tnc_tile = tnc.content
         trk.key = ft.ScrollKey(TRACKER_KEY)  # the tracker's menu opens Settings here
+        station.key = ft.ScrollKey(STATION_KEY)  # the profile picker's "Edit profiles" opens Settings here
         self.trk_tile = trk.content
         self._mark_call()
         # the help, at the chapters about Settings (searched for what was typed here, if anything)
@@ -862,6 +864,22 @@ class SettingsView(View):
         await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
         try:
             await self.form.scroll_to(scroll_key=TRACKER_KEY, duration=300)
+        except RuntimeError:  # not on the screen
+            pass
+
+    async def open_station(self) -> None:
+        """The profile picker (Edit profiles): the Station block open and scrolled to, the active profile open
+        and the others folded, whatever was searched for."""
+        if self.search.value:  # the block may be hidden by a search
+            self.search.value = ""
+            self._search_changed()
+        self.station_tile.expanded = True
+        for i, row in enumerate(self.prof_rows):
+            row["tile"].expanded = i == self.prof_active
+        self.app.update_shown()
+        await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
+        try:
+            await self.form.scroll_to(scroll_key=STATION_KEY, duration=300)
         except RuntimeError:  # not on the screen
             pass
 
@@ -1202,7 +1220,7 @@ class SettingsView(View):
                                     padding=ft.Padding.symmetric(horizontal=6, vertical=1))
         row["sub"] = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         row["use"] = ft.TextButton(t("profile_use"), icon=ft.Icons.CHECK_CIRCLE_OUTLINE,
-                                   on_click=lambda _e: self._prof_use(row))
+                                   on_click=lambda _e: self.app.page.run_task(self._prof_use, row))
         row["remove"] = ft.TextButton(t("profile_remove"), icon=ft.Icons.DELETE_OUTLINE,
                                       style=ft.ButtonStyle(color=ft.Colors.ERROR),
                                       on_click=lambda _e: self._prof_remove(row))
@@ -1257,10 +1275,23 @@ class SettingsView(View):
         self.prof_rows[-1]["call"] = ""  # new: its name follows its callsign until one is typed
         self._prof_refresh()
 
-    def _prof_use(self, row: dict) -> None:
-        """This profile becomes the active one (on Save; the top bar's picker switches at once)."""
+    async def _prof_use(self, row: dict) -> None:
+        """This profile becomes the active one at once, as from the top bar's picker: the form is saved with it
+        (with whatever else was changed). Not saved (e.g. something invalid): the active one stays."""
+        before = self.prof_active
         self.prof_active = self.prof_rows.index(row)
+        self._prof_refresh(update=False)
+        if not await self._save(None):
+            self.prof_active = before
+            self._prof_refresh()
+            self.app.toast(self.error.value or self.t("invalid"), error=True)
+            return
+        for other in self.prof_rows:
+            other["tile"].expanded = other is row
         self._prof_refresh()
+        call = self.engine.config.callsign
+        name = row["title"].value
+        self.app.toast(self.t("profile_now", call=call if name == call else f"{name} ({call})"))
 
     def _prof_remove(self, row: dict) -> None:
         if len(self.prof_rows) < 2:
@@ -1271,6 +1302,13 @@ class SettingsView(View):
         if i < self.prof_active or self.prof_active >= len(self.prof_rows):
             self.prof_active = max(0, self.prof_active - 1)
         self._prof_refresh()
+
+    def _prof_saved(self, conf: Config) -> None:
+        """Saved: what each profile is now named after (its name follows a later change of SSID or callsign
+        only while it is that callsign)."""
+        self._prof_base = profiles.split_call(conf.callsign)[0]
+        for row in self.prof_rows:
+            row["call"] = profiles.full_call(self._prof_base, int(row["ssid"].value or 0))
 
     def _prof_trk_changed(self, row: dict, update: bool = True) -> None:
         smart = row["trk_mode"].value == "smart"
@@ -1741,6 +1779,7 @@ class SettingsView(View):
             self.app.update_shown()
             return False
         await self.app.apply_config(conf)
+        self._prof_saved(conf)
         self.app.restore_look()  # the appearance and colours tried in the form are now the saved ones
         self._wl_password_synced = conf.winlink_password
         self.msg_groups.value = conf.message_groups  # as kept: capitals, each once, bulletins and junk left out

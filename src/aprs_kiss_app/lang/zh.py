@@ -732,7 +732,7 @@ TEXTS = {
     'profile_use': "设为活动",
     'profile_remove': "删除",
     'profile_active': "当前配置",
-    'profiles_hint': "配置：每个有自己的名称、SSID、符号、注释和信标方式（固定间隔或 SmartBeaconing）。多个配置可以使用同一个 SSID：同一时间只有一个处于活动状态。在这里点“设为活动”（然后保存）或点按顶部栏中的呼号即可切换；之后所有内容（位置、消息、终端、聊天）都以所选配置发出。",
+    'profiles_hint': "配置：每个有自己的名称、SSID、符号、注释和信标方式（固定间隔或 SmartBeaconing）。多个配置可以使用同一个 SSID：同一时间只有一个处于活动状态。在这里点“设为活动”或点按顶部栏中的呼号即可切换；之后所有内容（位置、消息、终端、聊天）都以所选配置发出。",
     'profile_name': "名称",
     'err_usb_none': "未插入 USB TNC（可能需要 OTG 转接头）",
     'err_usb_open': "无法打开 {dev}",

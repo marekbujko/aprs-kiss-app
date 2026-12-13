@@ -27,8 +27,9 @@ Any setting is quickly found with **Search settings** at the top of Settings (e.
 
 ## The top bar
 
-- **Your callsign** with the active profile's icon. A tap switches the profile (each with its own name, SSID, icon,
-  comment and tracker) – from then on everything goes out under it.
+- **The active profile's name** (its callsign, unless you named it) with its icon; the callsign is in the tooltip.
+  A tap switches the profile (each with its own name, SSID, icon, comment and tracker) – from then on everything goes
+  out under it; *Edit profiles* there opens Settings › Station.
 - **TNC, IS and GPS lamps** are green when they work. A tap (on a computer, the mouse over them) tells their state.
   IS turns red for a second when something goes to the internet.
 - **The position button**: a **tap sends your position** at once (by radio when transmitting is on, over the
@@ -451,10 +452,10 @@ Each profile has:
 - **Comment** sent with the position (up to 43 characters).
 - **When to send the position** for the tracker: *Fixed interval* (**Every** N minutes) or *Smart (SmartBeaconing)*
   by how you travel (**I travel**: on foot, by bike, by car) – more often when moving fast or turning.
-- **Make active** (then **Save**) makes it the one in use; **Remove** deletes it (there is always at least one).
+- **Make active** switches to it at once: the settings are saved with it as the active one (with anything else
+  changed in the form). **Remove** deletes it on **Save** (there is always at least one).
 
-The active profile is marked *Active profile*. Besides **Make active**, a tap on your callsign in the top bar switches
-at once. From then on everything (position, messages, terminal, chat) goes out under its SSID. Messages, conversations
+The active profile is marked *Active profile*. A tap on your callsign in the top bar switches at once too. From then on everything (position, messages, terminal, chat) goes out under its SSID. Messages, conversations
 and heard stations stay as they were.
 
 ## Settings › My Location
