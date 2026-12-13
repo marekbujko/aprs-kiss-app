@@ -1259,7 +1259,7 @@ TEXTS = {
     'bbs_guide': "指南",
     'gps_source': "我的位置来自",
     'gps_manual': "手动输入（下面的纬度和经度）",
-    'gps_usb': "USB GPS 模块（NMEA）",
+    'gps_usb': "USB GPS 模块（NMEA）", "gps_gpsd": "gpsd（GPS 服务）", "gpsd_hint": "gpsd 管理 GPS 并与所有程序共享（在 Linux 和树莓派上很常见，Mac 上可通过 Homebrew 安装），位于本机的 2947 端口。有定位时，地图和信标使用它的位置（及高度）；没有定位时使用上面输入的位置。其他电脑上的 gpsd：填写其地址（此时 gpsd 需在网络上监听，gpsd -G）。",
     'gps_device': "GPS 端口",
     'gps_auto': "自动",
     'gps_hint': "便宜的 USB GPS 模块（u-blox、VK-172…）以 9600 或 4800 Bd 发送 NMEA。定位成功时，地图和信标使用 GPS 位置（及其海拔）；未定位时使用上面输入的位置。",

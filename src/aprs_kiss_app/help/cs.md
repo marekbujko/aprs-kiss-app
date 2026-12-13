@@ -440,10 +440,12 @@ chat) odchází pod jeho SSID.
 
 ## Nastavení › Moje poloha
 
-Odkud je tvoje poloha: **zadaná ručně**, **GPS telefonu**, nebo **USB GPS modul** (NMEA; jeho port a rychlost –
-*Automaticky* ji zjistí sama; tlačítko obnovit znovu hledá porty). S fixem používá mapa i maják polohu z GPS (i její
-výšku), tučně ukázanou pod poli. Bez GPS **zeměpisná šířka a délka** ve stupních (např. 49.7458 a 13.3772), nebo
-*Vybrat na mapě* (také: pravé tlačítko na mapě › Nastavit jako moji polohu).
+Odkud je tvoje poloha: **zadaná ručně**, **GPS telefonu**, **USB GPS modul** (NMEA; jeho port a rychlost –
+*Automaticky* ji zjistí sama; tlačítko obnovit znovu hledá porty), nebo **gpsd** na počítači (Linux, Raspberry Pi, Mac
+s Homebrew): služba, která už GPS obsluhuje a sdílí ho, na tomto počítači na portu 2947 – nebo adresa jiného počítače,
+když jeho gpsd poslouchá v síti (`gpsd -G`). S fixem používá mapa i maják polohu z GPS (i její výšku), tučně ukázanou
+pod poli. Bez GPS **zeměpisná šířka a délka** ve stupních (např. 49.7458 a 13.3772), nebo *Vybrat na mapě* (také:
+pravé tlačítko na mapě › Nastavit jako moji polohu).
 
 **Maják**: posílat polohu každých N minut (0 = vypnuto, nejméně 10). **Formát polohy**: *Obyčejný* (přečte ho každý
 program), *Komprimovaný* (kratší a přesný asi na 1 m, včetně kurzu a rychlosti; méně přesná poloha z nastavení

@@ -174,12 +174,12 @@ class App:
             config = Config.from_dict({**config.to_dict(), "connection": "tcp"}).validate()
         if config.gps_source == "phone" and not self.mobile:  # settings copied from a phone
             config = Config.from_dict({**config.to_dict(), "gps_source": "manual"}).validate()
-        if self.mobile and (config.bbs_enabled or config.connection == "serial" or config.gps_source == "usb"):
-            # what a phone does not do: BBS SERVER, a USB GPS; a serial TNC is reached through USB instead
+        if self.mobile and (config.bbs_enabled or config.connection == "serial" or config.gps_source in ("usb", "gpsd")):
+            # what a phone does not do: BBS SERVER, a USB GPS, gpsd; a serial TNC is reached through USB instead
             config = Config.from_dict({**config.to_dict(), "bbs_enabled": False,
                                        "connection": ("usb" if android_usb.available() else "tcp")
                                        if config.connection == "serial" else config.connection,
-                                       "gps_source": "manual" if config.gps_source == "usb" else config.gps_source}).validate()
+                                       "gps_source": "manual" if config.gps_source in ("usb", "gpsd") else config.gps_source}).validate()
         if self.mobile and config.gps_source == "manual" and not config.has_position:
             # a phone with no position typed in: its own GPS, so the map and the beacon know where we are
             config = Config.from_dict({**config.to_dict(), "gps_source": "phone"}).validate()
@@ -1553,7 +1553,8 @@ class App:
             accuracy = gps.get("accuracy")
             self.gps_text.value = ((f"±{accuracy:.0f} m" if accuracy else self.t("gps_phone")) if fix and gps.get("phone")
                                    else self.t("gps_sats", n=gps["satellites"]) if fix else
-                                   self.t("gps_nofix") if talking else self.t("disconnected"))
+                                   self.t("gps_nofix") if talking else
+                                   self.t("tnc_connecting") if gps.get("connecting") else self.t("disconnected"))
             self.gps_box.tooltip = gps.get("error") or None
         self.tx_switch.value = st["tx_enabled"]
         self.tx_switch.disabled = not self.engine.config.configured

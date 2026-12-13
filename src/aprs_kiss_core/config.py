@@ -178,9 +178,11 @@ class Config:
     map_tools_hidden: bool = False  # the map's button bar folded into one gear button
     map_online: str = "osm"  # the online map: "osm" (OpenStreetMap) or "otm" (OpenTopoMap: contours, hill shading)
     map_offline: bool = False  # the bundled offline map (borders, cities) instead of OpenStreetMap tiles
-    gps_source: str = "manual"  # "manual" (latitude/longitude above), "usb" (an NMEA GPS module), "phone"
+    gps_source: str = "manual"  # "manual" (latitude/longitude above), "usb" (an NMEA GPS module), "phone", "gpsd"
     gps_device: str = ""  # its serial port
     gps_baudrate: int = 0  # 0 = find it automatically
+    gpsd_host: str = "localhost"  # gpsd: where it runs (usually this computer)
+    gpsd_port: int = 2947
     tak_enabled: bool = False  # TAK mode: only TAK positions and GeoChat over the radio
     tak_callsign: str = ""  # TAK callsign shown to others; empty = the station callsign
     tak_team: str = "Cyan"
@@ -362,6 +364,12 @@ class Config:
             self.watch_near_km = 0
         if self.watch_silent_min not in watch.SILENT_MINUTES:
             self.watch_silent_min = 0
+        if self.gps_source not in ("manual", "usb", "phone", "gpsd"):
+            self.gps_source = "manual"
+        self.gpsd_host = str(self.gpsd_host or "").strip() or "localhost"
+        self.gpsd_port = int(self.gpsd_port or 2947)
+        if not 0 < self.gpsd_port < 65536:
+            raise ValueError("Invalid gpsd port")
         self.direwolf_port = int(self.direwolf_port or 8101)
         if not 0 < self.direwolf_port < 65536:
             raise ValueError("Port out of range")

@@ -451,8 +451,10 @@ messages, terminal, chat) goes out under its SSID.
 
 ## Settings › My Location
 
-Where your position comes from: **typed in**, the **phone's GPS**, or a **USB GPS module** (NMEA; its port, and the
-speed – *Automatic* finds it by itself; the refresh button looks for ports again). With a fix the map and the beacon use
+Where your position comes from: **typed in**, the **phone's GPS**, a **USB GPS module** (NMEA; its port, and the
+speed – *Automatic* finds it by itself; the refresh button looks for ports again), or **gpsd** on a computer (Linux, the
+Raspberry Pi, a Mac with Homebrew): the service that already owns the GPS and shares it, on this computer at port 2947 –
+or another computer's address, when its gpsd listens on the network (`gpsd -G`). With a fix the map and the beacon use
 the GPS position (and its altitude), shown in bold under the fields. Without a GPS, your **latitude and longitude** in
 degrees (e.g. 49.7458 and 13.3772), or *Pick on the map* (also: right-click the map › Set as my position).
 

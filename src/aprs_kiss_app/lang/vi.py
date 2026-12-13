@@ -1259,7 +1259,7 @@ TEXTS = {
     'bbs_guide': "Hướng dẫn",
     'gps_source': "Vị trí của tôi lấy từ",
     'gps_manual': "Nhập tay (vĩ độ và kinh độ ở dưới)",
-    'gps_usb': "Mô-đun GPS USB (NMEA)",
+    'gps_usb': "Mô-đun GPS USB (NMEA)", "gps_gpsd": "gpsd (dịch vụ GPS)", "gpsd_hint": "gpsd quản lý GPS và chia sẻ cho mọi chương trình – phổ biến trên Linux và Raspberry Pi, trên Mac qua Homebrew – trên máy này ở cổng 2947. Khi có fix, bản đồ và beacon dùng vị trí của nó (và độ cao); không có fix thì dùng vị trí nhập ở trên. gpsd trên máy khác: địa chỉ của máy đó (gpsd phải lắng nghe trên mạng, gpsd -G).",
     'gps_device': "Cổng GPS",
     'gps_auto': "Tự động",
     'gps_hint': "Các mô-đun GPS USB giá rẻ (u-blox, VK-172…) gửi NMEA ở 9600 hoặc 4800 Bd. Khi bắt được vị trí, bản đồ và beacon dùng vị trí GPS (và độ cao); khi chưa có, dùng vị trí nhập ở trên.",

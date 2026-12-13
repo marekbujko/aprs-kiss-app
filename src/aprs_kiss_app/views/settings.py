@@ -330,8 +330,8 @@ class SettingsView(View):
                                  autofocus=not c.configured, on_change=lambda _e: self._mark_call())
         self.bbs_ssid = ft.Dropdown(label=t("bbs_ssid"), value=str(c.bbs_ssid), width=200,
                                     options=[ft.DropdownOption(key=str(i), text=str(i)) for i in range(1, 16)])
-        # a phone: its own GPS; a computer: a USB GPS module
-        sources = ("manual", "phone") if self.app.mobile else ("manual", "usb")
+        # a phone: its own GPS; a computer: a USB GPS module, or gpsd sharing one
+        sources = ("manual", "phone") if self.app.mobile else ("manual", "usb", "gpsd")
         self.gps_source = ft.Dropdown(label=t("gps_source"), value=c.gps_source if c.gps_source in sources
                                       else "manual", width=320, on_select=lambda _e: self._gps_changed(),
                                       options=[ft.DropdownOption(key=k, text=t(f"gps_{k}").split(" (")[0] if self.app.compact
@@ -346,6 +346,12 @@ class SettingsView(View):
                                              on_click=lambda _e: self._refresh_gps_ports())])
         self.gps_hint = ft.Text(t("gps_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         self.gps_phone_hint = ft.Text(t("gps_phone_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        self.gpsd_host = ft.TextField(label=t("host"), value=c.gpsd_host or "localhost", expand=True,
+                                      on_change=lambda _e: self._gpsd_typed())
+        self.gpsd_port = ft.TextField(label=t("port"), value=str(c.gpsd_port or 2947), width=110, input_filter=num,
+                                      keyboard_type=ft.KeyboardType.NUMBER, on_change=lambda _e: self._gpsd_typed())
+        self.gpsd_row = ft.Row([self.gpsd_host, self.gpsd_port])
+        self.gpsd_hint = ft.Text(t("gpsd_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)
         self._gps_changed(update=False)
         self.vara_host = ft.TextField(label=t("vara_host"), value=c.vara_host, width=260, hint_text="127.0.0.1")
         self.vara_port = ft.TextField(label=t("vara_port"), value=str(c.vara_port or 8300), width=260,
@@ -671,7 +677,8 @@ class SettingsView(View):
                          expanded=first),
                 # where we are (a GPS, or typed in / picked on the map), how often and how exactly it goes out
                 _section(t("loc_section"), ft.Icons.MY_LOCATION, self.gps_source,
-                         *([self.gps_phone_hint] if self.app.mobile else [self.gps_row, self.gps_hint]),
+                         *([self.gps_phone_hint] if self.app.mobile else
+                           [self.gps_row, self.gps_hint, self.gpsd_row, self.gpsd_hint]),
                          ft.Row([self.lat, self.lon, self.pick_btn], wrap=True,
                                 vertical_alignment=ft.CrossAxisAlignment.CENTER), self.gps_now,
                          ft.Text(t("position_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
@@ -1133,8 +1140,23 @@ class SettingsView(View):
     def _show_gps_now(self) -> None:
         if not self.gps_now.visible:
             return
-        source = self.t("gps_phone") if self.gps_source.value == "phone" else self.t("gps_usb")
+        source = self.t(f"gps_{self.gps_source.value}").split(" (")[0]
         fix = self.engine.gps_fix()
+        gps = self.engine.status().get("gps") or {}
+        if self.gps_source.value == "gpsd" and gps.get("gpsd"):  # which gpsd, and whether it answers
+            source = f"gpsd {gps['gpsd']}"
+            typed = f"{(self.gpsd_host.value or '').strip() or 'localhost'}:{(self.gpsd_port.value or '').strip() or 2947}"
+            unsaved = f" · {self.t('tnc_connect')}: {typed}" if typed != gps["gpsd"] else ""  # a new address not saved yet
+            if not fix:
+                self.gps_now.value = (
+                    f"{source}: {self.t('connected')} · {self.t('gps_nofix')} · {self.t('gps_sats', n=gps.get('satellites') or 0)}"
+                    if gps.get("connected") and not gps.get("error") else
+                    gps["error"] if gps.get("error") and not gps.get("connecting") else
+                    f"{source}: {self.t('tnc_connecting')}" + (f" ({gps['error']})" if gps.get("error") else "")) + unsaved
+                return
+            if unsaved:
+                self.gps_now.value = f"{source}: {fix.latitude:.5f}, {fix.longitude:.5f}{unsaved}"
+                return
         if fix and self.gps_source.value == self.engine.config.gps_source:
             accuracy = f" (±{units.current.length(fix.accuracy_m)})" if fix.accuracy_m else ""
             self.gps_now.value = f"{source}: {fix.latitude:.5f}, {fix.longitude:.5f}{accuracy}"
@@ -1376,9 +1398,10 @@ class SettingsView(View):
         usb = self.gps_source.value == "usb"
         self.gps_row.visible = self.gps_hint.visible = usb
         self.gps_phone_hint.visible = self.gps_source.value == "phone"
+        self.gpsd_row.visible = self.gpsd_hint.visible = self.gps_source.value == "gpsd"
         if not hasattr(self, "gps_now"):
             return  # still building the form: called again once the position fields exist
-        gps = self.gps_source.value in ("phone", "usb")
+        gps = self.gps_source.value in ("phone", "usb", "gpsd")
         self.lat.disabled = self.lon.disabled = gps
         if hasattr(self, "pick_btn"):
             self.pick_btn.disabled = gps
@@ -1411,6 +1434,11 @@ class SettingsView(View):
         if baud:
             self.baudrate.value = baud
         self.baud_note.visible = bool(baud)
+        self.app.update_shown()
+
+    def _gpsd_typed(self) -> None:
+        """Host or port typed in: the line under the position says it takes a save to use them."""
+        self._show_gps_now()
         self.app.update_shown()
 
     def _refresh_gps_ports(self) -> None:
@@ -1481,6 +1509,7 @@ class SettingsView(View):
             "bbs_ssid": self.bbs_ssid.value or "1",
             "gps_source": self.gps_source.value or "manual", "gps_device": (self.gps_device.value or "").strip(),
             "gps_baudrate": self.gps_baud.value or "0",
+            "gpsd_host": (self.gpsd_host.value or "").strip() or "localhost", "gpsd_port": self.gpsd_port.value or "2947",
             "vara_host": (self.vara_host.value or "").strip(), "vara_port": self.vara_port.value or "8300",
             "tak_callsign": (self.tak_callsign.value or "").strip().upper(), "tak_team": self.tak_team.value or "Cyan",
             "tak_role": self.tak_role.value or "Team Member", "tak_interval_min": self.tak_interval.value or "0",

@@ -1259,7 +1259,7 @@ TEXTS = {
     'bbs_guide': "ガイド",
     'gps_source': "自分の位置の取得元",
     'gps_manual': "手入力（下の緯度と経度）",
-    'gps_usb': "USB GPS モジュール（NMEA）",
+    'gps_usb': "USB GPS モジュール（NMEA）", "gps_gpsd": "gpsd（GPS サービス）", "gpsd_hint": "gpsd は GPS を管理し、すべてのプログラムと共有します（Linux や Raspberry Pi では一般的、Mac では Homebrew で導入）。このコンピューターのポート 2947 です。測位中は地図とビーコンがその位置（と高度）を使い、測位がないときは上に入力した位置を使います。別のコンピューターの gpsd：そのアドレス（gpsd がネットワークで待ち受ける必要があります、gpsd -G）。",
     'gps_device': "GPS ポート",
     'gps_auto': "自動",
     'gps_hint': "安価な USB GPS モジュール（u-blox、VK-172…）は 9600 または 4800 Bd で NMEA を送ります。測位できると地図とビーコンは GPS の位置（と高度）を使い、できないときは上で入力した位置を使います。",
