@@ -437,7 +437,10 @@ proměnnou prostředí `APRS_KISS_START`. Takové spuštění uložené nastaven
 telefonem (víc vybíjí baterii). Android po tu dobu ukazuje notifikaci. iOS nechá aplikaci běžet jen dokud sleduje
 polohu, proto svítí modrý ukazatel polohy; kvůli baterii si aplikace od iOS bere jen hrubou polohu (asi 100 m z Wi-Fi
 a mobilní sítě, nebo asi 3 km, když poloha přichází z jiné GPS) a GPS zapíná jen když běží tracker nebo navigace.
-Na iOS aplikace zatím neukazuje vlastní notifikace: nové zprávy počkají v aplikaci. **Nezhasínat obrazovku**: nikdy, když běží TAK, nebo vždy.
+Na iOS aplikace zatím neukazuje vlastní notifikace: nové zprávy počkají v aplikaci. **Nezhasínat obrazovku**: nikdy, když běží TAK, při
+napájení, nebo vždy. *Při napájení* nechá obrazovku svítit jen když je připojené vnější napájení (nabíjí se, je nabito
+nebo je na kabelu), hodí se v autě: připojení či odpojení to přepne za běhu (Android, iOS, macOS, Windows, Linux).
+Počítač, který to nepozná (bez baterie, prohlížeč), se počítá jako napájený.
 
 *O aplikaci* ukáže verzi, licenci a poděkování.
 

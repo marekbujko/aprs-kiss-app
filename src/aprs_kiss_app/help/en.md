@@ -447,7 +447,10 @@ with the phone locked (more battery). Android shows a notification meanwhile. iO
 follows the location, so the blue location indicator shows; to spare the battery the app asks iOS for a rough
 position (about 100 m from Wi-Fi and the mobile network, or about 3 km when the position comes from another GPS) and
 uses the GPS only while the tracker or navigation runs. On iOS the app shows no notifications of its own yet: new
-messages wait in the app. **Keep the screen on**: never, while TAK runs, or always.
+messages wait in the app. **Keep the screen on**: never, while TAK runs, while plugged in, or always. *While plugged
+in* keeps the screen on only while external power is connected (charging, full or on the cable), handy in a car: plugging
+in or out switches it while the app runs (Android, iOS, macOS, Windows, Linux). A computer that cannot tell (one
+without a battery, the browser) counts as plugged in.
 
 *About* shows the version, the licence and the credits.
 

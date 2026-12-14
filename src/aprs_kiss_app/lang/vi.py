@@ -850,6 +850,7 @@ TEXTS = {
     'keep_screen': "Giữ màn hình sáng",
     'keep_never': "Không",
     'keep_tak': "Khi TAK chạy",
+    'keep_power': "Khi cắm sạc",
     'keep_always': "Luôn luôn (khi ứng dụng mở)",
     'bg_notification': "Đang chạy: thu và phát vẫn tiếp tục",
     'bg_channel': "Chạy nền",

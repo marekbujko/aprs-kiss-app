@@ -850,6 +850,7 @@ TEXTS = {
     'keep_screen': "画面をオンのままにする",
     'keep_never': "いいえ",
     'keep_tak': "TAK 動作中",
+    'keep_power': "電源接続中（充電中）",
     'keep_always': "常に（アプリが開いている間）",
     'bg_notification': "動作中：受信と送信が続いています",
     'bg_channel': "バックグラウンドで動作中",
