@@ -1,5 +1,5 @@
 """Imported routes and markers: each line named, each line and waypoint shown or hidden (the whole file, its
-waypoints at once), and the files kept in the user's order (moved, sorted)."""
+waypoints at once), each line its own colour, and the files kept in the order they are dragged to."""
 
 import pathlib
 import sys
@@ -118,27 +118,74 @@ class OrderTest(unittest.TestCase):
     def names(self, lib=None):
         return [i["name"] for i in (lib or self.lib).items]
 
-    def test_move(self):
-        self.lib.move(self.lib.items[1]["id"], -1)
-        self.assertEqual(self.names(), ["apple", "Ridge"])
-        self.lib.move(self.lib.items[0]["id"], -1)  # already first: stays
-        self.assertEqual(self.names(), ["apple", "Ridge"])
-
-    def test_sort_by_name_ignores_case(self):
-        self.lib.sort("name")
-        self.assertEqual(self.names(), ["apple", "Ridge"])
-        self.lib.sort("name_desc")
-        self.assertEqual(self.names(), ["Ridge", "apple"])
-
-    def test_sort_longest_first(self):
-        self.lib.sort("name")
-        self.lib.sort("length")
-        self.assertEqual(self.names(), ["Ridge", "apple"])
+    def test_dragged_to_another_place(self):
+        self.lib.add("c.kml", KML)
+        self.lib.update(self.lib.items[2]["id"], name="third")
+        self.lib.reorder(2, 0)  # the last dragged to the top
+        self.assertEqual(self.names(), ["third", "Ridge", "apple"])
+        self.lib.reorder(0, 2)
+        self.assertEqual(self.names(), ["Ridge", "apple", "third"])
+        self.lib.reorder(0, 5)  # no such place: nothing moves
+        self.assertEqual(self.names(), ["Ridge", "apple", "third"])
 
     def test_order_kept_after_a_restart(self):
-        self.lib.sort("name")
+        self.lib.reorder(1, 0)
         self.assertEqual(self.names(routes.Library(pathlib.Path(self.tmp.name))), ["apple", "Ridge"])
 
 
+class LineColourTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.lib = routes.Library(pathlib.Path(self.tmp.name))
+        self.item = self.lib.add("a.gpx", GPX)
+
+    def test_each_line_its_own_colour_from_the_file_colour_on(self):
+        colours = [routes.Library.line_color(self.item, n) for n in range(3)]
+        self.assertEqual(colours[0], self.item["color"])
+        self.assertEqual(len(set(colours)), 3)
+
+    def test_a_chosen_colour_is_kept(self):
+        self.lib.set_line_color(self.item["id"], 1, "#2E7D32")
+        again = routes.Library(pathlib.Path(self.tmp.name)).get(self.item["id"])
+        self.assertEqual(routes.Library.line_color(again, 1), "#2E7D32")
+        self.assertEqual(routes.Library.line_color(again, 0), self.item["color"])  # the others as they were
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowOneRouteTest(unittest.TestCase):
+    """Follow applies to one route (line) of a file, forwards or backwards; a target saved before (no line) follows
+    the whole file, as it did."""
+
+    def setUp(self):
+        import json
+        import types
+
+        from aprs_kiss_app import nav_ui
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        conf = types.SimpleNamespace(nav_target="")
+        self.app = types.SimpleNamespace(folder=self.tmp.name, engine=types.SimpleNamespace(config=conf))
+        self.nav = nav_ui.Nav(self.app)
+        self.rid = self.nav.library.add("a.gpx", GPX)["id"]
+        self.aim = lambda **t: setattr(conf, "nav_target", json.dumps({"kind": "route", "id": self.rid, **t}))
+
+    def way(self):
+        kind, way = self.nav.goal()
+        self.assertEqual(kind, "way")
+        return way.points
+
+    def test_one_line_forwards_and_backwards(self):
+        self.aim(line=2, reverse=False)
+        self.assertEqual(self.way(), [(50.03, 14.03), (50.0, 14.0)])
+        self.assertEqual(self.nav.name(), "Way back")
+        self.aim(line=2, reverse=True)
+        self.assertEqual(self.way(), [(50.0, 14.0), (50.03, 14.03)])
+
+    def test_saved_without_a_line_follows_the_whole_file(self):
+        self.aim(reverse=False)
+        self.assertEqual(len(self.way()), 5)  # all three lines joined (a point repeated where two meet: once)
+        self.assertEqual(self.nav.name(), self.nav.library.get(self.rid)["name"])  # the file's name

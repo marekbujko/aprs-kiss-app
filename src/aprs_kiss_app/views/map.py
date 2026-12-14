@@ -455,29 +455,33 @@ class MapView(View):
     # ─── routes (GPX, KML) and the navigation in the app ─────
 
     def routes_changed(self) -> None:
-        """The imported routes shown, in their colours, with their points (a tap: navigate there)."""
+        """The imported routes shown, each line in its colour, with the waypoints (a tap: navigate there)."""
         nav = self.app.nav
-        shown = nav.library.shown()
+        lib = nav.library
+        shown = lib.shown()
         target = nav.target or {}
-        followed = target.get("id") if target.get("kind") == "route" else None
-        drawn = [(item, route, *nav.library.visible(item, route)) for item, route in shown]
-        key = (tuple((i["id"], i["color"], tuple(ln), tuple(pt)) for i, _r, ln, pt in drawn), followed)
+        followed = ((target.get("id"), target.get("line")) if target.get("kind") == "route" else None)
+        drawn = [(item, route, *lib.visible(item, route)) for item, route in shown]
+        key = (tuple((i["id"], i.get("color"), tuple((n, lib.line_color(i, n)) for n in ln), tuple(pt))
+                     for i, _r, ln, pt in drawn), followed)
         if key == self._routes_key:
             return
         self._routes_key = key
         lines, pins = [], []
         for item, route, line_nums, point_nums in drawn:
-            for line in (route.lines[n] for n in line_nums):
+            for n in line_nums:
+                # the followed line drawn wider; a whole file followed (saved before lines had their own): all of it
+                wide = followed is not None and followed[0] == item["id"] and followed[1] in (None, n)
                 lines.append(fm.PolylineMarker(
-                    coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in routes_mod.thinned(line)],
-                    color=item["color"], stroke_width=6 if item["id"] == followed else 4,
+                    coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in routes_mod.thinned(route.lines[n])],
+                    color=lib.line_color(item, n), stroke_width=6 if wide else 4,
                     border_color=ft.Colors.WHITE, border_stroke_width=1.5))
             for lat, lon, name in (route.points[n] for n in point_nums[:300]):
                 pins.append(fm.Marker(
                     coordinates=fm.MapLatitudeLongitude(lat, lon), width=120, height=46,
                     alignment=ft.Alignment.TOP_CENTER,
                     content=ft.Container(ft.Column([
-                        ft.Icon(ft.Icons.FLAG, size=20, color=item["color"]),
+                        ft.Icon(ft.Icons.FLAG, size=20, color=item.get("color")),
                         *([map_label(name[:24])] if name else []),
                     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
                         on_click=lambda _e, la=lat, lo=lon, n=name: nav_ui.waypoint_dialog(self.app, la, lo, n))))

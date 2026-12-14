@@ -393,12 +393,14 @@ Not a way along the roads: an **arrow and a distance**, as with geocaching.
   turns with where you go while you move; standing still it points from north (↑ north). Near the goal (30 m) a
   sound says you are there; ✕ ends it, a tap on the bar shows the goal.
 - **Routes (GPX, KML)**: the map's menu (the cloud) › *Routes (GPX, KML)…* imports GPX, KML and KMZ files – a race's
-  course, a friend's walk, a track from another tracker – with their points (⚑). Each file has a box that shows or
-  hides all of it, in its own colour; opened, it lists its lines and its **Waypoints** – the Waypoints box switches
-  them all, and each line and waypoint has a box of its own (a file's box is half-filled when only some are shown).
-  The files come in the order set in *Settings › Routes and markers* (the arrange button at the top goes there).
-  ⋮ › *Follow* (or *Follow backwards*): the bar then says how much of it is left and leads along it, and
-  a sound and a line say when you are more than 50 m off it and when you are back.
+  course, a friend's walk, a track from another tracker – with their points (⚑). Each file has an **eye** that shows
+  or hides all of it (a faint eye: only some of it is shown) and ⋮ › *Show on the map* or *Delete*. Opened, it
+  lists its **routes** (the file's tracks and routes, each a line on the map) and its **Waypoints**. Each route has its
+  own eye, its colour (tap the dot to change it) and ⋮ › *Follow*, *Follow backwards* or *Show on the map*; the
+  Waypoints eye switches them all, and opened, each waypoint has its own. The files come in the order set in
+  *Settings › Routes and markers* (the arrange button at the top goes there).
+  Following a route: the bar says how much of it is left and leads along it, and a sound and a line say when you are
+  more than 50 m off it and when you are back.
 - **Follow its way**: in a station's details – the way it went (its positions of the last hour) becomes the route.
 - **Save my way as GPX**: the app records where you went from the GPS (the last week); the Routes window saves the last
   3 hours, day or week as a GPX file for others to follow.
@@ -665,10 +667,10 @@ look**: black background and nothing else under APRSdos maps.
 
 ## Settings › Routes and markers
 
-The GPX, KML and KMZ files imported here or in the map's *Routes (GPX, KML)…* window, in the order that window lists
-them: **↑ ↓** move a file, **Sort** puts them by name (A–Z or Z–A) or the longest first. Each has its colour (the dot)
-and can be deleted; **Import** adds more. These are files, not settings: a change applies at once, without *Save*.
-Which of a file's lines and waypoints are on the map is chosen in the Routes window.
+The GPX, KML and KMZ files imported here or in the map's *Routes (GPX, KML)…* window, listed the same way as there:
+each with its eye, its routes and Waypoints, colours, *Follow* and *Show on the map*. **Drag a file by its handle**
+(⋮⋮ at its left) to another place: the Routes window lists them in that order. **Import** adds more. These are files,
+not settings: a change applies at once, without *Save*.
 
 ## Settings › Weather alerts
 

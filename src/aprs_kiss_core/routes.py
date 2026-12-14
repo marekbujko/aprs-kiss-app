@@ -2,8 +2,8 @@
 kept in a folder of their own; and our own way out as GPX, for others to follow.
 
 A file becomes a Route: its lines (tracks and routes, each a list of (lat, lon), with a name) and its named points
-(GPX waypoints, KML placemarks). The Library keeps the files with an index, in the user's order: name, colour, and
-which of its lines and points are shown.
+(GPX waypoints, KML placemarks). The Library keeps the files with an index, in the user's order: name, each line's
+colour (the file's colour for its waypoints), and which of its lines and points are shown.
 """
 
 from __future__ import annotations
@@ -283,6 +283,26 @@ class Library:
                 return None
         return self._cache[rid]
 
+    # ─── colours: each line its own (the user may change it); the waypoints the file's ───
+
+    @staticmethod
+    def line_color(item: dict, n: int) -> str:
+        """Line n's colour: the one chosen for it, else the file's colour for the first line and the next colours
+        of the palette for the others, so the lines of one file can be told apart."""
+        chosen = (item.get("line_colors") or {}).get(str(n))
+        if isinstance(chosen, str) and chosen:
+            return chosen
+        base = item.get("color") or COLORS[0]
+        if base not in COLORS:
+            return base
+        return COLORS[(COLORS.index(base) + n) % len(COLORS)]
+
+    def set_line_color(self, rid: str, n: int, color: str) -> None:
+        item = self.get(rid)
+        if item and isinstance(color, str) and color:
+            item.setdefault("line_colors", {})[str(n)] = color
+            self._save()
+
     def update(self, rid: str, **changes) -> None:
         item = self.get(rid)
         if item:
@@ -336,28 +356,13 @@ class Library:
         item["shown"] = len(hidden_lines) < len(route.lines) or len(hidden_points) < len(route.points)
         self._save()
 
-    # ─── the order of the files: the Routes window and Settings list them so ───
+    # ─── the order of the files (dragged in Settings): the Routes window lists them so ───
 
-    def move(self, rid: str, step: int) -> None:
-        item = self.get(rid)
-        if not item:
+    def reorder(self, old: int, new: int) -> None:
+        """The file at place `old` dragged to place `new` (the others move up or down)."""
+        if old == new or not (0 <= old < len(self.items)) or not (0 <= new < len(self.items)):
             return
-        i = self.items.index(item)
-        j = i + step
-        if 0 <= j < len(self.items):
-            self.items[i], self.items[j] = self.items[j], self.items[i]
-            self._save()
-
-    SORTS = ("name", "name_desc", "length")
-
-    def sort(self, how: str) -> None:
-        """By name (A–Z or Z–A, case and accents as they come) or the longest first; kept as the new order."""
-        if how == "length":
-            self.items.sort(key=lambda i: -(i.get("length_m") or 0))
-        elif how in ("name", "name_desc"):
-            self.items.sort(key=lambda i: str(i.get("name", "")).casefold(), reverse=how == "name_desc")
-        else:
-            return
+        self.items.insert(new, self.items.pop(old))
         self._save()
 
     def remove(self, rid: str) -> None:

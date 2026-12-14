@@ -1,7 +1,11 @@
 NAME = '中文（简体）'
 
 TEXTS = {
-    "routes_section": "路线和标记 (GPX, KML)", "routes_section_hint": "在 地图 › 路线 或此处导入的文件，顺序与“路线”窗口中的一致。此处的更改立即生效。", "routes_sort": "排序", "routes_sort_name": "名称 A–Z", "routes_sort_name_desc": "名称 Z–A", "routes_sort_length": "最长的在前", "routes_up": "上移", "routes_down": "下移", "routes_none": "尚未导入路线或标记。", "routes_waypoints": "航点 ({n})", "routes_line": "线路 {n}", "routes_more_points": "另有 {n} 个，由“航点”复选框统一切换", "routes_arrange": "在设置中排列",
+    "routes_eye_some": "部分显示 – 点按全部显示",
+    "routes_eye_off": "已隐藏 – 点按显示",
+    "routes_eye_on": "已显示 – 点按隐藏",
+    "routes_drag": "拖动以更改顺序",
+    "routes_section": "路线和标记 (GPX, KML)", "routes_section_hint": "在 地图 › 路线 或此处导入的文件。拖动文件的手柄可更改顺序（“路线”窗口顺序相同）。更改立即生效。","routes_none": "尚未导入路线或标记。", "routes_waypoints": "航点 ({n})", "routes_line": "线路 {n}", "routes_more_points": "另有 {n} 个，用“航点”的眼睛图标显示或隐藏", "routes_arrange": "在设置中排列",
     "wiz_again": "重新运行设置向导", "reset_title": "全部清除并重新开始", "reset_hint": "清除所有设置、配置文件、消息和历史；应用随后像新安装一样启动（语言、警告、设置向导）。离线地图会保留。", "reset_warn": "你将失去所有已设置的内容——呼号、配置文件、TNC、APRS-IS 及其他所有设置——以及所有消息、收听到的电台和历史。此操作无法撤销。如果之后可能想恢复，请先保存备份（见上方）。", "reset_type": "请输入 {word} 以确认", "reset_word": "清除", "reset_go": "全部清除",
     "tnc_init": "进入 KISS 的命令（每行一条）", "tnc_init_preset": "旧型 TNC", "tnc_init_none": "无（始终处于 KISS）", "tnc_exit_kiss": "断开时退出 KISS 模式", "tnc_init_hint": "适用于以命令模式启动的硬件 TNC（MFJ、AEA、Kantronics）：每次连接时，在 KISS 之前以文本发送这些命令。已处于 KISS 的 TNC 会忽略它们。对于始终处于 KISS 的 TNC 和电台请留空。",
     "tnc_usb_recover": "USB 掉线后恢复 TNC", "tnc_usb_recover_hint": "Raspberry Pi：当 TNC 从 USB 上消失（常在发射之后，电缆中有射频），30 秒后重置 USB 控制器；如果一分钟后仍未恢复，Pi 将重启——每 30 分钟最多一次，且仅在应用启动后 TNC 曾正常工作时。", "pi_reboot": "立即重启 Raspberry Pi", "pi_reboot_text": "Raspberry Pi 正在重启：电台、网页和显示屏大约一分钟后恢复。", "pi_reboot_yes": "重启", "pi_rebooting": "正在重启 Raspberry Pi…", "pi_reboot_failed": "无法重启：{err}。请重新运行 Raspberry Pi 安装程序（它允许重启）。",
@@ -706,7 +710,7 @@ TEXTS = {
     'routes_delete': "删除",
     'routes_added': "已添加：{name}",
     'routes_bad': "{name}：{error}",
-    'routes_hint': "要跟随的路线：⋮ › 跟随。箭头会沿路线引导，并在你偏离时提示。",
+    "routes_hint": "跟随路线：打开其文件，然后在该路线上选 ⋮ › 跟随。箭头会沿路线引导，偏离时提醒。",
     'routes_export': "将我的轨迹保存为 GPX",
     'routes_export_none': "尚未记录轨迹——轨迹来自 GPS 记录。",
     'routes_saved': "已保存：{path}",
