@@ -253,9 +253,10 @@ def _set_eye(app: App, eye: ft.IconButton, state: bool | None) -> None:
     eye.tooltip = app.t(tip)
 
 
-def file_key(rid: str) -> str:
-    """The scroll key of a file's row in Settings › Routes and markers."""
-    return f"routes-file-{rid}"
+def file_key(app: App, rid: str) -> str | None:
+    """The scroll key of a file's row in Settings › Routes and markers, as the list was last built (None: not
+    there)."""
+    return getattr(app.nav, "settings_keys", {}).get(rid)
 
 
 async def file_settings(app: App, rid: str | None) -> None:
@@ -279,6 +280,8 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
             if settings else ft.Column(tight=True, spacing=0, scroll=ft.ScrollMode.AUTO))
     eyes: dict[str, dict] = {}  # a file's eyes: "all", "points" (Waypoints), "line" {n: eye}, "point" {n: eye}
     tiles: dict[str, ft.ExpansionTile] = {}  # each file's folding row (a route's or a waypoint's box opens one)
+    keys: dict[str, str] = {}  # Settings: each file row's scroll key
+    built = [0]  # how many times the list was built: a new key for each row each time (see fill)
 
     def sync(rid: str) -> None:
         """A file's eyes as the library has it now."""
@@ -437,7 +440,8 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
             ], spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             controls=parts)
         if settings:
-            tile.key = ft.ScrollKey(file_key(rid))
+            keys[rid] = f"routes-file-{rid}-{built[0]}"
+            tile.key = ft.ScrollKey(keys[rid])
         return tile
 
     def reorder(ev) -> None:
@@ -450,8 +454,13 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
         routes_changed(app, fill)
 
     def fill() -> None:
+        # Rebuilt rows get keys of their own: Flet pairs a new row with an old one of the same key and then
+        # treats the new one as frozen – its eyes could not be changed any more ("Frozen controls cannot be
+        # updated").
+        built[0] += 1
         eyes.clear()
         tiles.clear()
+        keys.clear()
         rows.controls = [file_row(item) for item in lib.items]
         if not lib.items:
             empty = ft.Text(t("routes_none" if settings else "routes_empty"), size=13,
@@ -472,7 +481,7 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
     fill()
     nav.tree_refresh = {**getattr(nav, "tree_refresh", {}), "settings" if settings else "window": fill}
     if settings:
-        nav.settings_tiles = tiles
+        nav.settings_tiles, nav.settings_keys = tiles, keys
     return (ft.Column([rows, note], spacing=4, tight=True) if settings else rows), fill
 
 

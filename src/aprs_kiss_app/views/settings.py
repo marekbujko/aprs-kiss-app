@@ -964,7 +964,7 @@ class SettingsView(View):
         self.app.update_shown()
         await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
         try:
-            await self.form.scroll_to(scroll_key=nav_ui.file_key(rid) if tile is not None else ROUTES_KEY,
+            await self.form.scroll_to(scroll_key=(tile is not None and nav_ui.file_key(self.app, rid)) or ROUTES_KEY,
                                       duration=300)
         except RuntimeError:  # not on the screen
             pass
