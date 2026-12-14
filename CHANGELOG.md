@@ -4,6 +4,17 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## 2.12.3 – 2026-12-14 (beta)
+
+- **Settings in a new order** (#99, William McKeehan): what most people set first comes first – App, Station,
+  My Location, Tracker, TNC connection, APRS-IS, Digipeater, Messaging – and the "set once" blocks at the end.
+- **A new Appearance block** with the theme (light, dark, as the system), the colour scheme and the menu hidden
+  behind ☰; App keeps the language, units, formats, the start, updates and the background. The light/dark choice
+  is now called *Theme*.
+- **Save floats** at the bottom of the screen while something in Settings is changed and not saved, wherever the
+  form is scrolled to; if saving fails, the reason shows right there.
+- The README (English and Czech) brought up to date (#100, William McKeehan).
+
 ## 2.12.2 – 2026-12-13 (beta)
 
 - **Station profiles** (#79, #96, #98, William McKeehan): each profile has a **name** (Home, Mobile, En Route…),
