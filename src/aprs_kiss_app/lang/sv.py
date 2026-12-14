@@ -175,7 +175,7 @@ TEXTS = {
     "licence_ask": "APRS-IS är bara för licensierade radioamatörer. Skriv för att slå på det:",
     "licence_text": "Jag har ett giltigt amatörradiocertifikat",
     "licence_required": "För att slå på APRS-IS, skriv meningen om ditt certifikat exakt som den visas.",
-    "app_section": "App", "language": "Språk", "lang_auto": "Som systemet",
+    "app_section": "App", "appearance_section": "Utseende", "language": "Språk", "lang_auto": "Som systemet",
     "theme": "Utseende", "theme_auto": "Som systemet", "theme_light": "Ljust", "theme_dark": "Mörkt",
     "save": "Spara", "saved": "Sparat; anslutningen startar om med de nya inställningarna.",
     "first_run": "Välkommen! Ange din anropssignal och hur TNC:n nås, och tryck Spara.",

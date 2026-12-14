@@ -175,7 +175,7 @@ TEXTS = {
     "licence_ask": "O APRS-IS é só para radioamadores licenciados. Para ativá-lo, digite:",
     "licence_text": "Tenho uma licença de radioamador válida",
     "licence_required": "Para ativar o APRS-IS, digite a frase sobre sua licença exatamente como mostrada.",
-    "app_section": "Aplicativo", "language": "Idioma", "lang_auto": "Igual ao sistema",
+    "app_section": "Aplicativo", "appearance_section": "Aparência", "language": "Idioma", "lang_auto": "Igual ao sistema",
     "theme": "Aparência", "theme_auto": "Igual ao sistema", "theme_light": "Clara", "theme_dark": "Escura",
     "save": "Salvar", "saved": "Salvo; a conexão reinicia com as novas configurações.",
     "first_run": "Bem-vindo! Informe seu indicativo e como acessar o TNC, depois toque em Salvar.",

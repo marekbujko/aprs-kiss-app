@@ -1128,6 +1128,7 @@ TEXTS = {
     'licence_text': "Tôi có giấy phép vô tuyến nghiệp dư hợp lệ",
     'licence_required': "Để bật APRS-IS, hãy gõ câu về giấy phép của bạn chính xác như hiển thị.",
     'app_section': "Ứng dụng",
+    'appearance_section': "Giao diện",
     'language': "Ngôn ngữ",
     'lang_auto': "Hệ thống",
     'theme': "Giao diện",

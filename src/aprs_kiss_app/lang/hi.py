@@ -1128,6 +1128,7 @@ TEXTS = {
     'licence_text': "मेरे पास वैध शौकिया रेडियो लाइसेंस है",
     'licence_required': "APRS-IS चालू करने के लिए, अपने लाइसेंस वाला वाक्य ठीक वैसा ही लिखें जैसा दिखाया गया है।",
     'app_section': "ऐप",
+    'appearance_section': "रूप",
     'language': "भाषा",
     'lang_auto': "सिस्टम",
     'theme': "रूप",

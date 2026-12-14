@@ -175,7 +175,7 @@ TEXTS = {
     "licence_ask": "APRS-IS je iba pre rádioamatérov s licenciou. Na zapnutie napíš:",
     "licence_text": "Mám platnú rádioamatérsku licenciu",
     "licence_required": "Na zapnutie APRS-IS napíš vetu o licencii presne tak, ako je uvedená.",
-    "app_section": "Aplikácia", "language": "Jazyk", "lang_auto": "Podľa systému",
+    "app_section": "Aplikácia", "appearance_section": "Vzhľad", "language": "Jazyk", "lang_auto": "Podľa systému",
     "theme": "Vzhľad", "theme_auto": "Podľa systému", "theme_light": "Svetlý", "theme_dark": "Tmavý",
     "save": "Uložiť", "saved": "Uložené; pripojenie sa reštartuje s novými nastaveniami.",
     "first_run": "Vitaj! Nastav svoju značku a pripojenie k TNC a stlač Uložiť.",

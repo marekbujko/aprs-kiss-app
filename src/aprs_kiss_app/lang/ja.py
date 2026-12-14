@@ -1128,6 +1128,7 @@ TEXTS = {
     'licence_text': "私は有効なアマチュア無線の免許を持っています",
     'licence_required': "APRS-IS をオンにするには、免許に関する文を表示どおり正確に入力してください。",
     'app_section': "アプリ",
+    'appearance_section': "外観",
     'language': "言語",
     'lang_auto': "システム",
     'theme': "外観",

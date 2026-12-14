@@ -49,7 +49,7 @@ Všechna nastavení najdeš rychle polem **Hledat v nastavení** nahoře v Nasta
 Obrazovky jsou ve dvou podbarvených sekcích: **APRS** (Mapa, Zprávy, Stanice a **Ostatní**: Nástěnka, Výstrahy, APRS Thursday, APRS OTA,
 *Kdo mě slyší*, *Analýza sítě* a *Moje APRS objekty*) a
 **Packet Radio** (Terminál, Chat, MesNet, Soubory, Monitor, BBS SERVER, TAK). Nastavení je vždy na konci. Na telefonu se menu
-vysouvá tlačítkem ☰; na počítači je to pruh vlevo (v *Nastavení › Aplikace* jde schovat za ☰ i na počítači). Na počítači
+vysouvá tlačítkem ☰; na počítači je to pruh vlevo (v *Nastavení › Vzhled* jde schovat za ☰ i na počítači). Na počítači
 aplikaci ukončí *Ukončit* dole v menu (nejdřív se zeptá, jako při zavření okna). Na iPhonu a iPadu je *Ukončit*
 také: zavře spojení s TNC, GPS a internetem, vše uloží a aplikaci ukončí – se zapnutým *Běžet na pozadí* by ji iOS
 jinak nechal běžet i po odchodu z ní.
@@ -398,36 +398,39 @@ vypadá, že jedeš.
 Naopak když tracker běží a ty **hodinu a půl** stojíš na jednom místě (zhruba do 150 m), aplikace nabídne jeho
 vypnutí – jednou za zastávku; na telefonu na pozadí jako upozornění.
 
-## Nastavení › Připojení k TNC
+## Nastavení › Aplikace
 
-- **Používat TNC**: vypnuté = žádné TNC (třeba jen APRS-IS), nastavení se přitom neztratí. Pod přepínačem je **stav**
-  (připojeno, připojuji… s důvodem, vypnuto) a tlačítka **Uložit a připojit** (uloží nastavení a hned se připojí) a
-  **Odpojit**. *Naladit* jde jen s připojeným TNC.
-- **KISS přes TCP**: Direwolf, síťový most, Wi-Fi TNC – adresa a port. Na počítači tlačítko **Data2G (KV)** vyplní
-  127.0.0.1:8100 a **VARA FM (KISS)** vyplní port KISS programu VARA FM (APRS a packet chat přes VARA FM).
-- **Sériový port (USB)**: vyber port a rychlost; *Hledat sériové porty* obnoví seznam. Na Windows smí port mít
-  otevřený jen jeden program – zavři jiné programy, které ho používají. U portu, který vypadá jako rádio Icom, se
-  předvyplní 38400 Bd (říká to poznámka) – když nic nepřichází, zkus jinou rychlost.
-- **Raspberry Pi** (sériové nebo USB TNC): **Obnovit TNC po výpadku USB** – 30 s poté, co TNC z USB zmizí (VF v kabelu,
-  často po vysílání), se resetují řadiče USB; když ani o minutu později není zpátky, Pi se restartuje (nejvýš jednou za
-  30 minut a jen když TNC od startu fungovalo). **Restartovat Raspberry Pi teď** ho restartuje odkudkoli přes web, po
-  dotazu.
-- **Síťový KISS server** (počítač a Raspberry Pi): jiné programy – YAAC, Xastir, APRSIS32, Pat – používají toto TNC
-  přes síť jako KISS port Direwolfu (TCP, výchozí port 8001; pustí se jen programy z místní sítě). *Zapnuto – jen
-  přijaté rámce*: každý rámec, který rádio uslyší, dostanou, co pošlou, se zahodí a aplikace běží dál jako obvykle.
-  *Jen KISS TNC server*: programy přes něj přijímají i vysílají (vypínač TX platí dál) a aplikace nedělá nic jiného –
-  žádné APRS, APRS-IS, maják, digipeater; obrazovka i displej Pi ukazují jen **KISS TNC SERVER** s připojenými
-  programy a rámci, které prošly, dokud se nepřepne zpět.
-- **TNC na USB (OTG kabel)** na telefonu, **Bluetooth** (spárované TNC, sériový profil) a **Bluetooth LE** (KISS přes
-  BLE, najde se hledáním). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
-  KISS i textovém (TNC2), aplikace to pozná sama.
-- **Zvukový modem (Direwolf)** na počítači: zvuková karta a PTT (VOX, CM108, sériový port); aplikace Direwolf nastaví a
-  spustí. *Log Direwolfu* ukáže jeho výstup.
-- **Starší TNC** (sériový port): TNC od MFJ, AEA nebo Kantronics, které se zapne v příkazovém režimu, aplikace při každém připojení přepne do KISS – vyber ho, nebo napiš jeho příkazy; *Při odpojení ukončit režim KISS* ho vrátí do příkazového režimu.
-- **TX delay** pro TNC; **Po každém startu zapnout vysílání** (digipeater nebo iGate bez obsluhy).
-- **Cesta přes digipeatery**, se kterou pakety odcházejí (např. WIDE1-1,WIDE2-1): vyber obvyklou ze seznamu v poli
-  (tlačítko na jeho konci; jsou tam i cesty, které jsi napsal dřív), nebo napiš vlastní.
-- **Frekvence rádia**: rádia VR-N76, UV-PRO, GA-5WB se naladí z aplikace (*Naladit*, *Původní*). Jiná rádia (Kenwood TH-D74/D75, Yaesu…) příkaz v režimu KISS ignorují, i když aplikace hlásí, že ho odeslala.
+Jazyk (20 jazyků), jednotky (km / mi, °C / °F,
+hPa / inHg), **formát data a času** – vše podle systému nebo podle volby. Kontrola nových verzí jednou denně a
+nabídka beta verzí pro testery.
+Na Raspberry Pi tlačítko nové verze aktualizaci rovnou nainstaluje přes web: balíček se stáhne a ověří, *Instalovat*
+ho nainstaluje a stanice se restartuje (asi minutu mimo provoz; nastavení i data zůstanou).
+
+**Okénko naposledy slyšené** (vypnuté, dokud si ho nezvolíš): malé okénko vždy stejné velikosti v levém dolním rohu
+mapy s naposledy slyšenou stanicí nebo objektem – jak ho ukazuje rádio Kenwood. Symbol a značka (pod ní rádio nebo program, kterým vysílá,
+např. *Kenwood TH-D72*, nebo čí je to objekt), čas, jak daleko a kterým
+směrem od tebe (červená šipka), rychlost a kurz, stav Mic-E (*[In Service]*, EMERGENCY červeně), údaje meteostanice (srážky,
+teplota, směr a rychlost větru, tlak, vlhkost; --- za to, co neposílá), komentář a cesta,
+kudy přišel: digipeatery, které ho předaly (*přes N1CALL-1, N2CALL-1*, nebo *přímo*), a přes internet iGate.
+*Podrobnosti* otevřou stanici, *Zpráva* jí napíše (objektu ne). *Stanice slyšené rádiem* nebo *Slyšené rádiem nebo
+internetem* (rušné: přes internet přijde stanice každých pár sekund). Ukazují se jen stanice a objekty s polohou
+(ne služby jako ANSRVR, slyšené jen podle zpráv). × ho schová do další slyšené stanice.
+
+**Po spuštění** (jen počítač a Raspberry Pi): co aplikace udělá hned po startu – *Jak to bylo naposledy* (výchozí;
+tracker, digipeater, iGate i BBS si pamatují, že byly zapnuté), *Tracker*, *Digipeater*, *iGate*, *Digipeater a
+iGate* nebo *BBS SERVER*. Tracker, digipeater a BBS zapnou i vysílání; iGate jen tehdy, když posílá zprávy
+z internetu do rádia. iGate potřebuje jednou potvrzenou větu o licenci a BBS jednou opsanou potvrzovací větu.
+Pro jedno spuštění (zástupce na ploše, automatický start, systemd) jde režim zadat i v příkazové řádce:
+`aprs-kiss --start tracker` (nebo `digi`, `igate`, `digigate`, `bbs`, `last`), totéž pro `aprs-kiss-server`, případně
+proměnnou prostředí `APRS_KISS_START`. Takové spuštění uložené nastavení nezmění.
+
+**Pozadí a obrazovka**: **Běžet na pozadí** (Android, iOS): příjem, majáky a zprávy běží i se zamčeným
+telefonem (víc vybíjí baterii). Android po tu dobu ukazuje notifikaci. iOS nechá aplikaci běžet jen dokud sleduje
+polohu, proto svítí modrý ukazatel polohy; kvůli baterii si aplikace od iOS bere jen hrubou polohu (asi 100 m z Wi-Fi
+a mobilní sítě, nebo asi 3 km, když poloha přichází z jiné GPS) a GPS zapíná jen když běží tracker nebo navigace.
+Na iOS aplikace zatím neukazuje vlastní notifikace: nové zprávy počkají v aplikaci. **Nezhasínat obrazovku**: nikdy, když běží TAK, nebo vždy.
+
+*O aplikaci* ukáže verzi, licenci a poděkování.
 
 ## Nastavení › Stanice
 
@@ -482,6 +485,77 @@ výšku).
 **Soukromí polohy**: jak přesně posílat polohu: přesně, nebo asi 200 m, 2 km, 20 km, 110 km (ostatní uvidí jen
 čtverec). **Posílat rychlost a směr**, **Posílat nadmořskou výšku**. NOUZE jde vždy přesně.
 
+## Nastavení › Tracker
+
+Vlastní nastavení trackeru (jak často a jak posílá, má každý profil v Nastavení › Stanice):
+
+- **Když stojím, jednou za**: jak často jde poloha, když se nehýbeš.
+- **Nabídnout tracker, když to vypadá, že jedu** (telefon; potřebuje běh na pozadí).
+- **Nabídnout vypnutí trackeru, když hodinu a půl stojím**.
+
+Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozornění.
+
+## Nastavení › Připojení k TNC
+
+- **Používat TNC**: vypnuté = žádné TNC (třeba jen APRS-IS), nastavení se přitom neztratí. Pod přepínačem je **stav**
+  (připojeno, připojuji… s důvodem, vypnuto) a tlačítka **Uložit a připojit** (uloží nastavení a hned se připojí) a
+  **Odpojit**. *Naladit* jde jen s připojeným TNC.
+- **KISS přes TCP**: Direwolf, síťový most, Wi-Fi TNC – adresa a port. Na počítači tlačítko **Data2G (KV)** vyplní
+  127.0.0.1:8100 a **VARA FM (KISS)** vyplní port KISS programu VARA FM (APRS a packet chat přes VARA FM).
+- **Sériový port (USB)**: vyber port a rychlost; *Hledat sériové porty* obnoví seznam. Na Windows smí port mít
+  otevřený jen jeden program – zavři jiné programy, které ho používají. U portu, který vypadá jako rádio Icom, se
+  předvyplní 38400 Bd (říká to poznámka) – když nic nepřichází, zkus jinou rychlost.
+- **Raspberry Pi** (sériové nebo USB TNC): **Obnovit TNC po výpadku USB** – 30 s poté, co TNC z USB zmizí (VF v kabelu,
+  často po vysílání), se resetují řadiče USB; když ani o minutu později není zpátky, Pi se restartuje (nejvýš jednou za
+  30 minut a jen když TNC od startu fungovalo). **Restartovat Raspberry Pi teď** ho restartuje odkudkoli přes web, po
+  dotazu.
+- **Síťový KISS server** (počítač a Raspberry Pi): jiné programy – YAAC, Xastir, APRSIS32, Pat – používají toto TNC
+  přes síť jako KISS port Direwolfu (TCP, výchozí port 8001; pustí se jen programy z místní sítě). *Zapnuto – jen
+  přijaté rámce*: každý rámec, který rádio uslyší, dostanou, co pošlou, se zahodí a aplikace běží dál jako obvykle.
+  *Jen KISS TNC server*: programy přes něj přijímají i vysílají (vypínač TX platí dál) a aplikace nedělá nic jiného –
+  žádné APRS, APRS-IS, maják, digipeater; obrazovka i displej Pi ukazují jen **KISS TNC SERVER** s připojenými
+  programy a rámci, které prošly, dokud se nepřepne zpět.
+- **TNC na USB (OTG kabel)** na telefonu, **Bluetooth** (spárované TNC, sériový profil) a **Bluetooth LE** (KISS přes
+  BLE, najde se hledáním). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
+  KISS i textovém (TNC2), aplikace to pozná sama.
+- **Zvukový modem (Direwolf)** na počítači: zvuková karta a PTT (VOX, CM108, sériový port); aplikace Direwolf nastaví a
+  spustí. *Log Direwolfu* ukáže jeho výstup.
+- **Starší TNC** (sériový port): TNC od MFJ, AEA nebo Kantronics, které se zapne v příkazovém režimu, aplikace při každém připojení přepne do KISS – vyber ho, nebo napiš jeho příkazy; *Při odpojení ukončit režim KISS* ho vrátí do příkazového režimu.
+- **TX delay** pro TNC; **Po každém startu zapnout vysílání** (digipeater nebo iGate bez obsluhy).
+- **Cesta přes digipeatery**, se kterou pakety odcházejí (např. WIDE1-1,WIDE2-1): vyber obvyklou ze seznamu v poli
+  (tlačítko na jeho konci; jsou tam i cesty, které jsi napsal dřív), nebo napiš vlastní.
+- **Frekvence rádia**: rádia VR-N76, UV-PRO, GA-5WB se naladí z aplikace (*Naladit*, *Původní*). Jiná rádia (Kenwood TH-D74/D75, Yaesu…) příkaz v režimu KISS ignorují, i když aplikace hlásí, že ho odeslala.
+
+## Nastavení › APRS-IS
+
+Internetová síť APRS. **Připojit se k APRS-IS**: zapnutí vyžaduje jednou opsat větu o licenci.
+
+- **Posílat i přes internet**: tvoje poloha (teď, pravidelně, tracker) a tvoje zprávy jdou na APRS-IS i rádiem.
+- **Server** a **port** (např. euro.aprs2.net 14580), **passcode** (prázdné = spočítá se ze značky).
+- **Přijímat pakety do** (km nebo mi od tvé polohy, 0 = žádné).
+- **iGate: posílat pakety slyšené rádiem do APRS-IS** a **iGate: zprávy z internetu pro místní stanice vysílat
+  rádiem** (jen se zapnutým vysíláním).
+
+Pod tím stav; kontrolka *IS* svítí, když je spojení ověřené.
+
+**Vlastní filtr APRS-IS** (pro pokročilé): místo okruhu příjmu se serveru pošle celý filtr tak, jak ho napíšeš, třeba
+`m/100 p/OK t/n -p/CW` (100 km kolem tvé polohy, značky začínající OK, objekty NWS, bez předpony CW). Hodí se pro
+speciální servery (např. firenet.aprs2.net). Každý server si pamatuje svůj filtr: po změně serveru se do pole vrátí
+filtr, který jsi pro něj zadal dřív. Prázdné pole = okruh příjmu jako dosud. Popis filtrů: aprs-is.net › Filtry.
+
+## Nastavení › Digipeater
+
+**Digipeater**: *Vypnutý*, **fill-in** (WIDE1-1 – správná volba pro domácí stanici) nebo **plný** (WIDEn-N, nejvýš
+zvolený počet v poli **Nejvýš hopů** – jen po dohodě s místní sítí). **Aliasy**, na které také odpovídá (např. RELAY).
+Přeposílá jen při zapnutém vysílání; i rámce adresované tvé značce; stejný paket nejvýš jednou za 30 s. **Zdržení
+(viscous)** u fill-in (výchozí): digipeater počká 5 s, a když mezitím paket zopakuje velký digipeater, sám už ho
+nevysílá – síť je klidnější.
+
+**Telemetrie stanice**: pro digipeater nebo iGate. **Posílat telemetrii** *Vypnuto*, *Internetem* (nic nejde do
+éteru), *Rádiem* nebo *Rádiem i internetem*, **Každých** 10–60 minut: pět čísel (přijato rádiem, přeposláno, rádio →
+internet, internet → rádio, nejvzdálenější stanice slyšená napřímo v km) jako APRS telemetrie; rádiem jednou za pár
+hodin i jejich názvy. Pod tím naposledy odeslaný řádek; aprs.fi z nich kreslí grafy (*Grafy na aprs.fi*).
+
 ## Nastavení › Zprávy
 
 - **Přijímat příchozí packet spojení**: jiná stanice se k tvé značce může připojit packetem (spojení AX.25, jako
@@ -510,56 +584,6 @@ v *Nastavení › APRS-IS* filtr, který si o ně řekne, např. svou oblast a `
 APRS OTA, GeoChat, Winlink, objekty), *Spravovat šablony…*. Tlačítko s textem vedle pole jednu vloží; samo se nic
 neodešle.
 
-## Nastavení › Tracker
-
-Vlastní nastavení trackeru (jak často a jak posílá, má každý profil v Nastavení › Stanice):
-
-- **Když stojím, jednou za**: jak často jde poloha, když se nehýbeš.
-- **Nabídnout tracker, když to vypadá, že jedu** (telefon; potřebuje běh na pozadí).
-- **Nabídnout vypnutí trackeru, když hodinu a půl stojím**.
-
-Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozornění.
-
-## Nastavení › Digipeater
-
-**Digipeater**: *Vypnutý*, **fill-in** (WIDE1-1 – správná volba pro domácí stanici) nebo **plný** (WIDEn-N, nejvýš
-zvolený počet v poli **Nejvýš hopů** – jen po dohodě s místní sítí). **Aliasy**, na které také odpovídá (např. RELAY).
-Přeposílá jen při zapnutém vysílání; i rámce adresované tvé značce; stejný paket nejvýš jednou za 30 s. **Zdržení
-(viscous)** u fill-in (výchozí): digipeater počká 5 s, a když mezitím paket zopakuje velký digipeater, sám už ho
-nevysílá – síť je klidnější.
-
-**Telemetrie stanice**: pro digipeater nebo iGate. **Posílat telemetrii** *Vypnuto*, *Internetem* (nic nejde do
-éteru), *Rádiem* nebo *Rádiem i internetem*, **Každých** 10–60 minut: pět čísel (přijato rádiem, přeposláno, rádio →
-internet, internet → rádio, nejvzdálenější stanice slyšená napřímo v km) jako APRS telemetrie; rádiem jednou za pár
-hodin i jejich názvy. Pod tím naposledy odeslaný řádek; aprs.fi z nich kreslí grafy (*Grafy na aprs.fi*).
-
-## Nastavení › APRS-IS
-
-Internetová síť APRS. **Připojit se k APRS-IS**: zapnutí vyžaduje jednou opsat větu o licenci.
-
-- **Posílat i přes internet**: tvoje poloha (teď, pravidelně, tracker) a tvoje zprávy jdou na APRS-IS i rádiem.
-- **Server** a **port** (např. euro.aprs2.net 14580), **passcode** (prázdné = spočítá se ze značky).
-- **Přijímat pakety do** (km nebo mi od tvé polohy, 0 = žádné).
-- **iGate: posílat pakety slyšené rádiem do APRS-IS** a **iGate: zprávy z internetu pro místní stanice vysílat
-  rádiem** (jen se zapnutým vysíláním).
-
-Pod tím stav; kontrolka *IS* svítí, když je spojení ověřené.
-
-**Vlastní filtr APRS-IS** (pro pokročilé): místo okruhu příjmu se serveru pošle celý filtr tak, jak ho napíšeš, třeba
-`m/100 p/OK t/n -p/CW` (100 km kolem tvé polohy, značky začínající OK, objekty NWS, bez předpony CW). Hodí se pro
-speciální servery (např. firenet.aprs2.net). Každý server si pamatuje svůj filtr: po změně serveru se do pole vrátí
-filtr, který jsi pro něj zadal dřív. Prázdné pole = okruh příjmu jako dosud. Popis filtrů: aprs-is.net › Filtry.
-
-## Nastavení › Online deníky
-
-Pro tlačítka **Nahrát** v deníku APRS OTA: tvoje spojení se nahrají do online deníků.
-
-- **API klíč deníku QRZ**: najdeš ho v nastavení svého deníku na QRZ (API potřebuje předplatné QRZ).
-- **Uživatel eQSL** (prázdné = tvoje značka), **Heslo eQSL** a **Přezdívka QTH v eQSL** jen tehdy, když máš na eQSL
-  víc QTH.
-
-Klíč i heslo zůstávají v tomto zařízení (a v jeho zálohách).
-
 ## Nastavení › Historie zpráv
 
 S vlastním **API klíčem aprs.fi** (zdarma, je v tvém účtu na aprs.fi) se konverzace doplní z aprs.fi: o zprávy, které
@@ -571,6 +595,16 @@ se dostalo na internet; jeden dotaz vrací posledních 10 zpráv, takže po dlou
 zprávy napsané na jiném zařízení se najdou jen u stanic, se kterými sis v poslední době psal; nemají stav doručení.
 
 *Získat klíč: tvůj účet na aprs.fi* otevře stránku, kde klíč najdeš.
+
+## Nastavení › Online deníky
+
+Pro tlačítka **Nahrát** v deníku APRS OTA: tvoje spojení se nahrají do online deníků.
+
+- **API klíč deníku QRZ**: najdeš ho v nastavení svého deníku na QRZ (API potřebuje předplatné QRZ).
+- **Uživatel eQSL** (prázdné = tvoje značka), **Heslo eQSL** a **Přezdívka QTH v eQSL** jen tehdy, když máš na eQSL
+  víc QTH.
+
+Klíč i heslo zůstávají v tomto zařízení (a v jeho zálohách).
 
 ## Nastavení › TAK
 
@@ -621,6 +655,22 @@ kolik oblastí zná).
 **Výplň oblastí výstrah na mapě** (0–60 %), projeví se hned. **Smazat všechny výstrahy počasí** je odebere z nástěnky
 i z mapy, po dotazu.
 
+## Nastavení › API pro jiné programy
+
+Počítač a Raspberry Pi. REST API (JSON) pro jiné programy: zakládat, měnit, zapínat a mazat tvé APRS objekty; číst stav,
+slyšené stanice, rámce z éteru a stanice vysílající EMERGENCY (a potvrzovat je). **Povolit API**; **Povolit i z jiných
+počítačů v síti** (jinak jen z tohoto počítače) a jeho **port** (8765); **Také posílat zprávy a dotazy** (POST /send,
+nejvýš 10 za 10 minut). Potřebuje **klíč** (*Kopírovat klíč*, *Nový klíč* – starý přestane platit). Pod tím adresa a
+jestli běží. *Jak ho použít (API.md)*.
+
+## Nastavení › Vzhled
+
+Motiv (světlý / tmavý / podle systému) a menu schované za ☰.
+
+**Barvy**: čtyři schémata – Šalvěj (jemná zelená, výchozí), Břidlice (tlumená modrá), Písek (teplá béžová)
+a Klasická (indigo). Vzhled i barvy se po výběru hned ukážou, ale zůstanou jen po *Uložit*; při odchodu z Nastavení
+bez uložení se aplikace zeptá a *Zahodit* vrátí uložený vzhled.
+
 ## Nastavení › Upozornění
 
 **Značky zvýrazněné na mapě** a **upozornění na ně**: když se některá ozve po hodině ticha, když bude blíž než zvolená
@@ -658,52 +708,6 @@ co nahradila, zůstane v before-restore.zip ve složce s daty. Zálohu z počít
 nová: jazyk, upozornění a průvodce. Upozorní, o co přijdeš, a než něco smaže, chce napsat slovo (SMAZAT); pokud to
 můžeš chtít zpět, ulož si nejdřív zálohu. Offline mapy zůstanou a smazaná data se ještě jednou uloží do
 before-restore.zip ve složce s daty. Na serveru stanice není (používají ho i další).
-
-## Nastavení › Aplikace
-
-**Barvy**: čtyři schémata – Šalvěj (jemná zelená, výchozí), Břidlice (tlumená modrá), Písek (teplá béžová)
-a Klasická (indigo). Vzhled i barvy se po výběru hned ukážou, ale zůstanou jen po *Uložit*; při odchodu z Nastavení
-bez uložení se aplikace zeptá a *Zahodit* vrátí uložený vzhled.
-
-Jazyk (20 jazyků), vzhled (světlý / tmavý / podle systému), menu schované za ☰, jednotky (km / mi, °C / °F,
-hPa / inHg), **formát data a času** – vše podle systému nebo podle volby. Kontrola nových verzí jednou denně a
-nabídka beta verzí pro testery.
-Na Raspberry Pi tlačítko nové verze aktualizaci rovnou nainstaluje přes web: balíček se stáhne a ověří, *Instalovat*
-ho nainstaluje a stanice se restartuje (asi minutu mimo provoz; nastavení i data zůstanou).
-
-**Okénko naposledy slyšené** (vypnuté, dokud si ho nezvolíš): malé okénko vždy stejné velikosti v levém dolním rohu
-mapy s naposledy slyšenou stanicí nebo objektem – jak ho ukazuje rádio Kenwood. Symbol a značka (pod ní rádio nebo program, kterým vysílá,
-např. *Kenwood TH-D72*, nebo čí je to objekt), čas, jak daleko a kterým
-směrem od tebe (červená šipka), rychlost a kurz, stav Mic-E (*[In Service]*, EMERGENCY červeně), údaje meteostanice (srážky,
-teplota, směr a rychlost větru, tlak, vlhkost; --- za to, co neposílá), komentář a cesta,
-kudy přišel: digipeatery, které ho předaly (*přes N1CALL-1, N2CALL-1*, nebo *přímo*), a přes internet iGate.
-*Podrobnosti* otevřou stanici, *Zpráva* jí napíše (objektu ne). *Stanice slyšené rádiem* nebo *Slyšené rádiem nebo
-internetem* (rušné: přes internet přijde stanice každých pár sekund). Ukazují se jen stanice a objekty s polohou
-(ne služby jako ANSRVR, slyšené jen podle zpráv). × ho schová do další slyšené stanice.
-
-**Po spuštění** (jen počítač a Raspberry Pi): co aplikace udělá hned po startu – *Jak to bylo naposledy* (výchozí;
-tracker, digipeater, iGate i BBS si pamatují, že byly zapnuté), *Tracker*, *Digipeater*, *iGate*, *Digipeater a
-iGate* nebo *BBS SERVER*. Tracker, digipeater a BBS zapnou i vysílání; iGate jen tehdy, když posílá zprávy
-z internetu do rádia. iGate potřebuje jednou potvrzenou větu o licenci a BBS jednou opsanou potvrzovací větu.
-Pro jedno spuštění (zástupce na ploše, automatický start, systemd) jde režim zadat i v příkazové řádce:
-`aprs-kiss --start tracker` (nebo `digi`, `igate`, `digigate`, `bbs`, `last`), totéž pro `aprs-kiss-server`, případně
-proměnnou prostředí `APRS_KISS_START`. Takové spuštění uložené nastavení nezmění.
-
-**Pozadí a obrazovka**: **Běžet na pozadí** (Android, iOS): příjem, majáky a zprávy běží i se zamčeným
-telefonem (víc vybíjí baterii). Android po tu dobu ukazuje notifikaci. iOS nechá aplikaci běžet jen dokud sleduje
-polohu, proto svítí modrý ukazatel polohy; kvůli baterii si aplikace od iOS bere jen hrubou polohu (asi 100 m z Wi-Fi
-a mobilní sítě, nebo asi 3 km, když poloha přichází z jiné GPS) a GPS zapíná jen když běží tracker nebo navigace.
-Na iOS aplikace zatím neukazuje vlastní notifikace: nové zprávy počkají v aplikaci. **Nezhasínat obrazovku**: nikdy, když běží TAK, nebo vždy.
-
-*O aplikaci* ukáže verzi, licenci a poděkování.
-
-## Nastavení › API pro jiné programy
-
-Počítač a Raspberry Pi. REST API (JSON) pro jiné programy: zakládat, měnit, zapínat a mazat tvé APRS objekty; číst stav,
-slyšené stanice, rámce z éteru a stanice vysílající EMERGENCY (a potvrzovat je). **Povolit API**; **Povolit i z jiných
-počítačů v síti** (jinak jen z tohoto počítače) a jeho **port** (8765); **Také posílat zprávy a dotazy** (POST /send,
-nejvýš 10 za 10 minut). Potřebuje **klíč** (*Kopírovat klíč*, *Nový klíč* – starý přestane platit). Pod tím adresa a
-jestli běží. *Jak ho použít (API.md)*.
 
 ## Místo na disku
 
