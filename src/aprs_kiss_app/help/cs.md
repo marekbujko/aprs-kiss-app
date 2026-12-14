@@ -382,7 +382,10 @@ pásmech se nešifruje). Na telefonu vede z GeoChatu zpět na mapu šipka nahoř
   směru, kterým jdeš; ve stání ukazuje od severu (↑ sever). Blízko cíle (30 m) zazní zvuk; ✕ navigaci ukončí, klepnutí
   na pruh ukáže cíl.
 - **Trasy (GPX, KML)**: nabídka mapy (mráček) › *Trasy (GPX, KML)…* nahraje soubory GPX, KML a KMZ – trasu závodu,
-  výlet kamaráda, záznam z jiného trackeru – i s jejich body (⚑). Každou jde ukázat nebo skrýt, ve vlastní barvě;
+  výlet kamaráda, záznam z jiného trackeru – i s jejich body (⚑). Každý soubor má pole, které ukáže nebo skryje
+  celý, ve vlastní barvě; rozbalený ukáže své čáry a **Body trasy** – pole Body trasy přepne všechny, a každá čára
+  i bod mají pole vlastní (pole souboru je napůl vyplněné, když se ukazuje jen část). Soubory jsou v pořadí nastaveném
+  v *Nastavení › Trasy a značky* (tam vede tlačítko nahoře).
   ⋮ › *Sledovat* (nebo *Sledovat obráceně*): pruh pak říká, kolik z ní zbývá, a vede po ní; zvuk a hláška řeknou, když
   jsi víc než 50 m mimo ni a když jsi zase na ní.
 - **Jít po její trase**: v detailu stanice – kudy jela (její polohy za poslední hodinu) se stane trasou.
@@ -643,6 +646,13 @@ základní mapa.
 Seznam ukazuje každou mapu a co pokrývá; šipky ji posunou výš nebo níž, koš ji odebere. **Nejpodrobnější mapa
 nahoře**: kde se mapy překrývají, ukáže se ta nejpodrobnější (vypnuto: nahoře je první v seznamu). **Vzhled APRSdos**:
 černé pozadí a pod mapami APRSdos nic dalšího.
+
+## Nastavení › Trasy a značky
+
+Soubory GPX, KML a KMZ nahrané tady nebo v okně mapy *Trasy (GPX, KML)…*, v pořadí, v jakém je to okno ukazuje:
+**↑ ↓** soubor posunou, **Seřadit** je seřadí podle názvu (A–Z nebo Z–A) nebo od nejdelší. Každý má svou barvu
+(tečka) a jde smazat; **Nahrát** přidá další. Jsou to soubory, ne nastavení: změna platí hned, bez *Uložit*. Které
+čáry a body souboru jsou na mapě, se volí v okně Trasy.
 
 ## Nastavení › Výstrahy počasí
 

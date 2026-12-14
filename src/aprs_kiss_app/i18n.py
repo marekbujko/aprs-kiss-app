@@ -9,6 +9,7 @@ import os
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
+        "routes_section": "Routes and markers (GPX, KML)", "routes_section_hint": "The files imported in Map › Routes or here, in the order the Routes window lists them. Changes here apply at once.", "routes_sort": "Sort", "routes_sort_name": "Name A–Z", "routes_sort_name_desc": "Name Z–A", "routes_sort_length": "Longest first", "routes_up": "Up", "routes_down": "Down", "routes_none": "No routes or markers imported yet.", "routes_waypoints": "Waypoints ({n})", "routes_line": "Line {n}", "routes_more_points": "{n} more, switched with the Waypoints box", "routes_arrange": "Arrange in Settings",
         "wiz_again": "Run the setup assistant again", "reset_title": "Erase everything and start over", "reset_hint": "Erases all settings, profiles, messages and history; the app then starts as if new (language, the warning, the setup assistant). The offline maps stay.", "reset_warn": "You will lose everything you have set up – callsign, profiles, TNC, APRS-IS and all the other settings – and all messages, heard stations and history. This cannot be undone. If you may want it back, save a backup first (Save above).", "reset_type": "To confirm, type {word}", "reset_word": "ERASE", "reset_go": "Erase everything",
         "about_mesnet": "MesNet protocol specification (by IA5KRO)",
         "mesnet": "MesNet",
@@ -257,6 +258,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_data": "Settings and history",
     },
     "cs": {
+        "routes_section": "Trasy a značky (GPX, KML)", "routes_section_hint": "Soubory nahrané v Mapa › Trasy nebo tady, v pořadí, v jakém je ukazuje okno Trasy. Změny tady platí hned.", "routes_sort": "Seřadit", "routes_sort_name": "Název A–Z", "routes_sort_name_desc": "Název Z–A", "routes_sort_length": "Nejdelší první", "routes_up": "Nahoru", "routes_down": "Dolů", "routes_none": "Zatím žádné nahrané trasy ani značky.", "routes_waypoints": "Body trasy ({n})", "routes_line": "Čára {n}", "routes_more_points": "Dalších {n}, přepínají se polem Body trasy", "routes_arrange": "Uspořádat v Nastavení",
         "wiz_again": "Spustit průvodce znovu", "reset_title": "Vše smazat a začít znovu", "reset_hint": "Smaže všechna nastavení, profily, zprávy a historii; aplikace pak začne jako nová (jazyk, upozornění, průvodce). Offline mapy zůstanou.", "reset_warn": "Přijdeš o vše, co máš nastavené – značku, profily, TNC, APRS-IS a všechna ostatní nastavení – i o všechny zprávy, slyšené stanice a historii. Nejde to vrátit. Pokud to budeš chtít zpět, nejdřív si ulož zálohu (výše).", "reset_type": "Pro potvrzení napiš {word}", "reset_word": "SMAZAT", "reset_go": "Vše smazat",
         "about_mesnet": "Specifikace protokolu MesNet (od IA5KRO)",
         "mesnet": "MesNet",

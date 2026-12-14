@@ -158,6 +158,9 @@ class Nav:
 
 # ─── the Routes window ─────
 
+MAX_LISTED_POINTS = 1000  # waypoints listed one by one in a file's Waypoints (all of them still switch together)
+
+
 def _length(item: dict) -> str:
     bits = []
     if item.get("length_m"):
@@ -167,25 +170,109 @@ def _length(item: dict) -> str:
     return " · ".join(bits)
 
 
+def routes_changed(app: App) -> None:
+    """The kept routes changed (shown, order, colour, added, deleted): the map and Settings follow."""
+    if app.has_view("map"):
+        app.view("map").routes_changed()
+    refresh = getattr(app.nav, "settings_refresh", None)
+    if refresh:
+        refresh()
+
+
+async def import_routes(app: App) -> bool:
+    """GPX, KML and KMZ files picked and kept; True when one was added."""
+    t = app.t
+    try:
+        # any file (a phone greys out .kmz and .gpx it has no type for); checked when read
+        picked = await ft.FilePicker().pick_files(
+            dialog_title=t("routes_import"), allow_multiple=True,
+            with_data=bool(app.mobile or getattr(app.page, "web", False)))
+    except Exception as err:  # noqa: BLE001 - no picker here
+        _LOGGER.info("Routes import: %s", err)
+        return False
+    added = False
+    for f in picked or []:
+        try:
+            raw = getattr(f, "bytes", None)
+            if raw is not None:
+                data = bytes(raw)
+            elif f.path:
+                data = await asyncio.to_thread(Path(f.path).read_bytes)
+            else:
+                continue
+            item = app.nav.library.add(f.name, data)
+            added = True
+            app.toast(t("routes_added", name=item["name"]))
+        except (OSError, routes.RouteError, TypeError) as err:
+            app.toast(t("routes_bad", name=f.name, error=str(err)), error=True, seconds=8)
+    if added:
+        routes_changed(app)
+    return added
+
+
+def color_menu(app: App, item: dict, done) -> ft.Control:
+    lib = app.nav.library
+    return ft.PopupMenuButton(
+        content=ft.Container(width=22, height=22, border_radius=11, bgcolor=item["color"]),
+        tooltip=app.t("trail_color"),
+        items=[ft.PopupMenuItem(content=ft.Container(width=80, height=18, border_radius=9, bgcolor=c),
+                                on_click=lambda _e, c=c: (lib.update(item["id"], color=c), done()))
+               for c in routes.COLORS])
+
+
+def _tick(box: ft.Checkbox, state: bool | None) -> None:
+    """All (True), none (False) or some (None, the box half-filled). Three-state only while it is "some": Flet
+    leaves out a value that is its default (False), and a three-state box reads a missing value as "some"."""
+    box.tristate = state is None
+    box.value = state
+
+
 def open_routes(app: App) -> None:
+    """Each kept file with a box for all of it; opened, its lines and its waypoints, each with its own box, and
+    the waypoints also all at once. The files in the order set in Settings › Routes and markers."""
     t = app.t
     nav = app.nav
     lib = nav.library
-    rows = ft.Column(tight=True, spacing=4, scroll=ft.ScrollMode.AUTO)
+    rows = ft.Column(tight=True, spacing=0, scroll=ft.ScrollMode.AUTO)
+    boxes: dict[str, dict] = {}  # a file's boxes: "all", "points" (the Waypoints row), "line" {n: box}, "point" {n: box}
 
-    def changed() -> None:
-        if app.has_view("map"):
-            app.view("map").routes_changed()
-        fill()
+    def sync(rid: str) -> None:
+        """A file's boxes as the library has it now."""
+        item, route, b = lib.get(rid), lib.route(rid), boxes.get(rid)
+        if not item or not route or not b:
+            return
+        lines, points = (set(x) for x in lib.visible(item, route))
+        _tick(b["all"], lib.state(rid))
+        if b.get("points"):
+            _tick(b["points"], lib.state(rid, "points"))
+        for n, box in b["line"].items():
+            box.value = n in lines
+        for n, box in b["point"].items():
+            box.value = n in points
+
+    def changed(rid: str | None = None) -> None:
+        if rid:
+            sync(rid)
+        routes_changed(app)
         app.page.update()
 
-    def color_menu(item: dict) -> ft.Control:
-        return ft.PopupMenuButton(
-            content=ft.Container(width=22, height=22, border_radius=11, bgcolor=item["color"]),
-            tooltip=t("trail_color"),
-            items=[ft.PopupMenuItem(content=ft.Container(width=80, height=18, border_radius=9, bgcolor=c),
-                                    on_click=lambda _e, c=c: (lib.update(item["id"], color=c), changed()))
-                   for c in routes.COLORS])
+    def whole(rid: str, part: str):
+        """A box for several at once (the file, its waypoints): all of them on, unless all are on already."""
+        def click(_e) -> None:
+            on = lib.state(rid, part) is not True
+            route = lib.route(rid)
+            if part == "points" and route:
+                lib.show(rid, on, points=list(range(len(route.points))))
+            else:
+                lib.show(rid, on)
+            changed(rid)
+        return click
+
+    def one(rid: str, kind: str, n: int):
+        def click(e) -> None:
+            lib.show(rid, bool(e.control.value), **{kind: [n]})
+            changed(rid)
+        return click
 
     def follow(item: dict, reverse: bool) -> None:
         app.pop_dialog()
@@ -196,28 +283,8 @@ def open_routes(app: App) -> None:
         if (nav.target or {}).get("id") == item["id"]:
             nav.stop()
         lib.remove(item["id"])
+        fill()
         changed()
-
-    def fill() -> None:
-        rows.controls = []
-        for item in lib.items:
-            rows.controls.append(ft.Row([
-                ft.Checkbox(value=item.get("shown", True),
-                            on_change=lambda e, i=item: (lib.update(i["id"], shown=bool(e.control.value)), changed())),
-                color_menu(item),
-                ft.Column([ft.Text(item["name"], weight=ft.FontWeight.BOLD, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
-                           ft.Text(_length(item), size=12, color=ft.Colors.ON_SURFACE_VARIANT)],
-                          spacing=0, tight=True, expand=True),
-                ft.PopupMenuButton(icon=ft.Icons.MORE_VERT, items=[
-                    ft.PopupMenuItem(t("routes_follow"), icon=ft.Icons.NAVIGATION, on_click=lambda _e, i=item: follow(i, False)),
-                    ft.PopupMenuItem(t("routes_reverse"), icon=ft.Icons.SWAP_VERT, on_click=lambda _e, i=item: follow(i, True)),
-                    ft.PopupMenuItem(t("routes_show"), icon=ft.Icons.MAP, on_click=lambda _e, i=item: show(i)),
-                    ft.PopupMenuItem(t("routes_delete"), icon=ft.Icons.DELETE_OUTLINE, on_click=lambda _e, i=item: remove(i)),
-                ]),
-            ], spacing=6, vertical_alignment=ft.CrossAxisAlignment.CENTER))
-        if not lib.items:
-            rows.controls.append(ft.Text(t("routes_empty"), color=ft.Colors.ON_SURFACE_VARIANT))
-        rows.height = 360 if len(lib.items) > 6 else None
 
     def show(item: dict) -> None:
         route = lib.route(item["id"])
@@ -225,7 +292,7 @@ def open_routes(app: App) -> None:
             return
         app.pop_dialog()
         lib.update(item["id"], shown=True)
-        changed()
+        routes_changed(app)
         pts = route.joined() or [(p[0], p[1]) for p in route.points]
         if pts:
             lat = sum(p[0] for p in pts) / len(pts)
@@ -233,29 +300,72 @@ def open_routes(app: App) -> None:
             app.select("map")
             app.page.run_task(app.view("map").centre, lat, lon, 12)
 
+    def waypoints(item: dict, route: routes.Route) -> ft.Control:
+        """The file's waypoints under one row: its box switches them all; opened, each one (listed when first opened)."""
+        rid = item["id"]
+        b = boxes[rid]
+        b["points"] = ft.Checkbox(on_change=whole(rid, "points"))
+        tile = ft.ExpansionTile(
+            title=ft.Text(t("routes_waypoints", n=len(route.points))), leading=b["points"], dense=True,
+            controls_padding=ft.Padding.only(left=28), maintain_state=True, controls=[])
+
+        def opened(_e) -> None:
+            if tile.controls:
+                return
+            tile.controls = []
+            for n, (lat, lon, name) in enumerate(route.points[:MAX_LISTED_POINTS]):
+                b["point"][n] = ft.Checkbox(label=name or f"{lat:.5f}, {lon:.5f}", on_change=one(rid, "points", n))
+                tile.controls.append(b["point"][n])
+            if len(route.points) > MAX_LISTED_POINTS:
+                tile.controls.append(ft.Text(t("routes_more_points", n=len(route.points) - MAX_LISTED_POINTS),
+                                             size=12, color=ft.Colors.ON_SURFACE_VARIANT))
+            sync(rid)
+            tile.update()
+        tile.on_change = opened
+        return tile
+
+    def file_row(item: dict) -> ft.Control:
+        rid = item["id"]
+        route = lib.route(rid)
+        b = boxes[rid] = {"all": ft.Checkbox(on_change=whole(rid, "all")), "line": {}, "point": {}}
+        parts: list[ft.Control] = []
+        if route:
+            for n, line in enumerate(route.lines):
+                name = route.line_name(n) or t("routes_line", n=n + 1)
+                b["line"][n] = ft.Checkbox(label=f"{name} · {distance(routes.line_length(line))}",
+                                           on_change=one(rid, "lines", n))
+                parts.append(b["line"][n])
+            if route.points:
+                parts.append(waypoints(item, route))
+        sync(rid)
+        return ft.ExpansionTile(
+            leading=b["all"], maintain_state=True, controls_padding=ft.Padding.only(left=28),
+            title=ft.Row([
+                color_menu(app, item, lambda: changed()),
+                ft.Column([ft.Text(item["name"], weight=ft.FontWeight.BOLD, max_lines=1,
+                                   overflow=ft.TextOverflow.ELLIPSIS),
+                           ft.Text(_length(item), size=12, color=ft.Colors.ON_SURFACE_VARIANT)],
+                          spacing=0, tight=True, expand=True),
+                ft.PopupMenuButton(icon=ft.Icons.MORE_VERT, items=[
+                ft.PopupMenuItem(t("routes_follow"), icon=ft.Icons.NAVIGATION, on_click=lambda _e, i=item: follow(i, False)),
+                ft.PopupMenuItem(t("routes_reverse"), icon=ft.Icons.SWAP_VERT, on_click=lambda _e, i=item: follow(i, True)),
+                ft.PopupMenuItem(t("routes_show"), icon=ft.Icons.MAP, on_click=lambda _e, i=item: show(i)),
+                ft.PopupMenuItem(t("routes_delete"), icon=ft.Icons.DELETE_OUTLINE, on_click=lambda _e, i=item: remove(i)),
+                ]),
+            ], spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            controls=parts)
+
+    def fill() -> None:
+        boxes.clear()
+        rows.controls = [file_row(item) for item in lib.items]
+        if not lib.items:
+            rows.controls.append(ft.Text(t("routes_empty"), color=ft.Colors.ON_SURFACE_VARIANT))
+        rows.height = 400 if len(lib.items) > 5 else None
+
     async def import_files(_e) -> None:
-        try:
-            # any file (a phone greys out .kmz and .gpx it has no type for); checked when read
-            picked = await ft.FilePicker().pick_files(
-                dialog_title=t("routes_import"), allow_multiple=True,
-                with_data=bool(app.mobile or getattr(app.page, "web", False)))
-        except Exception as err:  # noqa: BLE001 - no picker here
-            _LOGGER.info("Routes import: %s", err)
-            return
-        for f in picked or []:
-            try:
-                raw = getattr(f, "bytes", None)
-                if raw is not None:
-                    data = bytes(raw)
-                elif f.path:
-                    data = await asyncio.to_thread(Path(f.path).read_bytes)
-                else:
-                    continue
-                item = lib.add(f.name, data)
-                app.toast(t("routes_added", name=item["name"]))
-            except (OSError, routes.RouteError, TypeError) as err:
-                app.toast(t("routes_bad", name=f.name, error=str(err)), error=True, seconds=8)
-        changed()
+        if await import_routes(app):
+            fill()
+            app.page.update()
 
     async def export(hours: float) -> None:
         since = time.time() - hours * 3600 if hours else 0
@@ -276,13 +386,21 @@ def open_routes(app: App) -> None:
             _LOGGER.info("Save GPX: %s", err)
             app.toast(str(err), error=True)
 
+    async def arrange(_e) -> None:
+        """Settings, at its Routes and markers block: the files' order is set there."""
+        app.pop_dialog()
+        app.select("settings")
+        if app.current_key == "settings":  # not held back by unsaved changes elsewhere
+            await app.view("settings").open_routes()
+
     fill()
     app.show_dialog(ft.AlertDialog(
-        title=ft.Row([ft.Icon(ft.Icons.ROUTE, color=ft.Colors.PRIMARY), ft.Text(t("routes_title"))], spacing=8),
+        title=ft.Row([ft.Icon(ft.Icons.ROUTE, color=ft.Colors.PRIMARY), ft.Text(t("routes_title"), expand=True),
+                      ft.IconButton(ft.Icons.LOW_PRIORITY, tooltip=t("routes_arrange"), on_click=arrange)], spacing=8),
         content=ft.Column([
             rows,
             ft.Text(t("routes_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-        ], tight=True, spacing=8, width=460),
+        ], tight=True, spacing=8, width=520),
         actions=[
             ft.PopupMenuButton(
                 content=ft.Row([ft.Icon(ft.Icons.SAVE_ALT, color=ft.Colors.PRIMARY, size=18),
@@ -294,6 +412,70 @@ def open_routes(app: App) -> None:
         ],
         actions_alignment=ft.MainAxisAlignment.END, actions_overflow_button_spacing=4,
     ))
+
+
+def routes_arrange(app: App) -> ft.Control:
+    """Settings › Routes and markers: the kept files in their order (up, down, sorted), each with its colour, to
+    delete; and Import. Changes apply at once (they are files, not settings): the Routes window lists them so."""
+    t = app.t
+    lib = app.nav.library
+    rows = ft.Column(spacing=0)
+
+    def changed() -> None:
+        fill()
+        if app.has_view("map"):
+            app.view("map").routes_changed()
+        app.update_shown()
+
+    def move(rid: str, step: int) -> None:
+        lib.move(rid, step)
+        changed()
+
+    def sort(how: str) -> None:
+        lib.sort(how)
+        changed()
+
+    def remove(item: dict) -> None:
+        if (app.nav.target or {}).get("id") == item["id"]:
+            app.nav.stop()
+        lib.remove(item["id"])
+        changed()
+
+    def fill() -> None:
+        items = lib.items
+        rows.controls = [ft.Row([
+            color_menu(app, item, changed),
+            ft.Column([ft.Text(item["name"], size=13, max_lines=1, overflow=ft.TextOverflow.ELLIPSIS),
+                       ft.Text(_length(item), size=12, color=ft.Colors.ON_SURFACE_VARIANT)],
+                      spacing=0, tight=True, expand=True),
+            ft.IconButton(ft.Icons.ARROW_UPWARD, tooltip=t("routes_up"), disabled=i == 0,
+                          on_click=lambda _e, r=item["id"]: move(r, -1)),
+            ft.IconButton(ft.Icons.ARROW_DOWNWARD, tooltip=t("routes_down"), disabled=i == len(items) - 1,
+                          on_click=lambda _e, r=item["id"]: move(r, 1)),
+            ft.IconButton(ft.Icons.DELETE_OUTLINE, tooltip=t("routes_delete"),
+                          on_click=lambda _e, it=item: remove(it)),
+        ], spacing=4, vertical_alignment=ft.CrossAxisAlignment.CENTER) for i, item in enumerate(items)] \
+            or [ft.Text(t("routes_none"), size=13, italic=True)]
+
+    async def import_files(_e) -> None:
+        if await import_routes(app):
+            fill()
+            app.update_shown()
+
+    fill()
+    app.nav.settings_refresh = fill  # the Routes window adds or deletes a file: this list follows
+    return ft.Column([
+        ft.Text(t("routes_section_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+        rows,
+        ft.Row([
+            ft.PopupMenuButton(
+                content=ft.Row([ft.Icon(ft.Icons.SORT, color=ft.Colors.PRIMARY, size=18),
+                                ft.Text(t("routes_sort"), color=ft.Colors.PRIMARY)], spacing=6, tight=True),
+                items=[ft.PopupMenuItem(t(f"routes_sort_{how}"), on_click=lambda _e, h=how: sort(h))
+                       for how in routes.Library.SORTS]),
+            ft.OutlinedButton(t("routes_import"), icon=ft.Icons.FILE_OPEN, on_click=import_files),
+        ], wrap=True, spacing=12),
+    ], spacing=8, tight=True)
 
 
 def waypoint_dialog(app: App, lat: float, lon: float, name: str) -> None:

@@ -460,18 +460,19 @@ class MapView(View):
         shown = nav.library.shown()
         target = nav.target or {}
         followed = target.get("id") if target.get("kind") == "route" else None
-        key = (tuple((i["id"], i["color"]) for i, _r in shown), followed)
+        drawn = [(item, route, *nav.library.visible(item, route)) for item, route in shown]
+        key = (tuple((i["id"], i["color"], tuple(ln), tuple(pt)) for i, _r, ln, pt in drawn), followed)
         if key == self._routes_key:
             return
         self._routes_key = key
         lines, pins = [], []
-        for item, route in shown:
-            for line in route.lines:
+        for item, route, line_nums, point_nums in drawn:
+            for line in (route.lines[n] for n in line_nums):
                 lines.append(fm.PolylineMarker(
                     coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in routes_mod.thinned(line)],
                     color=item["color"], stroke_width=6 if item["id"] == followed else 4,
                     border_color=ft.Colors.WHITE, border_stroke_width=1.5))
-            for lat, lon, name in route.points[:300]:
+            for lat, lon, name in (route.points[n] for n in point_nums[:300]):
                 pins.append(fm.Marker(
                     coordinates=fm.MapLatitudeLongitude(lat, lon), width=120, height=46,
                     alignment=ft.Alignment.TOP_CENTER,
