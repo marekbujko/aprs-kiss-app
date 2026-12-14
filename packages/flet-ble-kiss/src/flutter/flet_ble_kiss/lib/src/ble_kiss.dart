@@ -9,6 +9,12 @@
 // with the Ferrite firmware (ferritefw.dev): the KISS bytes in writes without response of at most 20 bytes,
 // paced for the module's 9600-baud UART (20 bytes, then 50 ms), the TNC's in notifications on FFE1.
 //
+// BTECH UV-PRO, Vero VR-N76 and other Benshi radios take KISS writes only on an encrypted (paired) link, and on
+// iOS/macOS they refuse LE pairing that a KISS write starts ("Pairing Not Supported"), but accept it when it is
+// started by their own control service, as the maker's app does: so on Apple platforms a harmless query
+// (GET_DEV_INFO) is written there first, and the system shows its pairing prompt when the radio is not paired yet.
+// The radio must be in its Bluetooth pairing mode for that first pairing; later connections need nothing.
+//
 // Methods: scan, connect, write, disconnect, ping. Events: "data" (base64 of the bytes received),
 // "lost" (the link dropped, with the reason).
 
@@ -31,6 +37,41 @@ const nusService = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
 const nusWrite = "6e400002-b5a3-f393-e0a9-e50e24dcca9e"; // to the device
 const nusNotify = "6e400003-b5a3-f393-e0a9-e50e24dcca9e"; // from the device
 const uartGap = Duration(milliseconds: 50); // after each 20 bytes: the module's UART runs at 9600 baud
+// a Benshi radio's own control service (UV-PRO, VR-N76, GA-5WB …): commands in, replies by indications
+const benshiService = "00001100-d102-11e1-9b23-00025b00a5a5";
+const benshiCommand = "00001101-d102-11e1-9b23-00025b00a5a5";
+// GET_DEV_INFO (command group BASIC 2, command 4, argument 3): only asks the radio about itself
+final benshiDevInfo = Uint8List.fromList([0x00, 0x02, 0x00, 0x04, 0x03]);
+const pairingWait = Duration(seconds: 60); // for the user to answer the system's pairing prompt
+
+const _needsPairing = {
+  UniversalBleErrorCode.insufficientEncryption,
+  UniversalBleErrorCode.insufficientAuthentication,
+  UniversalBleErrorCode.notPaired,
+  UniversalBleErrorCode.pairingFailed,
+  UniversalBleErrorCode.pairingNotAllowed,
+  UniversalBleErrorCode.protectionLevelNotMet,
+};
+const _hungUp = {
+  UniversalBleErrorCode.deviceDisconnected,
+  UniversalBleErrorCode.connectionTerminated,
+};
+
+/// The universal_ble error turned into one the user can act on (the Python side shows and logs it).
+Exception explain(Object e, {required bool connecting}) {
+  if (e is UniversalBleException) {
+    if (_needsPairing.contains(e.code)) {
+      return Exception("The Bluetooth LE TNC wants to be paired, and pairing did not happen: put the radio in "
+          "Bluetooth pairing mode, connect again and accept the system's pairing request (${e.code.name})");
+    }
+    if (connecting && _hungUp.contains(e.code)) {
+      return Exception("The Bluetooth LE TNC hung up while connecting: it may remember an old pairing. Forget it in "
+          "the system's Bluetooth settings, put the radio in Bluetooth pairing mode, then connect again "
+          "(${e.code.name})");
+    }
+  }
+  return e is Exception ? e : Exception(e.toString());
+}
 
 class BleKissService extends FletService {
   BleKissService({required super.control});
@@ -214,6 +255,7 @@ class BleKissService extends FletService {
         _chunk = max(20, mtu - 3);
         _gap = null;
       }
+      await _pairBenshi(id, services);
       _device = id;
       _values = UniversalBle.characteristicValueStream(id, _in).listen((value) {
         if (_device == id && value.isNotEmpty) {
@@ -238,7 +280,25 @@ class BleKissService extends FletService {
       try {
         await UniversalBle.disconnect(id);
       } catch (_) {}
-      rethrow;
+      throw explain(e, connecting: true);
+    }
+  }
+
+  /// On iOS/macOS, a Benshi radio pairs when its control service asks for it (see the top of this file): writing a
+  /// harmless query there makes the system pair (and show its prompt) if the link is not encrypted yet.
+  Future<void> _pairBenshi(String id, List<BleService> services) async {
+    if (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.macOS) return;
+    final benshi = services.where((s) => BleUuidParser.compareStrings(s.uuid, benshiService)).firstOrNull;
+    if (benshi == null || !benshi.characteristics.any((c) => BleUuidParser.compareStrings(c.uuid, benshiCommand))) {
+      return;
+    }
+    try {
+      await UniversalBle.write(id, benshiService, benshiCommand, benshiDevInfo, withoutResponse: false)
+          .timeout(pairingWait);
+      debugPrint("BleKiss: Benshi radio paired (or was already)");
+    } catch (e) {
+      // not fatal here: the KISS writes tell, with an error the user can act on
+      debugPrint("BleKiss: Benshi pairing query: $e");
     }
   }
 
@@ -247,7 +307,11 @@ class BleKissService extends FletService {
     if (id == null) throw Exception("Bluetooth LE TNC not connected");
     for (var i = 0; i < data.length; i += _chunk) {
       final part = data.sublist(i, min(i + _chunk, data.length));
-      await UniversalBle.write(id, _service, _out, part, withoutResponse: !_withResponse);
+      try {
+        await UniversalBle.write(id, _service, _out, part, withoutResponse: !_withResponse);
+      } catch (e) {
+        throw explain(e, connecting: false);
+      }
       final gap = _gap;
       if (gap != null && i + _chunk < data.length) await Future.delayed(gap);
     }
