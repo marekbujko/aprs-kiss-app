@@ -9,7 +9,7 @@
 [![licence](https://img.shields.io/github/license/michalsiman/aprs-kiss-app?label=licence)](LICENSE)
 [![platforms](https://img.shields.io/badge/platformy-Linux%20%7C%20Windows%20%7C%20Android%20%7C%20macOS%20%7C%20iOS-3D46B2)](#platformy)
 ![languages](https://img.shields.io/badge/jazyky-20-3D46B2)
-[![python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![flet](https://img.shields.io/badge/Flet-1.1.2-5C2D91)](https://flet.dev/)
 ![ham](https://img.shields.io/badge/ham%20radio-APRS%20%C2%B7%20AX.25%20%C2%B7%20KISS-e8590c)
 
@@ -26,7 +26,7 @@ s jakýmkoliv KISS TNC (Direwolf, hardwarové TNC, USB sériový port rádia neb
 Ověřená funkčnost i s ručkami **VGC VR-N76** a **AnyTone UV890**.
 
 > **📻 VGC VR-N76 (a jeho dvojčata BTECH UV-PRO, Radioddity GA-5WB):** vyzkoušené na pásmu přes Bluetooth
-> s vestavěným KISS TNC rádia – bez kabelu a bez dalšího TNC. **Nově od verze 1.4 aplikace rádio i naladí** –
+> s vestavěným KISS TNC rádia – bez kabelu a bez dalšího TNC. **Aplikace rádio i naladí** –
 > stačí zadat frekvenci v *Nastavení › Připojení k TNC* a klepnout na *Naladit* (firmware 0.7.11 a novější).
 
 **Stav: verze 2.12, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.12) jednou za čas, mezi nimi **beta verze** pro
@@ -122,8 +122,8 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
 - **Filtry mapy** (trychtýř): jen **meteostanice**, jen **jedoucí** stanice (pohnuly se za posledních
   10 minut; nově slyšená stanice zůstane, dokud není jasné, že stojí), jen **převaděče**, jen **výstrahy**
   (nehody, práce na silnici, požáry, povodně, mlha, sníh – v Česku, USA, Austrálii, Portugalsku…) – libovolně kombinovatelné, pamatují se. Ve stejné
-  nabídce i **jak daleko**: stanice z internetu do 20, 50 nebo 100 km (server APRS-IS dostane novou oblast
-  hned) a stanice z rádia do 20, 50, 100 km nebo bez omezení. Pod tlačítky mapy malý řádek ukazuje, kolik
+  nabídce i **jak daleko**: stanice z internetu do 20, 50 nebo 100 km nebo bez omezení (server APRS-IS dostane
+  novou oblast hned) a stanice z rádia stejně – v mílích, když jsou zvolené míle. Pod tlačítky mapy malý řádek ukazuje, kolik
   stanic je právě **na mapě**; klepnutím se ukáže, kolik je různých značek a která stanice je nejblíž
   a nejdál (*Počet bodů na mapě* v nabídce mapy řádek schová).
 - **Převaděče ukazují kmitočet** přímo ve štítku – pásmo barevně (2 m zeleně, 70 cm purpurově) a druh
@@ -141,7 +141,8 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
 - **Značky se nepřekrývají**: stanice na jednom místě nebo blízko sebe se rozestoupí, tenká šedá čára vede
   ze středu symbolu k tečce, kde stanice opravdu je – čáry se nekříží a žádná tečka se neschová pod symbol
   jiné stanice. V nabídce mapy jde *Rozestavit překrývající se stanice* vypnout (každá značka přesně na svém místě);
-  klepnutí na značky ležící přes sebe nabídne seznam všech stanic na tom místě. **Ocásky** (poslední půlhodina, i vaše vlastní z GPS),
+  klepnutí na značky ležící přes sebe nabídne seznam všech stanic na tom místě. **Ocásky** (vypnuté, dokud je nezvolíte
+  v nabídce ocásků na mapě: posledních 15 minut až 24 hodin; i vaše vlastní z GPS),
   APRS **objekty** jako samostatná místa, nesmyslné skoky se ignorují. **Měření vzdálenosti** podržením
   prstu na dvou bodech.
 - **Okénko naposledy slyšené** (*Nastavení › Aplikace*, vypnuté, dokud si ho nezvolíte; rádiem, nebo rádiem i z
@@ -173,6 +174,8 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
   odkudkoli – rastrové dlaždicové mapy **MBTiles, PMTiles, SQLiteDB** (OsmAnd, Locus), **ZIP** s dlaždicemi
   z/x/y nebo ZIP/7z, ve kterém jsou takové soubory (7z na počítači se 7-Zipem). I víc map naráz; tlačítkem
   mapy se volí *online*, *stažená* a *základní offline*. Vektorové mapy (Mapsforge, vektorové MBTiles) nejdou.
+  **Mapy z APRSdos** (soubory *.MAP z APRS pro DOS z 90. let nebo ZIP s nimi) se kreslí jako čáry a popisky
+  v barvách APRSdos, když chcete, i ve *vzhledu APRSdos* na černém pozadí.
 - **Zprávy** jako konverzace: každá s **barevným kolečkem s písmenem** (první písmeno za číslicí, OK1ABC → A)
   a **červeným počtem nepřečtených zpráv**; filtry **Vše / Nepřečtené** s počty a **hledání** ve značkách
   i textech (bez ohledu na velikost písmen a diakritiku); *⋮ › Označit vše jako přečtené*. Nepřečtené zůstanou
@@ -240,12 +243,12 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
   posílají **CP852, ISO 8859-2 nebo Windows-1250**, se čtou správně (kódování se pozná samo) a náš text dostanou
   v jejich kódování. Spojení přes digipeatery a při opakování čeká déle a po FRMR se znovu naváže.
 - **Terminál přes VARA FM**: stejný terminál přes VARA FM místo AX.25 – *Připojení: VARA FM*.
-- **MesNet**: chatovací druh provozu z HAM Radio Control – soukromé zprávy s potvrzením doručení, skupiny a CQ,
-  přes TNC na 1200 Bd FM nebo 300 Bd na KV. Podle [specifikace protokolu MesNet](https://github.com/ia5krohrc/mesnet-protocol) (verze 1.0).
-  Nezávislá implementace, autor MesNetu ji nevyvíjel ani neschválil; kompatibilita s HAM Radio Control bez záruky.
   VARA běží zvlášť (Windows, nebo Wine na Linuxu) s rádiem na zvukové kartě, např. kabelem AIOC;
   aplikace s ní mluví přes její TCP rozhraní (porty 8300/8301) a ukazuje průběh spojení, PTT
   a buffer pro vysílání.
+- **MesNet**: chatovací druh provozu z HAM Radio Control – soukromé zprávy s potvrzením doručení, skupiny a CQ,
+  přes TNC na 1200 Bd FM nebo 300 Bd na KV. Podle [specifikace protokolu MesNet](https://github.com/ia5krohrc/mesnet-protocol) (verze 1.0).
+  Nezávislá implementace, autor MesNetu ji nevyvíjel ani neschválil; kompatibilita s HAM Radio Control bez záruky.
 - **Soubory**: posílání a příjem souborů přes packet radio – YAPP (standard BPQ, WinPacku, Paxonu) přes
   spojení AX.25 s potvrzováním; před odesláním odhad času, během přenosu průběh, rychlost a zbývající čas;
   každý příchozí soubor se nejdřív nabídne; přerušený přenos naváže.
@@ -285,6 +288,13 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
 - **Log paketů** (Monitor › Pakety): každý rámec pole po poli s hex výpisem; uložení jako **.pcap pro Wireshark** a
   otevření zpět k prohlížení.
 - **APRS nety** z aprsnets.com ve Zprávách › Služby: které běží, kdo je přihlášený, přihlášení jednou zprávou.
+- **Historie zpráv z aprs.fi** (Nastavení › Historie zpráv): s vlastním API klíčem aprs.fi se do konverzací
+  doplní zprávy napsané, když bylo toto zařízení vypnuté, nebo na vašich dalších zařízeních.
+- **Online deníky** (Nastavení › Online deníky): spojení z deníku APRS OTA nahraná do QRZ.com (s API klíčem
+  z předplatného QRZ) a do eQSL.
+- **API pro jiné programy** (Nastavení › API pro jiné programy, vypnuté, dokud ho nepovolíte): malé REST API
+  (JSON, OpenAPI 3.1) pro vytváření, změny a mazání APRS objektů a čtení stanic a rámců – seznam převáděčů
+  klubu, deník, skript. Viz **[návod k API](docs/API.cs.md)**.
 - **Rádiové cesty na mapě**: stanice slyšené přímo, pokrytí každého digipeateru, cesty paketů hop po hopu.
 - **Přelety ISS** s odesláním polohy přes ISS jedním klepnutím (ARISS, 145,825 MHz); **trasy jako GPX / KML**.
 - **LoRa APRS trackery** přes Bluetooth LE (CA2RXU, Nordic UART; KISS i text); digipeater fill-in se **zdržením**.
@@ -343,7 +353,8 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
   [Ferrite](https://ferritefw.dev); najde je hledání v Nastavení); nebo po síti.
 - **GPS telefonu** jako vaše poloha.
 - **Běh na pozadí** (Nastavení › Aplikace): příjem, majáky, zprávy i TAK běží dál, i když
-  aplikace není na obrazovce nebo je telefon zamčený; ukazuje to notifikace.
+  aplikace není na obrazovce nebo je telefon zamčený – na Androidu s notifikací, na iPhonu a iPadu s modrým
+  ukazatelem polohy (obojí potřebuje povolení polohy).
 
 > **Vysílání je ve výchozím stavu vypnuté.** *Vysílání* v horní liště zapněte jen tehdy, když máte
 > radioamatérské oprávnění. APRS-IS jde zapnout až po napsání věty o licenci.
@@ -542,7 +553,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/flet run src/main.py      # nebo: .venv/bin/aprs-kiss
 ```
 
-Při prvním spuštění se otevře **Nastavení**: zadejte svou značku, polohu a jak se dostat k TNC:
+Při prvním spuštění se otevře **průvodce nastavením** (znovu ho spustíte v Nastavení › Stanice): vaše značka,
+poloha a jak se dostat k TNC:
 
 - **KISS přes TCP** – Direwolf (port 8001), nebo rádio sdílené po síti pomocí
   [`kiss_tcp_bridge.py`](https://github.com/michalsiman/aprs-kiss-ha/tree/main/bridge)
@@ -658,7 +670,7 @@ Linux, Windows a Android se používají každý den; macOS, iPhone a iPad také
 | GPS telefonu | – | – | – | ✅ | ✅ |
 | VARA FM | ✅ (VARA ve Wine) | ✅ | VARA na jiném počítači | VARA na jiném počítači | VARA na jiném počítači |
 | BBS SERVER | ✅ | ✅ | ✅ | – (jen počítače) | – (jen počítače) |
-| Běh na pozadí | ✅ | ✅ | ✅ | ✅ (v Nastavení, s notifikací) | omezeno iOS |
+| Běh na pozadí | ✅ | ✅ | ✅ | ✅ (v Nastavení, s notifikací) | ✅ (v Nastavení, s ukazatelem polohy) |
 | Nezhasínání obrazovky, zvuky | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Testy
