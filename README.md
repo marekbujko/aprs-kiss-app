@@ -9,7 +9,7 @@
 [![licence](https://img.shields.io/github/license/michalsiman/aprs-kiss-app?label=licence)](LICENSE)
 [![platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20Android%20%7C%20macOS%20%7C%20iOS-3D46B2)](#platforms)
 ![languages](https://img.shields.io/badge/languages-20-3D46B2)
-[![python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![flet](https://img.shields.io/badge/Flet-1.1.2-5C2D91)](https://flet.dev/)
 ![ham](https://img.shields.io/badge/ham%20radio-APRS%20%C2%B7%20AX.25%20%C2%B7%20KISS-e8590c)
 
@@ -26,7 +26,7 @@ and its [KISS TNC app](https://github.com/armel/uv-k1-k5v3-firmware-custom/wiki/
 Verified also with the **VGC VR-N76** and **AnyTone UV890** handhelds.
 
 > **📻 VGC VR-N76 (and its twins BTECH UV-PRO, Radioddity GA-5WB):** tried on the air over Bluetooth with the
-> radio's built-in KISS TNC – no cable, no extra TNC. **New in 1.4: the app tunes the radio** – type a
+> radio's built-in KISS TNC – no cable, no extra TNC. **The app tunes the radio** – type a
 > frequency in *Settings › TNC connection* and tap *Tune* (firmware 0.7.11 or newer).
 
 **Status: version 2.12, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.12) now and then; between them
@@ -124,8 +124,8 @@ Everything in the [CHANGELOG](CHANGELOG.md).
 - **Map filters** (the funnel): only **weather stations**, only **moving** stations (moved in the last
   10 minutes; a station just heard stays until it is clear it stands still), only **repeaters**, only
   **warnings** (crashes, road works, fires, floods, fog, snow – in Czechia, the US, Australia, Portugal…) – any mix, remembered. In the same menu,
-  **how far**: internet stations up to 20, 50 or 100 km (the APRS-IS server is asked for that area at once)
-  and radio stations up to 20, 50, 100 km or with no limit. Under the map buttons a small line says how
+  **how far**: internet stations up to 20, 50 or 100 km or with no limit (the APRS-IS server is asked for that area
+  at once) and radio stations the same – in miles when miles are chosen. Under the map buttons a small line says how
   many stations are **on the map** right now; a tap on it tells the different callsigns and the nearest and
   furthest one (*Number of points on the map* in the map menu hides the line).
 - **Repeaters show their frequency** right in their tag – band in colour (2 m green, 70 cm magenta) and the
@@ -143,8 +143,8 @@ Everything in the [CHANGELOG](CHANGELOG.md).
 - **Markers never cover each other**: stations at one place or close together move apart, a thin grey line
   leads from the middle of the symbol to a dot where the station really is – the lines never cross and no
   dot hides under another station's symbol. *Spread out overlapping stations* in the map menu switches it off
-  (every marker exactly on its place); a tap on markers lying over each other lists every station there. **Trails** (the last half hour,
-  also your own from the GPS), APRS **objects** as places of their own, impossible jumps ignored.
+  (every marker exactly on its place); a tap on markers lying over each other lists every station there. **Trails** (off until chosen in
+  the map's trail menu: the last 15 minutes up to 24 hours; also your own from the GPS), APRS **objects** as places of their own, impossible jumps ignored.
   **Measure a distance** by a long press on two points.
 - **Last heard box** (*Settings › App*, off until chosen; by radio, or by radio and the internet): a small box in the
   map's bottom left corner with the last station or object heard, as a Kenwood radio shows it – the symbol, the
@@ -176,7 +176,8 @@ Everything in the [CHANGELOG](CHANGELOG.md).
   wherever you get it – raster tile maps in **MBTiles, PMTiles, SQLiteDB** (OsmAnd, Locus), a **ZIP** of z/x/y
   tiles, or a ZIP/7z with such files inside (7z on a computer with 7-Zip). Several maps at once; the map
   button chooses between *online*, *imported* and *basic offline*. Vector maps (Mapsforge, vector MBTiles)
-  are not supported.
+  are not supported. **APRSdos maps** (the *.MAP files of the 1990s APRS for DOS, or a ZIP of them) are drawn
+  as lines and labels in APRSdos colours, with an *APRSdos look* on black if you like.
 - **Messages** as conversations: each with a **coloured circle and a letter** (the suffix's first, OK1ABC → A)
   and a **red count of its unread messages**; **All / Unread** filters with their counts and a **search** in
   callsigns and texts (case and accents ignored); *⋮ › Mark all as read*. Unread stays unread after a restart
@@ -247,13 +248,13 @@ Everything in the [CHANGELOG](CHANGELOG.md).
   themselves) and get our text in their code page. The link waits longer over digipeaters and on repeats, and a
   FRMR sets it up again.
 - **Terminal over VARA FM**: the same terminal over VARA FM instead of AX.25 – *Connection: VARA FM*.
+  VARA runs on its own (Windows, or Wine on Linux) with the radio on a sound card such as an AIOC cable;
+  the app talks to it over its TCP interface (ports 8300/8301) and shows its progress, PTT and the
+  transmit buffer.
 - **MesNet**: the chat mode of HAM Radio Control – private messages with delivery confirmation, groups and CQ,
   through the TNC at 1200 Bd FM or 300 Bd on HF. Follows the [MesNet protocol specification](https://github.com/ia5krohrc/mesnet-protocol)
   (version 1.0). An independent implementation, not developed or endorsed by the author of MesNet; compatibility
   with HAM Radio Control "as is".
-  VARA runs on its own (Windows, or Wine on Linux) with the radio on a sound card such as an AIOC cable;
-  the app talks to it over its TCP interface (ports 8300/8301) and shows its progress, PTT and the
-  transmit buffer.
 - **Files**: send a file to another station and receive files over packet radio – YAPP (the standard of
   BPQ, WinPack, Paxon) over a connected AX.25 link; a time estimate before sending, progress, speed and the
   time left while it runs; every incoming file is offered first; an interrupted transfer resumes.
@@ -292,6 +293,13 @@ Everything in the [CHANGELOG](CHANGELOG.md).
 - **Packet log** (Monitor › Packets): every frame field by field with a hex dump; saved as a **.pcap for Wireshark**
   and opened again to look through.
 - **APRS nets** from aprsnets.com in Messages › Services: which are on, who checked in, check in with one message.
+- **Message history from aprs.fi** (Settings › Message history): with your own aprs.fi API key, messages written
+  while this device was off, or on your other devices, are fetched into the conversations.
+- **Online logbooks** (Settings › Online logbooks): QSOs from the APRS OTA log uploaded to QRZ.com (with a QRZ
+  subscription's API key) and eQSL.
+- **An API for other programs** (Settings › API for other programs, off until allowed): a small REST API (JSON,
+  OpenAPI 3.1) to make, change and delete APRS objects and read stations and frames – a club's repeater list, a
+  logger, a script. See the **[API guide](docs/API.md)**.
 - **Radio paths on the map**: stations heard directly, each digipeater's coverage, packet paths drawn hop by hop.
 - **ISS passes** with a one-tap position via the ISS (ARISS, 145.825 MHz); **trails as GPX / KML**.
 - **LoRa APRS trackers** over Bluetooth LE (CA2RXU, Nordic UART; KISS or text); a **viscous** fill-in digipeater.
@@ -350,7 +358,8 @@ Everything in the [CHANGELOG](CHANGELOG.md).
   [Ferrite](https://ferritefw.dev) firmware; found by a scan in Settings); or over the network.
 - **The phone's GPS** as your position.
 - **Running in the background** (Settings › App): receiving, beacons, messages and TAK
-  go on when the app is not on screen or the phone is locked, with a notification.
+  go on when the app is not on screen or the phone is locked – on Android with a notification, on an iPhone or
+  iPad with the blue location indicator (both need the location permission).
 
 > **Transmitting is off by default.** Switch *Transmit* on in the top bar only if you hold an amateur
 > radio licence. APRS-IS can be switched on only after typing the licence statement.
@@ -549,7 +558,8 @@ python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 .venv/bin/flet run src/main.py      # or: .venv/bin/aprs-kiss
 ```
 
-The first start opens **Settings**: set your callsign, your position and how to reach the TNC:
+The first start opens the **setup assistant** (it can be run again from Settings › Station): your callsign,
+your position and how to reach the TNC:
 
 - **KISS over TCP** – Direwolf (port 8001), or the radio shared on the network with
   [`kiss_tcp_bridge.py`](https://github.com/michalsiman/aprs-kiss-ha/tree/main/bridge)
@@ -666,7 +676,7 @@ Linux, Windows and Android are used every day; macOS, iPhone and iPad too (Willi
 | Phone's own GPS | – | – | – | ✅ | ✅ |
 | VARA FM | ✅ (VARA in Wine) | ✅ | VARA on another computer | VARA on another computer | VARA on another computer |
 | BBS SERVER | ✅ | ✅ | ✅ | – (computers only) | – (computers only) |
-| Running in the background | ✅ | ✅ | ✅ | ✅ (Settings, with a notification) | limited by iOS |
+| Running in the background | ✅ | ✅ | ✅ | ✅ (Settings, with a notification) | ✅ (Settings, with the location indicator) |
 | Keep the screen on, sounds | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Tests
