@@ -253,6 +253,19 @@ def _set_eye(app: App, eye: ft.IconButton, state: bool | None) -> None:
     eye.tooltip = app.t(tip)
 
 
+def file_key(rid: str) -> str:
+    """The scroll key of a file's row in Settings › Routes and markers."""
+    return f"routes-file-{rid}"
+
+
+async def file_settings(app: App, rid: str | None) -> None:
+    """Settings › Routes and markers, with this file's row open and in view (from a route's or a waypoint's box)."""
+    app.pop_dialog()
+    app.select("settings")
+    if app.current_key == "settings":  # not held back by unsaved changes elsewhere
+        await app.view("settings").open_routes(rid)
+
+
 def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, object]:
     """The kept files, each folded: an eye for all of it, ⋮ (show on the map, delete); opened, its routes (lines)
     – each with an eye, its colour, ⋮ (follow, follow backwards, show on the map) – and its Waypoints, an eye for
@@ -265,6 +278,7 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
     rows = (ft.ReorderableListView(spacing=4, show_default_drag_handles=False, build_controls_on_demand=False)
             if settings else ft.Column(tight=True, spacing=0, scroll=ft.ScrollMode.AUTO))
     eyes: dict[str, dict] = {}  # a file's eyes: "all", "points" (Waypoints), "line" {n: eye}, "point" {n: eye}
+    tiles: dict[str, ft.ExpansionTile] = {}  # each file's folding row (a route's or a waypoint's box opens one)
 
     def sync(rid: str) -> None:
         """A file's eyes as the library has it now."""
@@ -405,7 +419,7 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
                 ft.Icon(ft.Icons.DRAG_INDICATOR, size=20, color=ft.Colors.ON_SURFACE_VARIANT),
                 tooltip=t("routes_drag"), mouse_cursor=ft.MouseCursor.GRAB), e["all"]], spacing=0, tight=True)
         shape = ft.RoundedRectangleBorder(radius=10)
-        return ft.ExpansionTile(
+        tile = tiles[rid] = ft.ExpansionTile(
             leading=leading, maintain_state=True, controls_padding=ft.Padding.only(left=24, right=4),
             shape=shape, collapsed_shape=shape, dense=True,
             **({"bgcolor": ft.Colors.with_opacity(0.05, ft.Colors.ON_SURFACE),
@@ -422,6 +436,9 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
                 ]),
             ], spacing=8, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             controls=parts)
+        if settings:
+            tile.key = ft.ScrollKey(file_key(rid))
+        return tile
 
     def reorder(ev) -> None:
         """A file dragged to another place (the list on the screen has moved it already): the same order kept."""
@@ -434,6 +451,7 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
 
     def fill() -> None:
         eyes.clear()
+        tiles.clear()
         rows.controls = [file_row(item) for item in lib.items]
         if not lib.items:
             empty = ft.Text(t("routes_none" if settings else "routes_empty"), size=13,
@@ -453,6 +471,8 @@ def routes_tree(app: App, leave, settings: bool = False) -> tuple[ft.Control, ob
         rows.on_reorder = reorder
     fill()
     nav.tree_refresh = {**getattr(nav, "tree_refresh", {}), "settings" if settings else "window": fill}
+    if settings:
+        nav.settings_tiles = tiles
     return (ft.Column([rows, note], spacing=4, tight=True) if settings else rows), fill
 
 
@@ -535,18 +555,116 @@ def routes_arrange(app: App) -> ft.Control:
     ], spacing=8, tight=True)
 
 
-def waypoint_dialog(app: App, lat: float, lon: float, name: str) -> None:
-    """A route's point (waypoint, placemark) tapped on the map."""
+def _file_title(app: App, icon: ft.Control, name: str, rid: str | None) -> ft.Row:
+    """A box's title: what it is, and (when it comes from a file) a way to that file's settings."""
+    gear = ft.IconButton(ft.Icons.SETTINGS_OUTLINED, tooltip=app.t("routes_file_settings"),
+                         on_click=lambda _e: app.page.run_task(file_settings, app, rid), visible=bool(rid))
+    return ft.Row([icon, ft.Text(name, expand=True), gear], spacing=12,
+                  vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+
+def _how_far(app: App, points, nearest: bool = True) -> str:
+    """How far the nearest of the points is from us, and which way ("nearest point 1.2 mi NE"; one point:
+    "1.2 mi NE"); "" without our position."""
+    from .views.base import bearing, distance_km, distance_short  # noqa: PLC0415 - the views import this module
+
+    here = app.engine.my_position()
+    if not here or not points:
+        return ""
+    lat, lon = min(points, key=lambda p: distance_km(*here, p[0], p[1]))[:2]
+    far, way = distance_short(distance_km(*here, lat, lon)), bearing(*here, lat, lon)
+    return app.t("routes_nearest", d=far, dir=way) if nearest else f"{far} {way}"
+
+
+def route_dialog(app: App, rid: str, n: int) -> None:
+    """A route (one line of a file) tapped on the map: what it is, where it is from us, the file it belongs to
+    with its other routes and its waypoints (a tap on another route: that one), and what can be done with it –
+    follow it (either way), hide it, the file's settings."""
     t = app.t
+    lib = app.nav.library
+    item, route = lib.get(rid), lib.route(rid)
+    if not item or not route or not 0 <= n < len(route.lines):
+        return
+    dim = ft.Colors.ON_SURFACE_VARIANT
+    name = route.line_name(n) or t("routes_line", n=n + 1)
+    facts = [distance(routes.line_length(route.lines[n]))]
+    if far := _how_far(app, route.lines[n]):
+        facts.append(far)
+    shown_lines, shown_points = lib.visible(item, route)
+
+    def other(m: int):
+        def go(_e) -> None:
+            app.pop_dialog()
+            route_dialog(app, rid, m)
+        return go
+
+    rows: list[ft.Control] = []
+    for m in range(len(route.lines)):
+        this = m == n
+        rows.append(ft.Container(ft.Row([
+            ft.Container(width=14, height=14, border_radius=7, bgcolor=lib.line_color(item, m)),
+            ft.Text(route.line_name(m) or t("routes_line", n=m + 1), expand=True, max_lines=1,
+                    overflow=ft.TextOverflow.ELLIPSIS, weight=ft.FontWeight.BOLD if this else None,
+                    color=None if m in shown_lines else dim),
+            ft.Text(distance(routes.line_length(route.lines[m])), size=12, color=dim),
+        ], spacing=8), padding=ft.Padding.symmetric(vertical=4, horizontal=6), border_radius=6,
+            bgcolor=ft.Colors.with_opacity(0.12, ft.Colors.PRIMARY) if this else None,
+            on_click=None if this else other(m), tooltip=None if this else t("routes_open_other")))
+    if route.points:
+        rows.append(ft.Row([ft.Icon(ft.Icons.FLAG, size=14, color=item.get("color")),
+                            ft.Text(t("routes_waypoints", n=len(route.points)), size=13,
+                                    color=None if shown_points else dim)], spacing=8))
+
+    def follow(reverse: bool) -> None:
+        app.pop_dialog()
+        lib.show(rid, True, lines=[n])
+        app.nav.route(rid, reverse, line=n)
+
+    def hide(_e) -> None:
+        app.pop_dialog()
+        lib.show(rid, False, lines=[n])
+        routes_changed(app)
+        app.update_shown()
+
+    app.show_dialog(ft.AlertDialog(
+        title=_file_title(app, ft.Container(width=26, height=26, border_radius=13,
+                                            bgcolor=lib.line_color(item, n)), name, rid),
+        content=ft.Column([
+            ft.Text(" · ".join(facts), color=dim),
+            ft.Text(t("routes_in_file", file=item["name"], i=n + 1, n=len(route.lines)), size=13,
+                    weight=ft.FontWeight.BOLD),
+            ft.Column(rows, spacing=2, tight=True, scroll=ft.ScrollMode.AUTO,
+                      height=260 if len(rows) > 7 else None),
+        ], tight=True, spacing=8, width=420),
+        actions=[ft.FilledButton(t("routes_follow"), icon=ft.Icons.NAVIGATION, on_click=lambda _e: follow(False)),
+                 ft.TextButton(t("routes_reverse"), icon=ft.Icons.SWAP_VERT, on_click=lambda _e: follow(True)),
+                 ft.TextButton(t("routes_hide"), icon=ft.Icons.VISIBILITY_OFF, on_click=hide),
+                 ft.TextButton(t("close"), on_click=lambda _e: app.pop_dialog())],
+        actions_overflow_button_spacing=4,
+    ))
+
+
+def waypoint_dialog(app: App, lat: float, lon: float, name: str, rid: str | None = None) -> None:
+    """A route's point (waypoint, placemark) tapped on the map: where it is, the file it comes from (and a way to
+    that file's settings), navigate there."""
+    t = app.t
+    item = app.nav.library.get(rid) if rid else None
 
     def go(_e) -> None:
         app.pop_dialog()
         app.nav.place(lat, lon, name)
 
+    facts = [f"{lat:.5f}, {lon:.5f}"]
+    if far := _how_far(app, [(lat, lon)], nearest=False):
+        facts.append(far)
+    body: list[ft.Control] = [ft.Text(" · ".join(facts), selectable=True)]
+    if item:
+        body.append(ft.Text(t("routes_point_in", file=item["name"]), size=13, weight=ft.FontWeight.BOLD))
+    body.append(app.place_buttons(lat, lon, name))
     app.show_dialog(ft.AlertDialog(
-        title=ft.Row([ft.Icon(ft.Icons.FLAG, color=ft.Colors.PRIMARY), ft.Text(name or t("routes_point"))], spacing=8),
-        content=ft.Column([ft.Text(f"{lat:.5f}, {lon:.5f}", selectable=True), app.place_buttons(lat, lon, name)],
-                          tight=True, spacing=8, width=380),
+        title=_file_title(app, ft.Icon(ft.Icons.FLAG, color=(item or {}).get("color") or ft.Colors.PRIMARY),
+                          name or t("routes_point"), item and rid),
+        content=ft.Column(body, tight=True, spacing=8, width=380),
         actions=[ft.FilledButton(t("nav_app"), icon=ft.Icons.NAVIGATION, on_click=go),
                  ft.TextButton(t("close"), on_click=lambda _e: app.pop_dialog())],
     ))

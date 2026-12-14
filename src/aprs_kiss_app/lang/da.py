@@ -1,6 +1,7 @@
 NAME = "Dansk"
 
 TEXTS = {
+    "routes_in_file": "I {file} – rute {i} af {n}", "routes_file_settings": "Indstillinger for denne fil", "routes_nearest": "nærmeste punkt {d} {dir}", "routes_hide": "Skjul", "routes_open_other": "Åbn denne rute", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvist vist – tryk for at vise alt",
     "routes_eye_off": "Skjult – tryk for at vise",
     "routes_eye_on": "Vist – tryk for at skjule",

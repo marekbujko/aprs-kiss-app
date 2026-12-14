@@ -1,6 +1,7 @@
 NAME = 'हिन्दी'
 
 TEXTS = {
+    "routes_in_file": "{file} में – रूट {n} में से {i}", "routes_file_settings": "इस फ़ाइल की सेटिंग्स", "routes_nearest": "सबसे नज़दीकी बिंदु {d} {dir}", "routes_hide": "छिपाएँ", "routes_open_other": "यह रूट खोलें", "routes_point_in": "{file} में",
     "routes_eye_some": "आंशिक रूप से दिख रहा है – सब दिखाने के लिए टैप करें",
     "routes_eye_off": "छिपा है – दिखाने के लिए टैप करें",
     "routes_eye_on": "दिख रहा है – छिपाने के लिए टैप करें",

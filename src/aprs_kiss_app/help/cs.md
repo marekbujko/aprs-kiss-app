@@ -388,6 +388,10 @@ pásmech se nešifruje). Na telefonu vede z GeoChatu zpět na mapu šipka nahoř
   na tečku ji změníš) a ⋮ › *Sledovat*, *Sledovat obráceně* nebo *Ukázat na mapě*; oko Bodů trasy přepne všechny
   a po rozbalení má oko každý bod. Soubory jsou v pořadí nastaveném v *Nastavení › Trasy a značky* (tam vede tlačítko
   nahoře).
+  **Klepnutím na trasu v mapě** se otevře její okénko: jak je dlouhá a jak daleko je její nejbližší bod, soubor,
+  ve kterém je, s jeho dalšími trasami (klepnutím otevřeš jinou) a body, *Sledovat*, *Sledovat obráceně* a *Skrýt*.
+  Okénko klepnutého bodu trasy také říká, ze kterého souboru je. V obou otevře ozubené kolo (⚙) ten soubor
+  v *Nastavení › Trasy a značky*.
   Při sledování trasy pruh říká, kolik z ní zbývá, a vede po ní; zvuk a hláška řeknou, když jsi víc než 50 m mimo ni
   a když jsi zase na ní.
 - **Jít po její trase**: v detailu stanice – kudy jela (její polohy za poslední hodinu) se stane trasou.

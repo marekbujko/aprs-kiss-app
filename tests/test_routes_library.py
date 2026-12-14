@@ -189,3 +189,28 @@ class FollowOneRouteTest(unittest.TestCase):
         self.aim(reverse=False)
         self.assertEqual(len(self.way()), 5)  # all three lines joined (a point repeated where two meet: once)
         self.assertEqual(self.nav.name(), self.nav.library.get(self.rid)["name"])  # the file's name
+
+
+class RouteTapTest(unittest.TestCase):
+    """A tap near a route's line on the map finds that route (the nearest one), and nothing further away."""
+
+    def test_nearest_line_within_reach(self):
+        import types
+
+        from aprs_kiss_app.declutter import to_px
+        from aprs_kiss_app.views.map import MapView
+
+        def line(*pts):
+            return [to_px(lat, lon, 0) for lat, lon in pts]
+
+        view = types.SimpleNamespace(
+            ROUTE_TAP_PX=MapView.ROUTE_TAP_PX, _view_at=(50.0, 14.0, 15.0), _zoom=15.0,
+            _route_hits=[("a", 0, line((50.0, 14.0), (50.0, 14.01))),   # west–east along 50.0
+                         ("a", 1, line((50.001, 14.0), (50.001, 14.01))),  # some 110 m north of it
+                         ("b", 0, line((50.1, 14.0), (50.1, 14.01)))])
+        at = lambda lat, lon: MapView._route_at(view, lat, lon)  # noqa: E731
+        self.assertEqual(at(50.00002, 14.005), ("a", 0))  # about 2 m off the first line
+        self.assertEqual(at(50.00098, 14.005), ("a", 1))  # next to the second
+        self.assertIsNone(at(50.0005, 14.005))  # halfway between, 55 m from each: too far at zoom 15
+        view._view_at = (50.0, 14.0, 10.0)  # zoomed out: the same 55 m are a few pixels, the nearer one wins
+        self.assertEqual(at(50.0004, 14.005), ("a", 0))

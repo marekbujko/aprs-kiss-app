@@ -1,6 +1,7 @@
 NAME = '日本語'
 
 TEXTS = {
+    "routes_in_file": "{file} 内 – ルート {i}/{n}", "routes_file_settings": "このファイルの設定", "routes_nearest": "最寄りの地点 {d} {dir}", "routes_hide": "非表示", "routes_open_other": "このルートを開く", "routes_point_in": "{file} 内",
     "routes_eye_some": "一部表示 – タップですべて表示",
     "routes_eye_off": "非表示 – タップで表示",
     "routes_eye_on": "表示中 – タップで非表示",

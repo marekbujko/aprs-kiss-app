@@ -1,6 +1,7 @@
 NAME = "Svenska"
 
 TEXTS = {
+    "routes_in_file": "I {file} – rutt {i} av {n}", "routes_file_settings": "Inställningar för den här filen", "routes_nearest": "närmaste punkt {d} {dir}", "routes_hide": "Dölj", "routes_open_other": "Öppna den här rutten", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvis visad – tryck för att visa allt",
     "routes_eye_off": "Dold – tryck för att visa",
     "routes_eye_on": "Visas – tryck för att dölja",

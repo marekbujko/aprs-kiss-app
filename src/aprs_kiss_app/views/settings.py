@@ -951,16 +951,21 @@ class SettingsView(View):
         except RuntimeError:  # not on the screen
             pass
 
-    async def open_routes(self) -> None:
-        """The Routes window (Arrange): the Routes and markers block open and scrolled to."""
+    async def open_routes(self, rid: str | None = None) -> None:
+        """The Routes window (Arrange), a route's or a waypoint's box (the file's settings): the Routes and markers
+        block open and scrolled to – with that file's row open and in view."""
         if self.search.value:  # the block may be hidden by a search
             self.search.value = ""
             self._search_changed()
         self.routes_tile.expanded = True
+        tile = getattr(self.app.nav, "settings_tiles", {}).get(rid) if rid else None
+        if tile is not None:
+            tile.expanded = True
         self.app.update_shown()
         await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
         try:
-            await self.form.scroll_to(scroll_key=ROUTES_KEY, duration=300)
+            await self.form.scroll_to(scroll_key=nav_ui.file_key(rid) if tile is not None else ROUTES_KEY,
+                                      duration=300)
         except RuntimeError:  # not on the screen
             pass
 

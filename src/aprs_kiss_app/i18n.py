@@ -9,6 +9,7 @@ import os
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
+        "routes_in_file": "In {file} – route {i} of {n}", "routes_file_settings": "Settings for this file", "routes_nearest": "nearest point {d} {dir}", "routes_hide": "Hide", "routes_open_other": "Open this route", "routes_point_in": "In {file}",
         "routes_eye_some": "Partly shown – tap to show all",
         "routes_eye_off": "Hidden – tap to show",
         "routes_eye_on": "Shown – tap to hide",
@@ -262,6 +263,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_data": "Settings and history",
     },
     "cs": {
+        "routes_in_file": "V souboru {file} – trasa {i} z {n}", "routes_file_settings": "Nastavení tohoto souboru", "routes_nearest": "nejbližší bod {d} {dir}", "routes_hide": "Skrýt", "routes_open_other": "Otevřít tuto trasu", "routes_point_in": "V souboru {file}",
         "routes_eye_some": "Zčásti zobrazeno – klepnutím zobrazíš vše",
         "routes_eye_off": "Skryto – klepnutím zobrazíš",
         "routes_eye_on": "Zobrazeno – klepnutím skryješ",

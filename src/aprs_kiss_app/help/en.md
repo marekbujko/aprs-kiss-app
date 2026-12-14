@@ -399,6 +399,9 @@ Not a way along the roads: an **arrow and a distance**, as with geocaching.
   own eye, its colour (tap the dot to change it) and ⋮ › *Follow*, *Follow backwards* or *Show on the map*; the
   Waypoints eye switches them all, and opened, each waypoint has its own. The files come in the order set in
   *Settings › Routes and markers* (the arrange button at the top goes there).
+  **Tap a route on the map** for its box: how long it is and how far its nearest point is, the file it is in with
+  its other routes (tap one to open it) and waypoints, *Follow*, *Follow backwards* and *Hide*. A tapped waypoint's
+  box names its file too. In both, the gear (⚙) opens that file in *Settings › Routes and markers*.
   Following a route: the bar says how much of it is left and leads along it, and a sound and a line say when you are
   more than 50 m off it and when you are back.
 - **Follow its way**: in a station's details – the way it went (its positions of the last hour) becomes the route.

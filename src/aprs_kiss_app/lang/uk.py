@@ -1,6 +1,7 @@
 NAME = "Українська"
 
 TEXTS = {
+    "routes_in_file": "У {file} – маршрут {i} з {n}", "routes_file_settings": "Налаштування цього файлу", "routes_nearest": "найближча точка {d} {dir}", "routes_hide": "Сховати", "routes_open_other": "Відкрити цей маршрут", "routes_point_in": "У {file}",
     "routes_eye_some": "Показано частково – торкнися, щоб показати все",
     "routes_eye_off": "Сховано – торкнися, щоб показати",
     "routes_eye_on": "Показано – торкнися, щоб сховати",

@@ -1,6 +1,7 @@
 NAME = "Slovenčina"
 
 TEXTS = {
+    "routes_in_file": "V súbore {file} – trasa {i} z {n}", "routes_file_settings": "Nastavenia tohto súboru", "routes_nearest": "najbližší bod {d} {dir}", "routes_hide": "Skryť", "routes_open_other": "Otvoriť túto trasu", "routes_point_in": "V súbore {file}",
     "routes_eye_some": "Čiastočne zobrazené – ťuknutím zobrazíš všetko",
     "routes_eye_off": "Skryté – ťuknutím zobrazíš",
     "routes_eye_on": "Zobrazené – ťuknutím skryješ",

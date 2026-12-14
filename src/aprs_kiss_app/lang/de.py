@@ -1,6 +1,7 @@
 NAME = "Deutsch"
 
 TEXTS = {
+    "routes_in_file": "In {file} – Route {i} von {n}", "routes_file_settings": "Einstellungen dieser Datei", "routes_nearest": "nächster Punkt {d} {dir}", "routes_hide": "Ausblenden", "routes_open_other": "Diese Route öffnen", "routes_point_in": "In {file}",
     "routes_eye_some": "Teilweise angezeigt – tippen, um alles zu zeigen",
     "routes_eye_off": "Ausgeblendet – tippen zum Anzeigen",
     "routes_eye_on": "Angezeigt – tippen zum Ausblenden",

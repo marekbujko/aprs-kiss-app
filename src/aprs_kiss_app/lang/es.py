@@ -1,6 +1,7 @@
 NAME = "Español"
 
 TEXTS = {
+    "routes_in_file": "En {file} – ruta {i} de {n}", "routes_file_settings": "Ajustes de este archivo", "routes_nearest": "punto más cercano {d} {dir}", "routes_hide": "Ocultar", "routes_open_other": "Abrir esta ruta", "routes_point_in": "En {file}",
     "routes_eye_some": "Visible en parte – toca para mostrar todo",
     "routes_eye_off": "Oculto – toca para mostrar",
     "routes_eye_on": "Visible – toca para ocultar",

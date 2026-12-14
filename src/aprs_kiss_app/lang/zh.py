@@ -1,6 +1,7 @@
 NAME = '中文（简体）'
 
 TEXTS = {
+    "routes_in_file": "在 {file} 中 – 第 {i}/{n} 条路线", "routes_file_settings": "此文件的设置", "routes_nearest": "最近点 {d} {dir}", "routes_hide": "隐藏", "routes_open_other": "打开此路线", "routes_point_in": "在 {file} 中",
     "routes_eye_some": "部分显示 – 点按全部显示",
     "routes_eye_off": "已隐藏 – 点按显示",
     "routes_eye_on": "已显示 – 点按隐藏",

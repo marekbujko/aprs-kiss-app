@@ -1,6 +1,7 @@
 NAME = "Norsk bokmål"
 
 TEXTS = {
+    "routes_in_file": "I {file} – rute {i} av {n}", "routes_file_settings": "Innstillinger for denne filen", "routes_nearest": "nærmeste punkt {d} {dir}", "routes_hide": "Skjul", "routes_open_other": "Åpne denne ruten", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvis vist – trykk for å vise alt",
     "routes_eye_off": "Skjult – trykk for å vise",
     "routes_eye_on": "Vist – trykk for å skjule",

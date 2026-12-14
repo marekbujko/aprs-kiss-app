@@ -1,6 +1,7 @@
 NAME = "Српски"
 
 TEXTS = {
+    "routes_in_file": "У {file} – рута {i} од {n}", "routes_file_settings": "Подешавања ове датотеке", "routes_nearest": "најближа тачка {d} {dir}", "routes_hide": "Сакриј", "routes_open_other": "Отвори ову руту", "routes_point_in": "У {file}",
     "routes_eye_some": "Делимично приказано – додирни да прикажеш све",
     "routes_eye_off": "Сакривено – додирни да прикажеш",
     "routes_eye_on": "Приказано – додирни да сакријеш",

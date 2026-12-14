@@ -1,6 +1,7 @@
 NAME = 'Tiếng Việt'
 
 TEXTS = {
+    "routes_in_file": "Trong {file} – tuyến {i}/{n}", "routes_file_settings": "Cài đặt của tệp này", "routes_nearest": "điểm gần nhất {d} {dir}", "routes_hide": "Ẩn", "routes_open_other": "Mở tuyến này", "routes_point_in": "Trong {file}",
     "routes_eye_some": "Hiện một phần – chạm để hiện tất cả",
     "routes_eye_off": "Đang ẩn – chạm để hiện",
     "routes_eye_on": "Đang hiện – chạm để ẩn",
