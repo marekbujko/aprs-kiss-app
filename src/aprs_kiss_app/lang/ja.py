@@ -1131,7 +1131,7 @@ TEXTS = {
     'appearance_section': "外観",
     'language': "言語",
     'lang_auto': "システム",
-    'theme': "外観",
+    'theme': "テーマ",
     'theme_auto': "システムと同じ",
     'theme_light': "ライト",
     'theme_dark': "ダーク",

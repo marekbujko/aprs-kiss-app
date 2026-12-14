@@ -176,7 +176,7 @@ TEXTS = {
     "licence_text": "Imam veljavno radioamatersko dovoljenje",
     "licence_required": "Za vklop APRS-IS vpišite stavek o dovoljenju natanko tako, kot je prikazan.",
     "app_section": "Aplikacija", "appearance_section": "Videz", "language": "Jezik", "lang_auto": "Kot sistem",
-    "theme": "Videz", "theme_auto": "Kot sistem", "theme_light": "Svetel", "theme_dark": "Temen",
+    "theme": "Tema", "theme_auto": "Kot sistem", "theme_light": "Svetel", "theme_dark": "Temen",
     "save": "Shrani", "saved": "Shranjeno; povezava se znova zažene z novimi nastavitvami.",
     "first_run": "Dobrodošli! Vnesite klicni znak in povezavo s TNC, nato pritisnite Shrani.",
     "aprsis_state": "APRS-IS", "verified": "prijavljeno",

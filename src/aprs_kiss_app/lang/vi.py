@@ -1131,7 +1131,7 @@ TEXTS = {
     'appearance_section': "Giao diện",
     'language': "Ngôn ngữ",
     'lang_auto': "Hệ thống",
-    'theme': "Giao diện",
+    'theme': "Chủ đề",
     'theme_auto': "Theo hệ thống",
     'theme_light': "Sáng",
     'theme_dark': "Tối",

@@ -1131,7 +1131,7 @@ TEXTS = {
     'appearance_section': "外观",
     'language': "语言",
     'lang_auto': "系统",
-    'theme': "外观",
+    'theme': "主题",
     'theme_auto': "跟随系统",
     'theme_light': "浅色",
     'theme_dark': "深色",

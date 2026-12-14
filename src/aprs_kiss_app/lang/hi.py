@@ -1131,7 +1131,7 @@ TEXTS = {
     'appearance_section': "रूप",
     'language': "भाषा",
     'lang_auto': "सिस्टम",
-    'theme': "रूप",
+    'theme': "थीम",
     'theme_auto': "सिस्टम के अनुसार",
     'theme_light': "हल्का",
     'theme_dark': "गहरा",

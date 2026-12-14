@@ -178,7 +178,7 @@ TEXTS = {
     "licence_text": "Posiadam ważną licencję krótkofalarską",
     "licence_required": "Aby włączyć APRS-IS, wpisz zdanie o licencji dokładnie tak, jak jest podane.",
     "app_section": "Aplikacja", "appearance_section": "Wygląd", "language": "Język", "lang_auto": "Jak w systemie",
-    "theme": "Wygląd", "theme_auto": "Jak w systemie", "theme_light": "Jasny", "theme_dark": "Ciemny",
+    "theme": "Motyw", "theme_auto": "Jak w systemie", "theme_light": "Jasny", "theme_dark": "Ciemny",
     "save": "Zapisz", "saved": "Zapisano; połączenie zostanie uruchomione ponownie z nowymi ustawieniami.",
     "first_run": "Witaj! Ustaw swój znak i połączenie z TNC, a potem naciśnij Zapisz.",
     "aprsis_state": "APRS-IS", "verified": "zalogowano",

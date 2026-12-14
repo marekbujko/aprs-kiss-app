@@ -177,7 +177,7 @@ TEXTS = {
     "licence_text": "Je possède une licence de radioamateur valide",
     "licence_required": "Pour activer APRS-IS, tapez la phrase sur votre licence exactement comme affichée.",
     "app_section": "Application", "appearance_section": "Apparence", "language": "Langue", "lang_auto": "Comme le système",
-    "theme": "Apparence", "theme_auto": "Comme le système", "theme_light": "Claire", "theme_dark": "Sombre",
+    "theme": "Thème", "theme_auto": "Comme le système", "theme_light": "Claire", "theme_dark": "Sombre",
     "save": "Enregistrer", "saved": "Enregistré ; la connexion redémarre avec les nouveaux réglages.",
     "first_run": "Bienvenue ! Indiquez votre indicatif et comment joindre le TNC, puis Enregistrer.",
     "aprsis_state": "APRS-IS", "verified": "connecté et vérifié",

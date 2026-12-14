@@ -176,7 +176,7 @@ TEXTS = {
     "licence_text": "Jeg har en gyldig amatørradiolicens",
     "licence_required": "For at slå APRS-IS til, skriv sætningen om din licens præcis som vist.",
     "app_section": "App", "appearance_section": "Udseende", "language": "Sprog", "lang_auto": "Som systemet",
-    "theme": "Udseende", "theme_auto": "Som systemet", "theme_light": "Lyst", "theme_dark": "Mørkt",
+    "theme": "Tema", "theme_auto": "Som systemet", "theme_light": "Lyst", "theme_dark": "Mørkt",
     "save": "Gem", "saved": "Gemt; forbindelsen genstarter med de nye indstillinger.",
     "first_run": "Velkommen! Angiv dit kaldesignal og hvordan TNC'en nås, og tryk Gem.",
     "aprsis_state": "APRS-IS", "verified": "logget ind",
