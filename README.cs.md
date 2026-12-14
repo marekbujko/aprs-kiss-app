@@ -140,7 +140,7 @@ Vše v [CHANGELOGu](CHANGELOG.md) (anglicky).
   jinde LibreWXR (v Evropě radary EUMETNET OPERA); nový snímek každých 5 minut, dokud je mapa vidět, jeho čas v rohu mapy.
 - **Značky se nepřekrývají**: stanice na jednom místě nebo blízko sebe se rozestoupí, tenká šedá čára vede
   ze středu symbolu k tečce, kde stanice opravdu je – čáry se nekříží a žádná tečka se neschová pod symbol
-  jiné stanice. V nabídce mapy jde *Rozestavit překrývající se stanice* vypnout (každá značka přesně na svém místě);
+  jiné stanice. V Nastavení › Vzhled jde *Rozestavit překrývající se stanice* vypnout (každá značka přesně na svém místě);
   klepnutí na značky ležící přes sebe nabídne seznam všech stanic na tom místě. **Ocásky** (vypnuté, dokud je nezvolíte
   v nabídce ocásků na mapě: posledních 15 minut až 24 hodin; i vaše vlastní z GPS),
   APRS **objekty** jako samostatná místa, nesmyslné skoky se ignorují. **Měření vzdálenosti** podržením

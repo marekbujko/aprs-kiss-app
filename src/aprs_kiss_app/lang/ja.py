@@ -183,7 +183,6 @@ TEXTS = {
     'trail_auto': "局ごとの色（コールサインから）",
     'trail_track': "追跡：軌跡をオフにしていても、この局の軌跡を常に地図に表示",
     'map_aprs_symbols': "APRS アイコン（aprs.fi）",
-    'map_tags': "局のタグ…",
     'map_tags_title': "局のタグ",
     'tag_speed': "速度と方向",
     'tag_altitude': "高度",

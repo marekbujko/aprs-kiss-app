@@ -142,7 +142,7 @@ Everything in the [CHANGELOG](CHANGELOG.md).
   LibreWXR elsewhere (the EUMETNET OPERA radars in Europe); a new picture every 5 minutes while the map is shown, its time in the map's corner.
 - **Markers never cover each other**: stations at one place or close together move apart, a thin grey line
   leads from the middle of the symbol to a dot where the station really is – the lines never cross and no
-  dot hides under another station's symbol. *Spread out overlapping stations* in the map menu switches it off
+  dot hides under another station's symbol. *Spread out overlapping stations* in Settings › Appearance switches it off
   (every marker exactly on its place); a tap on markers lying over each other lists every station there. **Trails** (off until chosen in
   the map's trail menu: the last 15 minutes up to 24 hours; also your own from the GPS), APRS **objects** as places of their own, impossible jumps ignored.
   **Measure a distance** by a long press on two points.
