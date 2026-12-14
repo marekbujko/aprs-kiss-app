@@ -646,13 +646,9 @@ def route_dialog(app: App, rid: str, n: int) -> None:
 
 def waypoint_dialog(app: App, lat: float, lon: float, name: str, rid: str | None = None) -> None:
     """A route's point (waypoint, placemark) tapped on the map: where it is, the file it comes from (and a way to
-    that file's settings), navigate there."""
+    that file's settings), and the place's buttons (navigate there in the app, a web map, share)."""
     t = app.t
     item = app.nav.library.get(rid) if rid else None
-
-    def go(_e) -> None:
-        app.pop_dialog()
-        app.nav.place(lat, lon, name)
 
     facts = [f"{lat:.5f}, {lon:.5f}"]
     if far := _how_far(app, [(lat, lon)], nearest=False):
@@ -665,6 +661,5 @@ def waypoint_dialog(app: App, lat: float, lon: float, name: str, rid: str | None
         title=_file_title(app, ft.Icon(ft.Icons.FLAG, color=(item or {}).get("color") or ft.Colors.PRIMARY),
                           name or t("routes_point"), item and rid),
         content=ft.Column(body, tight=True, spacing=8, width=380),
-        actions=[ft.FilledButton(t("nav_app"), icon=ft.Icons.NAVIGATION, on_click=go),
-                 ft.TextButton(t("close"), on_click=lambda _e: app.pop_dialog())],
+        actions=[ft.TextButton(t("close"), on_click=lambda _e: app.pop_dialog())],
     ))
