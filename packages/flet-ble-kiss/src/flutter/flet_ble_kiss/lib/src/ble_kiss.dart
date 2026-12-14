@@ -43,6 +43,8 @@ const benshiCommand = "00001101-d102-11e1-9b23-00025b00a5a5";
 // GET_DEV_INFO (command group BASIC 2, command 4, argument 3): only asks the radio about itself
 final benshiDevInfo = Uint8List.fromList([0x00, 0x02, 0x00, 0x04, 0x03]);
 const pairingWait = Duration(seconds: 60); // for the user to answer the system's pairing prompt
+// Benshi radios by their advertised name, for when one hangs up before its services can be seen
+final benshiNames = RegExp(r"UV-?PRO|GMRS-?PRO|UV-?50 ?PRO|VR-?N7[56]|VR-?N7500|GA-?5WB", caseSensitive: false);
 
 const _needsPairing = {
   UniversalBleErrorCode.insufficientEncryption,
@@ -58,13 +60,13 @@ const _hungUp = {
 };
 
 /// The universal_ble error turned into one the user can act on (the Python side shows and logs it).
-Exception explain(Object e, {required bool connecting}) {
+Exception explain(Object e, {required bool connecting, bool benshi = false}) {
   if (e is UniversalBleException) {
     if (_needsPairing.contains(e.code)) {
       return Exception("The Bluetooth LE TNC wants to be paired, and pairing did not happen: put the radio in "
           "Bluetooth pairing mode, connect again and accept the system's pairing request (${e.code.name})");
     }
-    if (connecting && _hungUp.contains(e.code)) {
+    if (connecting && benshi && _hungUp.contains(e.code)) {
       return Exception("The Bluetooth LE TNC hung up while connecting: it may remember an old pairing. Forget it in "
           "the system's Bluetooth settings, put the radio in Bluetooth pairing mode, then connect again "
           "(${e.code.name})");
@@ -86,6 +88,7 @@ class BleKissService extends FletService {
   StreamSubscription<Uint8List>? _values;
   StreamSubscription<BleConnectionChange>? _connection;
   final Map<String, BleDevice> _seen = {};
+  final Set<String> _benshi = {}; // devices that showed a Benshi control service in this run
 
   @override
   void init() {
@@ -280,18 +283,19 @@ class BleKissService extends FletService {
       try {
         await UniversalBle.disconnect(id);
       } catch (_) {}
-      throw explain(e, connecting: true);
+      throw explain(e, connecting: true, benshi: _isBenshi(id));
     }
   }
 
   /// On iOS/macOS, a Benshi radio pairs when its control service asks for it (see the top of this file): writing a
   /// harmless query there makes the system pair (and show its prompt) if the link is not encrypted yet.
   Future<void> _pairBenshi(String id, List<BleService> services) async {
-    if (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.macOS) return;
     final benshi = services.where((s) => BleUuidParser.compareStrings(s.uuid, benshiService)).firstOrNull;
     if (benshi == null || !benshi.characteristics.any((c) => BleUuidParser.compareStrings(c.uuid, benshiCommand))) {
       return;
     }
+    _benshi.add(id);
+    if (defaultTargetPlatform != TargetPlatform.iOS && defaultTargetPlatform != TargetPlatform.macOS) return;
     try {
       await UniversalBle.write(id, benshiService, benshiCommand, benshiDevInfo, withoutResponse: false)
           .timeout(pairingWait);
@@ -301,6 +305,8 @@ class BleKissService extends FletService {
       debugPrint("BleKiss: Benshi pairing query: $e");
     }
   }
+
+  bool _isBenshi(String id) => _benshi.contains(id) || benshiNames.hasMatch(_seen[id]?.name ?? "");
 
   Future<void> _write(Uint8List data) async {
     final id = _device;
