@@ -348,8 +348,30 @@ same frame from more digipeaters within 30 s), the nodes' NODES, BEACON and ID b
 acknowledgements (RR, RNR, REJ). TAK and NET/ROM frames
 (the nodes' route lists, network packets) are decoded.
 
-**Search** (the magnifier): the text found is highlighted in every line, the arrows (or Enter) go from one hit to
-the next and show *2/10*; with the **funnel** only the lines with the text are shown. Capitals do not matter.
+**Search** (the magnifier): only the lines that match are shown, the new ones as they come; clearing the box (or ✕)
+shows every line again. With the **funnel** off every line stays and the matches are highlighted instead; the arrows
+(or Enter) go from one to the next and show *2/10*. Capitals never matter.
+
+Besides plain text, the search takes **fields** – `name: value`, the space after the colon optional:
+
+- `source:` (`from:`) the sender. Without an SSID it means every SSID: `source: KI4HDU` shows KI4HDU, KI4HDU-9, …;
+  `source: KI4HDU-9` only that one, `source: KI4HDU-0` only the call without an SSID. For third-party traffic (`}`,
+  an iGate passing on an internet packet) the station inside counts too.
+- `destination:` (`to:`) the AX.25 destination (APRS, APDW17, …) or a message's addressee.
+- `path:` (`via:`) a digipeater or iGate in the path.
+- `type:` position, weather, message, bulletin, object, item, status, telemetry, query, capabilities, thirdparty,
+  nmea, other – the beginning of the word is enough (`type: pos`, `type: wx`, `type: msg`).
+- `object:` (`item:`) an object's or item's name: every packet that carries it, whoever sent it. A name with a
+  space in quotes: `object: "NET 2M"`.
+- `port:` `rf` (heard or sent on the radio) or `is` (APRS-IS, the internet).
+
+Several terms must all match: `source: KI4HDU type: pos` is KI4HDU's positions. A comma means either:
+`source: KI4HDU,N0CALL`. A minus in front leaves lines out: `-type: weather`, `-port: is`. `*` stands for any
+letters (`to: APDW*`). A value the search does not understand (`type: banana`) is said under the box, and nothing is
+shown until it is fixed. **Show packets** (under *More* in a station's details) opens the Monitor with the search for
+that station already set – for an object or area, the packets that carry its name, whoever sent them. The Monitor
+keeps only the last 500 lines since the app started, but the map keeps each station's last packet (also across
+restarts): when the lines no longer have it, it is shown above them with the time it was heard.
 
 The **Packets** tab: every frame received and sent, raw; a tap shows it field by field (destination, source, path,
 type, PID, contents) and as a **hex dump**. **Save capture (.pcap)** saves up to the last 2,000 frames for

@@ -22,7 +22,7 @@ from typing import Any
 
 import flet as ft
 
-from aprs_kiss_core import android_bt, backup, android_usb, ble, deviceid, drivedetect, history, ota, profiles, roadalert, units, winlink
+from aprs_kiss_core import android_bt, backup, android_usb, ble, deviceid, drivedetect, history, monitorsearch, ota, profiles, roadalert, units, winlink
 from aprs_kiss_core.aprs import MIC_E_STATUS
 from . import android_notify, ble_flet, charts, desktop_notify, nav_ui
 from aprs_kiss_core import connection, diskguard, startmode, trails
@@ -2749,6 +2749,13 @@ class App:
                                           on_click=lambda _e, f=fmt: self.page.run_task(
                                               self.save_track, call, entry.get("track"), f))
                          for fmt in ("gpx", "kml")]
+        if self.has_view("monitor"):  # its packets in the Monitor: an object's or area's by its name
+            def packets(_e) -> None:
+                self.pop_dialog()
+                self.select("monitor")
+                self.view("monitor").show_search(monitorsearch.for_station(call, entry.get("object_of")),
+                                                 monitorsearch.saved_packet(entry))
+            more.insert(0, ft.PopupMenuItem(self.t("show_packets"), icon=ft.Icons.LIST_ALT, on_click=packets))
         own = self.engine.objects.get(call) if entry.get("object_of") == str(self.engine.me) else None
         if own:  # one of our objects: change it or take it off the maps (no message to a place)
             from .views import objects as objects_ui  # noqa: PLC0415
