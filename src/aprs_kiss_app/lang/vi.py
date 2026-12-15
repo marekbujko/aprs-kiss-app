@@ -183,7 +183,6 @@ TEXTS = {
     'trail_auto': "Màu riêng (theo hô hiệu)",
     'trail_track': "Theo dõi: vệt luôn hiện trên bản đồ, kể cả khi tắt vệt",
     'map_aprs_symbols': "Biểu tượng APRS (aprs.fi)",
-    'map_tags': "Nhãn đài…",
     'map_tags_title': "Nhãn đài",
     'tag_speed': "Tốc độ và hướng",
     'tag_altitude': "Độ cao",

@@ -88,7 +88,7 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
   chat, *Set as my position*, *Place an APRS object here*, *Move an object here*.
 - **A tag's colour** tells where the station's packets came from in the last hour: **green** by radio only, **light
   green** by radio and from the internet, **white** from the internet only; your own station's is **red** and a tracked callsign's **blue**, both with white letters (the legend
-  in the Stations list). *Coloured tags* in the map's menu (the cloud) switches it off.
+  in the Stations list). *Coloured tags* in *Settings › Appearance* switches it off.
 - **Radio paths** (map menu): *Stations heard directly* – green lines from you to the stations your radio heard with
   no digipeater (the last hour); *Digipeater coverage* – from each digipeater lines in its colour to the stations it
   was the first to repeat (how far it reaches); *Packet paths* – a packet that came through digipeaters shows its
@@ -105,13 +105,13 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
   every 5 minutes, half on each side of the course). Pointing at the faded symbol (a long press on a phone) says whose it is and how old. Shown for 10 minutes
   after the last position; a station standing, without a course, or with an ambiguous position gets none.
 - **Stations close together**: zoomed in (a 500 m scale or less), markers that would cover each other are spread around
-  the real place, and a grey line with a dot shows where the station really is. *Spread out overlapping stations* in the
-  map's menu (the cloud) switches it off: every marker is then exactly where its station is, over each other if need be.
+  the real place, and a grey line with a dot shows where the station really is. *Spread out overlapping stations* in
+  *Settings › Appearance* switches it off: every marker is then exactly where its station is, over each other if need be.
   A tap on markers lying over each other lists every station there to pick from.
 - **Locator grid (QTH)** in the map's menu (the cloud): faint red lines of the Maidenhead locators with each
   square's name in its corner – fields (JN), squares (JN69) and, zoomed in, subsquares (JN69qr), the finer the closer.
-- **What a tag says** under the callsign is chosen in the map's menu (the cloud) › *Station tags…*, for every station alike: speed and direction ("45 km/h ↗"), altitude, weather (the temperature, as before) and how long ago the station was heard ("12 min"); only what the station itself sends. *Arrow the way a moving station goes* puts a small red arrowhead at the symbol of a station heard moving in the last half hour (the symbol itself is not turned).
-- **Station icons** come from the standard aprs.fi set (the same as on aprs.fi and in most APRS programs). For the earlier emoji on a white disc, switch off *APRS icons (aprs.fi)* in the map's menu (the cloud).
+- **What a tag says** under the callsign is chosen in *Settings › Appearance* › *Station tags*, for every station alike: speed and direction ("45 km/h ↗"), altitude, weather (the temperature, as before) and how long ago the station was heard ("12 min"); only what the station itself sends. *Arrow the way a moving station goes* puts a small red arrowhead at the symbol of a station heard moving in the last half hour (the symbol itself is not turned).
+- **Station icons** come from the standard aprs.fi set (the same as on aprs.fi and in most APRS programs). For the earlier emoji on a white disc, switch off *APRS icons (aprs.fi)* in *Settings › Appearance*.
 - **Stations heard are remembered**: after a restart or an update those heard in the last day come back.
 - **Tags do not overlap**: stations close together step apart, a thin line shows where they really are.
 - **Repeaters** show their frequency in the tag (2 m green, 70 cm purple), **weather stations** the temperature,
@@ -686,6 +686,16 @@ Theme (light / dark / system) and the menu behind ☰.
 **Colours**: four schemes – Sage (soft green, the default), Slate (muted blue), Sand (warm beige) and Classic
 (indigo). The appearance and the colours show at once when picked, but are kept only with *Save*; leaving Settings
 without saving asks, and *Discard* brings the saved look back.
+
+**How the map draws the stations** (kept with *Save*, the map shows it at once):
+
+- **APRS icons (aprs.fi)**: the standard aprs.fi symbols; off, the earlier emoji on a white disc.
+- **Coloured tags**: a tag's colour tells how its station was heard (green by radio, white from the internet, your own
+  red, a tracked callsign blue); off, every tag is white.
+- **Spread out overlapping stations**: zoomed in, markers that would cover each other move apart, with a grey line to
+  where the station really is.
+- **Station tags**: what the tag says under the callsign, for every station alike – speed and direction, altitude,
+  weather, how long ago it was heard – and *Arrow the way a moving station goes*.
 
 ## Settings › Notifications
 

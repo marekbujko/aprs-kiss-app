@@ -183,7 +183,6 @@ TEXTS = {
     'trail_auto': "अपना रंग (कॉलसाइन के अनुसार)",
     'trail_track': "ट्रैक करें: इसका पथ हमेशा नक्शे पर, पथ बंद होने पर भी",
     'map_aprs_symbols': "APRS आइकन (aprs.fi)",
-    'map_tags': "स्टेशन टैग…",
     'map_tags_title': "स्टेशन टैग",
     'tag_speed': "गति और दिशा",
     'tag_altitude': "ऊँचाई",

@@ -665,55 +665,6 @@ class MapView(View):
             actions=[ft.TextButton(self.t("close"), on_click=lambda _e: self.app.pop_dialog())],
         ))
 
-    def _toggle_tag_colors(self, _e) -> None:
-        conf = self.engine.config
-        conf.map_tag_colors = not conf.map_tag_colors
-        self.tags_check.value = conf.map_tag_colors
-        self.app.save_config_soon()
-        self.force()
-        self.app.update_shown()
-
-    def _tags_dialog(self, _e=None) -> None:
-        """What the tags say under the callsign, for every station alike, and the arrow of a moving station's way;
-        each change shows on the map at once."""
-        conf = self.engine.config
-
-        def field(key: str, name: str) -> ft.Checkbox:
-            def changed(e) -> None:
-                on = maptags.chosen(conf.map_tag_fields)
-                on = on | {key} if e.control.value else on - {key}
-                conf.map_tag_fields = maptags.joined(on)
-                self.app.save_config_soon()
-                self.force()
-                self.app.update_shown()
-            return ft.Checkbox(label=self.t(name), value=key in maptags.chosen(conf.map_tag_fields), on_change=changed)
-
-        def arrow_changed(e) -> None:
-            conf.map_course_arrow = bool(e.control.value)
-            self.app.save_config_soon()
-            self.force()
-            self.app.update_shown()
-
-        self.app.show_dialog(ft.AlertDialog(
-            title=ft.Row([ft.Icon(ft.Icons.LABEL_OUTLINE, color=ft.Colors.PRIMARY), ft.Text(self.t("map_tags_title"))],
-                         spacing=8),
-            content=ft.Column([
-                field("speed", "tag_speed"), field("altitude", "tag_altitude"), field("weather", "tag_weather"),
-                field("age", "tag_age"), ft.Divider(height=8),
-                ft.Checkbox(label=self.t("tag_arrow"), value=conf.map_course_arrow, on_change=arrow_changed),
-                ft.Text(self.t("map_tags_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-            ], tight=True, spacing=2, width=400),
-            actions=[ft.TextButton(self.t("close"), on_click=lambda _e: self.app.pop_dialog())],
-        ))
-
-    def _toggle_aprs_symbols(self, _e) -> None:
-        conf = self.engine.config
-        conf.map_aprs_symbols = not conf.map_aprs_symbols
-        self.symbols_check.value = conf.map_aprs_symbols
-        self.app.save_config_soon()
-        self.force()
-        self.app.update_shown()
-
     def _toggle_wx_shapes(self, _e) -> None:
         conf = self.engine.config
         conf.map_wx_shapes = not conf.map_wx_shapes
@@ -1111,8 +1062,6 @@ class MapView(View):
                                              self._toggle_count)
         wx_shapes, self.wx_shapes_check = check_item(self.t("map_wx_shapes"), ft.Icons.WARNING_AMBER,
                                                      self.engine.config.map_wx_shapes, self._toggle_wx_shapes)
-        tags, self.tags_check = check_item(self.t("map_tag_colors"), ft.Icons.PALETTE_OUTLINED,
-                                           self.engine.config.map_tag_colors, self._toggle_tag_colors)
         rf_direct, self.rf_direct_check = check_item(self.t("map_rf_direct"), ft.Icons.SETTINGS_INPUT_ANTENNA,
                                                      self.engine.config.map_rf_direct,
                                                      lambda _e: self._toggle_rf("map_rf_direct", self.rf_direct_check))
@@ -1122,20 +1071,15 @@ class MapView(View):
         ways, self.ways_check = check_item(self.t("map_packet_ways"), ft.Icons.ROUTE_OUTLINED,
                                            self.engine.config.map_packet_ways,
                                            lambda _e: self._toggle_rf("map_packet_ways", self.ways_check))
-        spread_item, self.spread_check = check_item(self.t("map_spread"), ft.Icons.SCATTER_PLOT_OUTLINED,
-                                                    self.engine.config.map_spread, self._toggle_spread)
-        symbols, self.symbols_check = check_item(self.t("map_aprs_symbols"), ft.Icons.CATEGORY_OUTLINED,
-                                                 self.engine.config.map_aprs_symbols, self._toggle_aprs_symbols)
         legend = ft.PopupMenuItem(self.t("legend"), icon=ft.Icons.HELP_OUTLINE,
                                   on_click=lambda _e: show_legend(self.app))
-        tag_lines = ft.PopupMenuItem(self.t("map_tags"), icon=ft.Icons.LABEL_OUTLINE, on_click=self._tags_dialog)
         iss_item = ft.PopupMenuItem(self.t("iss_title"), icon=ft.Icons.SATELLITE_ALT,
                                     on_click=lambda _e: self.app.page.run_task(iss_ui.show, self.app))
         routes_item = ft.PopupMenuItem(self.t("routes_menu"), icon=ft.Icons.ROUTE,
                                        on_click=lambda _e: nav_ui.open_routes(self.app))
         locators, self.loc_check = check_item(self.t("map_locators"), ft.Icons.GRID_4X4, self.engine.config.map_locators,
                                               self._toggle_locators)
-        self.source_btn = MapSourceButton(self.app, [self.muted, tags, tag_lines, spread_item, rf_direct, digi_cover, ways, iss_item, routes_item, locators, symbols, weather,
+        self.source_btn = MapSourceButton(self.app, [self.muted, rf_direct, digi_cover, ways, iss_item, routes_item, locators, weather,
                                                      self.radar_item, self.radar_strength_item, wx_shapes, count, legend])
         return self.source_btn.control
 
@@ -1472,14 +1416,6 @@ class MapView(View):
                 for c in calls], tight=True, scroll=ft.ScrollMode.AUTO, width=340),
             actions=[ft.TextButton(self.t("close"), on_click=lambda _e: self.app.pop_dialog())],
         ))
-
-    def _toggle_spread(self, _e) -> None:
-        conf = self.engine.config
-        conf.map_spread = not conf.map_spread
-        self.spread_check.value = conf.map_spread
-        self.app.save_config_soon()
-        self.force()
-        self.app.update_shown()
 
     @staticmethod
     def _dot(lat: float, lon: float) -> fm.Marker:

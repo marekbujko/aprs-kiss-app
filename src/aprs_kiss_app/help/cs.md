@@ -86,7 +86,7 @@ jinak nechal běžet i po odchodu z ní.
   odsud*, *Vzdálenost od mé polohy*, *Navigovat sem*, *Sdílet tuto polohu*, poslat polohu nebo lokátor do zprávy či
   chatu, *Nastavit jako moji polohu*, *Umístit APRS objekt sem*, *Přesunout objekt sem*.
 - **Barva štítku** říká, odkud za poslední hodinu přišly pakety stanice: **zelený** jen rádiem, **světle zelený** rádiem
-  i z internetu, **bílý** jen z internetu; tvoje vlastní stanice má štítek **červený** a sledované značky **modrý**, oba s bílým písmem (legenda v seznamu Stanice). Vypíná se v nabídce mapy (mráček) › *Barevné štítky*.
+  i z internetu, **bílý** jen z internetu; tvoje vlastní stanice má štítek **červený** a sledované značky **modrý**, oba s bílým písmem (legenda v seznamu Stanice). Vypíná se v *Nastavení › Vzhled* › *Barevné štítky*.
 - **Rádiové cesty** (nabídka mapy): *Stanice slyšené přímo* – zelené čáry od tebe ke stanicím, které tvoje rádio
   slyšelo bez digipeateru (za poslední hodinu); *Pokrytí digipeaterů* – od každého digipeateru čáry v jeho barvě ke
   stanicím, které zopakoval jako první (kam dosáhne); *Cesty paketů* – paket, který přišel přes digipeatery, ukáže
@@ -102,13 +102,13 @@ jinak nechal běžet i po odchodu z ní.
   (čtvrtkruh každých 5 minut, půlka na každou stranu od kurzu). Najetí na vybledlý symbol (na telefonu podržení prstu) řekne, čí je a jak starý. Ukazuje se
   10 minut po poslední poloze; stanice stojící, bez kurzu nebo s nepřesnou (zastřenou) polohou žádný odhad nemá.
 - **Stanice blízko u sebe**: při přiblížení (měřítko 500 m a méně) se ikony, které by se překrývaly, rozestaví kolem
-  skutečného místa a šedá čára s tečkou ukazuje, kde stanice doopravdy je. V nabídce mapy (mráček) › *Rozestavit
+  skutečného místa a šedá čára s tečkou ukazuje, kde stanice doopravdy je. V *Nastavení › Vzhled* › *Rozestavit
   překrývající se stanice* jde vypnout: každá ikona je pak přesně na své poloze, i přes sebe. Klepnutí na ikony ležící
   přes sebe nabídne seznam všech stanic na tom místě.
 - **Mřížka lokátorů (QTH)** v nabídce mapy (mráček): slabé červené čáry lokátorů Maidenhead a název každého
   čtverce v jeho rohu – pole (JN), čtverce (JN69) a při přiblížení malé čtverce (JN69qr), čím blíž, tím jemnější.
-- **Co je na štítku** pod značkou, se volí v nabídce mapy (mráček) › *Štítky stanic…*, pro všechny stanice stejně: rychlost a směr („45 km/h ↗“), výška, počasí (teplota, jako dřív) a před jakou dobou byla stanice slyšet („12 min“); jen co stanice sama posílá. *Šipka směru u stanice v pohybu* dá malou červenou šipku k symbolu stanice, která byla za poslední půlhodinu slyšet v pohybu (symbol se neotáčí).
-- **Ikony stanic** jsou ze standardní sady aprs.fi (stejné jako na aprs.fi a ve většině APRS programů). Kdo chce zpátky dřívější emoji na bílém kolečku, vypne v nabídce mapy (mráček) *Ikony APRS (aprs.fi)*.
+- **Co je na štítku** pod značkou, se volí v *Nastavení › Vzhled* › *Štítky stanic*, pro všechny stanice stejně: rychlost a směr („45 km/h ↗“), výška, počasí (teplota, jako dřív) a před jakou dobou byla stanice slyšet („12 min“); jen co stanice sama posílá. *Šipka směru u stanice v pohybu* dá malou červenou šipku k symbolu stanice, která byla za poslední půlhodinu slyšet v pohybu (symbol se neotáčí).
+- **Ikony stanic** jsou ze standardní sady aprs.fi (stejné jako na aprs.fi a ve většině APRS programů). Kdo chce zpátky dřívější emoji na bílém kolečku, vypne v *Nastavení › Vzhled* *Ikony APRS (aprs.fi)*.
 - **Slyšené stanice se pamatují**: po restartu nebo aktualizaci se vrátí ty slyšené za poslední den.
 - **Štítky se nepřekrývají**: stanice blízko sebe se rozestoupí a tenká čára ukazuje, kde opravdu jsou.
 - **Převaděče** mají ve štítku kmitočet (2 m zeleně, 70 cm purpurově), **meteostanice** teplotu, stanice
@@ -670,6 +670,16 @@ Motiv (světlý / tmavý / podle systému) a menu schované za ☰.
 **Barvy**: čtyři schémata – Šalvěj (jemná zelená, výchozí), Břidlice (tlumená modrá), Písek (teplá béžová)
 a Klasická (indigo). Vzhled i barvy se po výběru hned ukážou, ale zůstanou jen po *Uložit*; při odchodu z Nastavení
 bez uložení se aplikace zeptá a *Zahodit* vrátí uložený vzhled.
+
+**Jak mapa kreslí stanice** (zůstane po *Uložit*, mapa to hned ukáže):
+
+- **Ikony APRS (aprs.fi)**: standardní symboly aprs.fi; vypnuté, dřívější emoji na bílém kolečku.
+- **Barevné štítky**: barva štítku říká, jak byla stanice slyšet (zelená rádiem, bílá z internetu, tvoje vlastní
+  červená, sledovaná značka modrá); vypnuté, všechny štítky jsou bílé.
+- **Rozestavit překrývající se stanice**: při přiblížení se ikony, které by se překrývaly, rozestoupí a šedá čára vede
+  tam, kde stanice opravdu je.
+- **Štítky stanic**: co je na štítku pod značkou, pro všechny stanice stejně – rychlost a směr, výška, počasí, před
+  jakou dobou byla slyšet – a *Šipka směru u stanice v pohybu*.
 
 ## Nastavení › Upozornění
 

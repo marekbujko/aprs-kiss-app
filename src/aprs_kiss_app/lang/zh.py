@@ -183,7 +183,6 @@ TEXTS = {
     'trail_auto': "自身颜色（按呼号）",
     'trail_track': "跟踪：即使关闭轨迹，也始终在地图上显示其轨迹",
     'map_aprs_symbols': "APRS 图标（aprs.fi）",
-    'map_tags': "电台标签…",
     'map_tags_title': "电台标签",
     'tag_speed': "速度和方向",
     'tag_altitude': "海拔",

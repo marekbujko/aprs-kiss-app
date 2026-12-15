@@ -15,7 +15,7 @@ from pathlib import Path
 import flet as ft
 
 from aprs_kiss_core import aprsfi, objects_api
-from aprs_kiss_core import android_bt, android_usb, ble, direwolf, pirecover, profiles, roadalert, telemetry, tilemaps, tracker, units, watch
+from aprs_kiss_core import android_bt, android_usb, ble, direwolf, maptags, pirecover, profiles, roadalert, telemetry, tilemaps, tracker, units, watch
 from aprs_kiss_core.aprs import AMBIGUITY_KM
 from aprs_kiss_core.aprsis import licence_confirmed
 from aprs_kiss_core.config import Config, is_placeholder_call
@@ -587,6 +587,15 @@ class SettingsView(View):
                                   visible=not self.app.mobile)
         self.menu_hidden = ft.Checkbox(label=t("menu_hidden"), value=c.menu_hidden, visible=not self.app.mobile,
                                        on_change=lambda e: self.app.set_menu_hidden(bool(e.control.value)))
+        # how the map draws the stations (they were in the map's menu): kept with Save, like the rest of the form
+        self.map_tag_colors = ft.Checkbox(label=t("map_tag_colors"), value=c.map_tag_colors)
+        self.map_aprs_symbols = ft.Checkbox(label=t("map_aprs_symbols"), value=c.map_aprs_symbols)
+        self.map_spread = ft.Checkbox(label=t("map_spread"), value=c.map_spread)
+        on = maptags.chosen(c.map_tag_fields)
+        self.tag_fields = {key: ft.Checkbox(label=t(name), value=key in on)
+                           for key, name in (("speed", "tag_speed"), ("altitude", "tag_altitude"),
+                                             ("weather", "tag_weather"), ("age", "tag_age"))}
+        self.map_course_arrow = ft.Checkbox(label=t("tag_arrow"), value=c.map_course_arrow)
         self.language = ft.Dropdown(label=t("language"), value=c.language or "", width=240,
                                     options=[ft.DropdownOption(key="", text=t("lang_auto")),
                                              *[ft.DropdownOption(key=code, text=name)
@@ -780,7 +789,12 @@ class SettingsView(View):
                                                                                       API_DOCS)))]),
                 # how the app looks: light or dark, its colours, the menu (shown at once, kept with Save)
                 _section(t("appearance_section"), ft.Icons.PALETTE_OUTLINED,
-                         ft.Row([self.theme, self.scheme], wrap=True), self.menu_hidden),
+                         ft.Row([self.theme, self.scheme], wrap=True), self.menu_hidden,
+                         ft.Divider(height=8),
+                         self.map_aprs_symbols, self.map_tag_colors, self.map_spread,
+                         ft.Text(t("map_tags_title"), weight=ft.FontWeight.BOLD),
+                         *self.tag_fields.values(), self.map_course_arrow,
+                         ft.Text(t("map_tags_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)),
                 # everything that pops up or sounds: the highlighted callsigns, warnings and stations ahead, the sounds
                 _section(t("notif_section"), ft.Icons.NOTIFICATIONS_OUTLINED, self.tracked, self.watch_box,
                          ft.Divider(height=8),
@@ -1821,8 +1835,16 @@ class SettingsView(View):
             "start_mode": self.start_mode.value or "last",
             "theme": self.theme.value or "auto", "color_scheme": theme.scheme_name(self.scheme.value), "menu_hidden": bool(self.menu_hidden.value),
             "last_heard_box": self.last_heard_box.value or "off",
+            "map_tag_colors": bool(self.map_tag_colors.value), "map_aprs_symbols": bool(self.map_aprs_symbols.value),
+            "map_spread": bool(self.map_spread.value), "map_course_arrow": bool(self.map_course_arrow.value),
+            "map_tag_fields": self._tag_fields(old.map_tag_fields),
         }
         return call, data
+
+    def _tag_fields(self, saved: str) -> str:
+        """What the map's tags say, as ticked; the saved text kept as it is when the same fields are ticked."""
+        on = {key for key, box in self.tag_fields.items() if box.value}
+        return saved if on == maptags.chosen(saved) else maptags.joined(on)
 
     def _sos_changed(self, _e=None) -> None:
         """EMERGENCY only after a clear yes: everybody sees it, digipeaters spread it (ending it: no question)."""
