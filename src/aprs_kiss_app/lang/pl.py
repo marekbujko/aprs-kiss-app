@@ -1,6 +1,7 @@
 NAME = "Polski"
 
 TEXTS = {
+    "hide_unverified": "Ukryj niezweryfikowane stacje (bez passcode, np. pogoda CWOP)", "hide_unverified_short": "niezweryfikowane", "hide_unverified_hint": "Stacje zalogowane do APRS-IS bez passcode (ścieżka TCPXX lub qAX): prawie wszystkie to stacje pogodowe CWOP (Citizen Weather Observer Program), nie krótkofalowców. Serwer nadal je przysyła i zostają w dzienniku pakietów; mapa i lista stacji je pomijają.",
     "routes_in_file": "W {file} – trasa {i} z {n}", "routes_file_settings": "Ustawienia tego pliku", "routes_nearest": "najbliższy punkt {d} {dir}", "routes_hide": "Ukryj", "routes_open_other": "Otwórz tę trasę", "routes_point_in": "W {file}",
     "routes_eye_some": "Częściowo widoczne – dotknij, by pokazać wszystko",
     "routes_eye_off": "Ukryte – dotknij, by pokazać",

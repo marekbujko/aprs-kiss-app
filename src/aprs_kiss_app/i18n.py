@@ -9,6 +9,7 @@ import os
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
+        "hide_unverified": "Hide unverified stations (no passcode, e.g. CWOP weather)", "hide_unverified_short": "unverified", "hide_unverified_hint": "Stations logged in to APRS-IS without a passcode (path TCPXX or qAX): nearly all are CWOP (Citizen Weather Observer Program) weather stations, not hams'. The server still sends them and they stay in the packet log; the map and the station list leave them out.",
         "routes_in_file": "In {file} – route {i} of {n}", "routes_file_settings": "Settings for this file", "routes_nearest": "nearest point {d} {dir}", "routes_hide": "Hide", "routes_open_other": "Open this route", "routes_point_in": "In {file}",
         "routes_eye_some": "Partly shown – tap to show all",
         "routes_eye_off": "Hidden – tap to show",
@@ -263,6 +264,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_data": "Settings and history",
     },
     "cs": {
+        "hide_unverified": "Skrýt neověřené stanice (bez hesla, např. meteostanice CWOP)", "hide_unverified_short": "neověřené", "hide_unverified_hint": "Stanice přihlášené k APRS-IS bez hesla (cesta TCPXX nebo qAX): skoro všechno jsou meteostanice CWOP (Citizen Weather Observer Program), ne radioamatérské. Server je posílá dál a zůstávají ve výpisu paketů; mapa a seznam stanic je vynechají.",
         "routes_in_file": "V souboru {file} – trasa {i} z {n}", "routes_file_settings": "Nastavení tohoto souboru", "routes_nearest": "nejbližší bod {d} {dir}", "routes_hide": "Skrýt", "routes_open_other": "Otevřít tuto trasu", "routes_point_in": "V souboru {file}",
         "routes_eye_some": "Zčásti zobrazeno – klepnutím zobrazíš vše",
         "routes_eye_off": "Skryto – klepnutím zobrazíš",

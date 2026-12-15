@@ -68,8 +68,9 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
 - **The map**: OpenStreetMap, topographic OpenTopoMap, the **basic offline map** (borders, roads, towns, peaks – works
   without the internet) and your **imported maps**. When the internet goes, the map switches to offline by itself.
 - **Filter** (the funnel): weather stations only, moving stations only, repeaters only, warnings only – in any
-  mix; **Show objects** (untick it and all APRS objects leave the map). In the same menu, **how far**: internet
-  stations within 20/50/100 km, radio ones within 20/50/100 km or any distance.
+  mix; **Show objects** (untick it and all APRS objects leave the map); **Hide unverified stations** (no passcode,
+  e.g. CWOP weather; also in *Settings › APRS-IS*). In the same menu, **how far**: internet stations within 20/50/100 km, radio ones within
+  20/50/100 km or any distance.
 - Buttons on the bar: *Internet stations*, the **clock** – how old the stations shown may be (heard in the last 30 min,
   1, 2, 6 or 24 h, or all; 2 h at first, the Stations list too; in the same menu
   *Fade stations not heard for* 15 min to 6 h: they stay on the map faded until they go, and come back to full
@@ -564,6 +565,13 @@ Under it the state; the *IS* lamp lights when the login is verified.
 e.g. `m/100 p/OK t/n -p/CW` (100 km around your position, callsigns starting OK, NWS objects, without the prefix
 CW). Useful with special servers (e.g. firenet.aprs2.net). Each server remembers its own filter: change the server
 and the filter you typed for it before comes back. Empty = the area as before. The filters: aprs-is.net › Filters.
+
+**Hide unverified stations (no passcode, e.g. CWOP weather)** (off at first): stations logged in to APRS-IS without
+a passcode, which APRS-IS marks in the path (`TCPXX*` or `qAX`, as in `TCPXX*,qAX,CWOP-4`). APRS-IS servers do not
+pass such packets on, but the CWOP servers do, so nearly all of them are the Citizen Weather Observer Program's
+weather stations, not hams'. A ham's own weather station sent to CWOP with a passcode stays. Ticked, the map and
+the Stations list leave them out; the server still sends them (no filter term is added) and the packet log still
+shows them. A station heard on the radio is never hidden by it.
 
 ## Settings › Digipeater
 

@@ -171,6 +171,7 @@ class Config:
     map_max_age_min: int = 120  # the map and the station list show stations heard in the last … minutes (0 = all)
     map_ghost_min: int = 0  # a station not heard for … minutes is drawn faded on the map (0 = never)
     map_objects: bool = True  # APRS objects on the map (the filter's "Show objects"); off hides them all
+    hide_unverified: bool = False  # stations with no passcode (mostly CWOP weather) off the map and the list
     map_filters: str = ""  # before 2.5: the map showed only these kinds ("weather,road"); read once into hidden_types
     # the filter shared by the map and the station list (mapfilter.py): what is hidden; empty = everything shown
     hidden_types: str = ""  # "weather,digi,other"…

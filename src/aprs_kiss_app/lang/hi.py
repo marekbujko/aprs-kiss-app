@@ -1,6 +1,7 @@
 NAME = 'हिन्दी'
 
 TEXTS = {
+    "hide_unverified": "असत्यापित स्टेशन छिपाएँ (बिना पासकोड, जैसे CWOP मौसम)", "hide_unverified_short": "असत्यापित", "hide_unverified_hint": "बिना पासकोड APRS-IS पर लॉग इन स्टेशन (पथ TCPXX या qAX): लगभग सभी CWOP (Citizen Weather Observer Program) मौसम स्टेशन हैं, हैम नहीं। सर्वर उन्हें भेजता रहता है और वे पैकेट लॉग में रहते हैं; मानचित्र और स्टेशन सूची उन्हें नहीं दिखाते।",
     "routes_in_file": "{file} में – रूट {n} में से {i}", "routes_file_settings": "इस फ़ाइल की सेटिंग्स", "routes_nearest": "सबसे नज़दीकी बिंदु {d} {dir}", "routes_hide": "छिपाएँ", "routes_open_other": "यह रूट खोलें", "routes_point_in": "{file} में",
     "routes_eye_some": "आंशिक रूप से दिख रहा है – सब दिखाने के लिए टैप करें",
     "routes_eye_off": "छिपा है – दिखाने के लिए टैप करें",

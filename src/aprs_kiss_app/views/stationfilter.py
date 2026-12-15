@@ -2,7 +2,8 @@
 
 Sources (where a station was heard) and types (what it is) are boxes, all ticked by default: an unticked one
 hides its stations. Each section has All / None (None, then one box: only that). Then APRS objects on or off,
-how far (internet and radio stations), and "Show all stations". A change shows on both screens at once.
+unverified stations (no passcode, e.g. CWOP weather) hidden or not (also in Settings › APRS-IS), how far
+(internet and radio stations), and "Show all stations". A change shows on both screens at once.
 """
 
 from __future__ import annotations
@@ -34,6 +35,8 @@ def hidden_names(t, conf) -> list[str]:
     names += [t(f"filter_{k}_short") for k in mapfilter.TYPES if k in mapfilter.parse_types(conf.hidden_types)]
     if not conf.map_objects:
         names.append(t("map_objects_off"))
+    if conf.hide_unverified:
+        names.append(t("hide_unverified_short"))
     if conf.map_rf_km:
         names.append(f"{t('reach_rf', unit=units.current.unit)} {units.current.from_km(conf.map_rf_km):.0f}")
     return names
@@ -70,7 +73,11 @@ class FilterMenu:
         # APRS objects shown or hidden altogether (a box ticked by default), whatever their type
         objects_item, self.objects_box = check_item(t("map_objects").split(" (")[0], ft.Icons.PLACE_OUTLINED,
                                                     conf.map_objects, lambda _e: self._toggle_objects())
-        items += [ft.PopupMenuItem(), objects_item]
+        # unverified stations (no passcode, mostly CWOP weather): a box ticked when they are hidden
+        unverified_item, self.unverified_box = check_item(
+            t("hide_unverified").split(" (")[0], ft.Icons.CLOUD_OFF_OUTLINED, conf.hide_unverified,
+            lambda _e: self._toggle_unverified())
+        items += [ft.PopupMenuItem(), objects_item, unverified_item]
         self.reach_is_chips: dict[int, ft.Container] = {}
         self.reach_rf_chips: dict[int, ft.Container] = {}
         if with_distance:
@@ -143,6 +150,7 @@ class FilterMenu:
         for kind, box in self.type_boxes.items():
             box.value = kind not in hidden_types
         self.objects_box.value = conf.map_objects
+        self.unverified_box.value = conf.hide_unverified
         if 0 in self.reach_is_chips:
             self.reach_is_chips[0].visible = bool(conf.aprsis_filter)
         self._mark_chips(self.reach_is_chips, conf.aprsis_radius_km)
@@ -193,6 +201,19 @@ class FilterMenu:
         conf.map_objects = not conf.map_objects
         filters_changed(self.app)
 
+    def _toggle_unverified(self) -> None:
+        conf = self.app.engine.config
+        conf.hide_unverified = not conf.hide_unverified
+        self._settings_unverified()
+        filters_changed(self.app)
+
+    def _settings_unverified(self) -> None:
+        """The settings form's box follows (a later Save there keeps this choice)."""
+        if self.app.has_view("settings"):
+            box = getattr(self.app.view("settings"), "hide_unverified", None)
+            if box is not None:
+                box.value = self.app.engine.config.hide_unverified
+
     def _set_rf_km(self, km: int) -> None:
         self.app.engine.config.map_rf_km = km
         filters_changed(self.app)
@@ -209,7 +230,8 @@ class FilterMenu:
     def _show_all(self) -> None:
         conf = self.app.engine.config
         conf.hidden_types = conf.hidden_sources = ""
-        conf.map_objects, conf.map_rf_km = True, 0
+        conf.map_objects, conf.map_rf_km, conf.hide_unverified = True, 0, False
+        self._settings_unverified()
         if not conf.show_internet:
             self.app.set_show_internet(True)
         filters_changed(self.app)
@@ -219,5 +241,6 @@ def passes(entry: dict, conf, now: float, here) -> bool:
     """Shown by the filter: its source, its type (and as an object), how far (not for TAK users: the limits are
     for APRS stations). The age and the search: each screen's own."""
     return (mapfilter.source_shown(entry, mapfilter.parse_sources(conf.hidden_sources), conf.show_internet)
-            and mapfilter.shown(entry, mapfilter.parse_types(conf.hidden_types), now, conf.map_objects)
+            and mapfilter.shown(entry, mapfilter.parse_types(conf.hidden_types), now, conf.map_objects,
+                                not conf.hide_unverified)
             and ("tak" in entry or mapfilter.in_reach(entry, here, conf.aprsis_radius_km, conf.map_rf_km)))

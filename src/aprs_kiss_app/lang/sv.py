@@ -1,6 +1,7 @@
 NAME = "Svenska"
 
 TEXTS = {
+    "hide_unverified": "Dölj overifierade stationer (utan passcode, t.ex. CWOP-väder)", "hide_unverified_short": "overifierade", "hide_unverified_hint": "Stationer inloggade på APRS-IS utan passcode (väg TCPXX eller qAX): nästan alla är CWOP-väderstationer (Citizen Weather Observer Program), inte radioamatörer. Servern skickar dem fortfarande och de finns kvar i paketloggen; kartan och stationslistan utelämnar dem.",
     "routes_in_file": "I {file} – rutt {i} av {n}", "routes_file_settings": "Inställningar för den här filen", "routes_nearest": "närmaste punkt {d} {dir}", "routes_hide": "Dölj", "routes_open_other": "Öppna den här rutten", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvis visad – tryck för att visa allt",
     "routes_eye_off": "Dold – tryck för att visa",

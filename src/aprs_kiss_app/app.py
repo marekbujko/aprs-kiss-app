@@ -411,11 +411,14 @@ class App:
         # how the map draws the stations (Settings › Appearance): the markers drawn again
         look = ("map_tag_colors", "map_aprs_symbols", "map_spread", "map_tag_fields", "map_course_arrow")
         relook = any(getattr(config, k) != getattr(old, k) for k in look)
+        refilter = config.hide_unverified != old.hide_unverified  # the station filter (Settings › APRS-IS): both screens
         for v in self.views:  # the last-heard box turned on or off
             if v.key == "map" and v.built:
                 v.last_box.sync()
-                if relook:
+                if relook or refilter:
                     v.force()
+            elif v.key == "stations" and v.built and refilter:
+                v.force()
         self.refresh_now()
         if shared.engine():  # the station server: other browsers show the new settings too
             for other in [a for a in _LIVE_APPS if a is not self and not a._closing]:
