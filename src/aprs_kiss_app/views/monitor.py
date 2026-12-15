@@ -9,6 +9,7 @@ from pathlib import Path
 import flet as ft
 
 from aprs_kiss_core import packetlog
+from aprs_kiss_core import monitorsearch
 from aprs_kiss_core.monitorfilter import MonitorFilter
 
 from .base import MONO, View, capped_append, clock, toggle
@@ -29,8 +30,8 @@ class MonitorView(View):
 
     def build(self) -> ft.Control:
         self.paused = False
-        self.query = ""  # the text searched for, lower case ("" = no search)
-        self.only_hits = False  # True: only the lines with it; False: all lines, the hits highlighted
+        self.search = monitorsearch.parse("")  # what is searched for: free text and fields (source: …, type: …)
+        self.only_hits = True  # True: only the matching lines; False: all lines, the matches highlighted
         self.current: ft.Text | None = None  # the hit the arrows went to
         self._typing = 0
         conf = self.engine.config
@@ -48,13 +49,13 @@ class MonitorView(View):
                              self._hide_s_changed)
         self.pause_btn = toggle(ft.Icons.PAUSE, ft.Icons.PLAY_ARROW, False, self.t("pause"), self._toggle)
         clear = ft.IconButton(ft.Icons.DELETE_SWEEP_OUTLINED, tooltip=self.t("clear"), on_click=self._clear)
-        # searching: the magnifier opens a field; the hits highlighted (arrows go from one to the next),
-        # or with the funnel only the lines with the text shown
+        # searching: the magnifier opens a field; only the matching lines shown, or (the funnel off) all of
+        # them with the matches highlighted, the arrows going from one to the next
         self.search_btn = toggle(ft.Icons.SEARCH, ft.Icons.SEARCH, False, self.t("mon_search"), self._search_open)
-        self.search_field = ft.TextField(hint_text=self.t("mon_search"), prefix_icon=ft.Icons.SEARCH, dense=True,
+        self.search_field = ft.TextField(hint_text=self.t("mon_search_hint"), prefix_icon=ft.Icons.SEARCH, dense=True,
                                          expand=True, autofocus=True, on_change=self._search_changed,
                                          on_submit=self._submit)
-        self.only_btn = toggle(ft.Icons.FILTER_ALT_OFF_OUTLINED, ft.Icons.FILTER_ALT, False,
+        self.only_btn = toggle(ft.Icons.FILTER_ALT_OFF_OUTLINED, ft.Icons.FILTER_ALT, True,
                                self.t("mon_search_only"), self._only_changed)
         self.hits_text = ft.Text(color=ft.Colors.ON_SURFACE_VARIANT, size=13)
         self.prev_btn = ft.IconButton(ft.Icons.KEYBOARD_ARROW_UP, tooltip=self.t("mon_search_prev"),
@@ -194,24 +195,32 @@ class MonitorView(View):
         internet = is_internet(line)
         color = ft.Colors.ORANGE if outgoing else (ft.Colors.BLUE_GREY if internet else None)
         text = ft.Text(line, font_family=MONO, size=12, color=color, no_wrap=False, data=line)
-        if self.query and self.query in line.lower():
+        if self.search and self.search.matches(line):
             self._seq = getattr(self, "_seq", 0) + 1
             text.key = ft.ScrollKey(f"hit{self._seq}")  # the arrows scroll to it
             self._paint(text, False)
         return text
 
     def _paint(self, text: ft.Text, current: bool) -> None:
-        """The hits in the line marked: yellow, the one the arrows went to orange."""
-        line, low, q = text.data, text.data.lower(), self.query
+        """The texts looked for marked in the line: yellow, the one the arrows went to orange. A search by
+        fields alone (type: weather) has nothing to mark in the text: the whole line is."""
+        line, low = text.data, text.data.lower()
         mark = ft.TextStyle(bgcolor=ft.Colors.ORANGE_300 if current else ft.Colors.YELLOW_300, color=ft.Colors.BLACK)
+        lit = [False] * len(line)
+        for q in self.search.marks():
+            at = 0
+            while (i := low.find(q, at)) >= 0:
+                lit[i:i + len(q)] = [True] * len(q)
+                at = i + len(q)
+        if not any(lit):
+            lit = [True] * len(line)
         spans, at = [], 0
-        while (i := low.find(q, at)) >= 0:
-            if i > at:
-                spans.append(ft.TextSpan(line[at:i]))
-            spans.append(ft.TextSpan(line[i:i + len(q)], style=mark))
-            at = i + len(q)
-        if at < len(line):
-            spans.append(ft.TextSpan(line[at:]))
+        while at < len(line):
+            end = at
+            while end < len(line) and lit[end] == lit[at]:
+                end += 1
+            spans.append(ft.TextSpan(line[at:end], style=mark if lit[at] else None))
+            at = end
         text.value, text.spans = None, spans
 
     # ─── searching ────────────────────────────────────────────────────────
@@ -237,7 +246,8 @@ class MonitorView(View):
         self.search_row.visible = False
         self.search_btn.selected = False
         self.search_field.value = ""
-        self.query = ""
+        self.search_field.error = None
+        self.search = monitorsearch.parse("")
         self._research()
 
     def can_back(self) -> bool:
@@ -254,10 +264,27 @@ class MonitorView(View):
         async def later() -> None:
             await asyncio.sleep(0.3)
             if mine == self._typing:
-                self.query = (e.control.value or "").strip().lower()
+                self._set_search(e.control.value or "")
                 self._research()
 
         self.app.page.run_task(later)
+
+    def _set_search(self, text: str) -> None:
+        """What was typed read into terms; a value not understood (type: banana) said under the field."""
+        self.search = monitorsearch.parse(text.strip())
+        self.search_field.error = (self.t("mon_search_bad", what=", ".join(self.search.errors))
+                                   if self.search.errors else None)
+
+    def show_search(self, text: str) -> None:
+        """Opened with this search already typed (a station's Show packets): only its lines, live."""
+        self.search_row.visible = True
+        self.search_btn.selected = True
+        self.search_field.value = text
+        self.only_hits = self.only_btn.selected = True
+        if self.paused:
+            self._toggle(None)
+        self._set_search(text)
+        self._research()
 
     def _only_changed(self, _e) -> None:
         self.only_hits = not self.only_hits
@@ -271,25 +298,25 @@ class MonitorView(View):
         else:  # paused: the lines on the screen stay, only marked again
             for c in self.lines.controls:
                 c.key, c.spans, c.value = None, None, c.data
-                if self.query and self.query in c.data.lower():
+                if self.search and self.search.matches(c.data):
                     self._seq = getattr(self, "_seq", 0) + 1
                     c.key = ft.ScrollKey(f"hit{self._seq}")
                     self._paint(c, False)
-            if self.only_hits and self.query:
+            if self.only_hits and self.search:
                 self.lines.controls = self._hits()
         self._search_ui()
         self.app.update_shown()
 
     def _search_ui(self) -> None:
         """The count of hits, the arrows only when highlighting; the list stays where the arrows went."""
-        found = self._hits() if self.query else []
+        found = self._hits() if self.search else []
         hits = len(found)
-        browsing = bool(self.query) and not self.only_hits
+        browsing = bool(self.search) and not self.only_hits
         at = self._at(found)
         if at < 0:  # none yet, or dropped off the top of the list
             self.current = None
         self.hits_text.value = ((f"{at + 1}/{hits}" if self.current is not None
-                                 else self.t("mon_search_found", n=hits)) if self.query else "")
+                                 else self.t("mon_search_found", n=hits)) if self.search else "")
         self.prev_btn.visible = self.next_btn.visible = browsing
         self.prev_btn.disabled = self.next_btn.disabled = not hits
         self.lines.auto_scroll = not (browsing and self.current is not None)
@@ -301,7 +328,7 @@ class MonitorView(View):
 
     def _step(self, by: int) -> None:
         hits = self._hits()
-        if not hits or not self.query or self.only_hits:
+        if not hits or not self.search or self.only_hits:
             return
         if (at := self._at(hits)) >= 0:
             self._paint(self.current, False)
@@ -324,9 +351,10 @@ class MonitorView(View):
     def on_event(self, kind, data) -> None:
         if kind == "monitor" and not self.paused and self._wanted(data["line"]):
             line = data["line"]
-            if not (self.query and self.only_hits and self.query not in line.lower()):
+            hit = bool(self.search) and self.search.matches(line)
+            if hit or not (self.search and self.only_hits):
                 capped_append(self.lines, self._line(line), LIMIT)
-                if self.query and self.search_row.visible and self.query in line.lower():
+                if hit and self.search_row.visible:
                     self._search_ui()
         if (kind == "monitor" and self.built and self.packets_box.visible and self.capture is None
                 and not self.paused and self.engine.packet_log.entries and not data["line"][12:17] == "[IS] "):
@@ -349,8 +377,8 @@ class MonitorView(View):
         source = self.engine.monitor if self.engine.config.monitor_internet else self.engine.monitor_rf
         self.filter.reset()
         lines = [line for line in source if self.filter.wanted(line)]
-        if self.query and self.only_hits:
-            lines = [line for line in lines if self.query in line.lower()]
+        if self.search and self.only_hits:
+            lines = [line for line in lines if self.search.matches(line)]
         return [self._line(line) for line in lines[-LIMIT:]]
 
     def _internet_changed(self, e) -> None:
