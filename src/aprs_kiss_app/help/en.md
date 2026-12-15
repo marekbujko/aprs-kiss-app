@@ -539,8 +539,9 @@ The tracker's own settings (how often and how it sends is per profile, in Settin
 - **More accurate (the GPS all the time)** (iPhone, iPad): off, the phone's GPS rests while you stand still and between
   fixed-interval beacons – the position then comes from Wi-Fi and the mobile network, to about 100 m – and comes back
   shortly before each beacon and, with SmartBeaconing, as soon as you move. It also rests while nothing can be sent
-  (transmitting off and no APRS-IS beacon). It saves much of the battery; on, the GPS runs all the time the tracker
-  does. Either way, the first position after the tracker starts waits up to 30 seconds for a GPS fix (to about 50 m).
+  (transmitting off and no APRS-IS beacon). It rests only while the app is on screen: iOS does not let the app
+  switch the GPS back on once it is off screen, so as the app leaves the screen the GPS takes over until you open it
+  again. It saves much of the battery; on, the GPS runs all the time the tracker does. Either way, the first position after the tracker starts waits up to 30 seconds for a GPS fix (to about 50 m).
 - **Offer the tracker when I seem to be driving** (a phone; needs running in the background).
 - **Offer to switch the tracker off when I have stood still for 1.5 hours**.
 

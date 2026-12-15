@@ -1694,9 +1694,16 @@ class App:
         state = getattr(e, "state", None)
         value = getattr(state, "value", state)
         _LOGGER.info("Lifecycle: %s (screen %s)", value, getattr(self, "current", None))
-        if value in ("resume", "show"):
+        if value == "inactive":
+            with contextlib.suppress(Exception):  # iOS: still on screen – the location takes its off-screen settings
+                if getattr(self, "phone_gps", None):
+                    self.phone_gps.leaving()
+        elif value in ("resume", "show"):
             was_bg = not self._foreground
             self._foreground = True
+            with contextlib.suppress(Exception):  # inactive and back without leaving (Control Center, a call)
+                if not was_bg and getattr(self, "phone_gps", None):
+                    self.phone_gps.back_on_screen()
             if was_bg:
                 _phone_gps_screen(self)
                 self._resumed_at = time.monotonic()

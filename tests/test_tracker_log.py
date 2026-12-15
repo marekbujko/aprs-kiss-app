@@ -66,6 +66,36 @@ class TrackerLogTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("over APRS-IS", logs.records[-1].getMessage())
         net.send.assert_awaited()
 
+    async def test_transmitting_on_without_a_tnc_still_goes_over_aprsis(self):
+        """TX on, but no TNC connected: the APRS-IS copy goes out, so the position counts as sent (the tracker
+        keeps its pace) and the log says the radio did not get it – not "Position not sent"."""
+        eng = self.engine(beacon_is=True)
+        net = self.internet(eng)
+        eng.station.tx_enabled = True  # no TNC: the radio part fails with "KISS TNC is not connected"
+        eng.set_tracking(True)
+        eng.gps.push(49.75, 13.38, speed_ms=15.0, course=88.0)
+        with self.assertLogs(LOGGER, "INFO") as logs:
+            self.assertEqual(await eng.tracker_tick(1000), "start")
+        sent = logs.records[-1].getMessage()
+        self.assertTrue(sent.startswith("Position sent (tracker: start) over APRS-IS, not by radio ("), sent)
+        self.assertIn("not connected", sent)
+        net.send.assert_awaited_once()
+        self.assertEqual(eng.station.stats["refused"], 0)
+        self.assertEqual(eng.station.stats["sent"], 0)
+
+    async def test_transmitting_on_without_a_tnc_or_aprsis_is_refused(self):
+        eng = self.engine(beacon_is=True)
+        self.internet(eng, connected=False)
+        eng.aprsis.send = mock.AsyncMock(return_value=False)
+        eng.station.tx_enabled = True
+        eng.set_tracking(True)
+        eng.gps.push(49.75, 13.38, speed_ms=15.0, course=88.0)
+        with self.assertLogs(LOGGER, "INFO") as logs:
+            self.assertIsNone(await eng.tracker_tick(1000))
+        refused = [r.getMessage() for r in logs.records if r.getMessage().startswith("Position not sent")]
+        self.assertEqual(len(refused), 1, [r.getMessage() for r in logs.records])
+        self.assertIn("not connected", refused[0])
+
     async def test_aprsis_state_in_words(self):
         eng = self.engine(beacon_is=False)
         self.assertEqual(eng.is_state(), "APRS-IS beaconing off")

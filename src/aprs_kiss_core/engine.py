@@ -1340,6 +1340,7 @@ class Engine:
         source = (f"GPS fix ±{fix.accuracy_m:.0f} m, {time.time() - fix.time:.0f} s old" if fix and fix.accuracy_m
                   else f"GPS fix, {time.time() - fix.time:.0f} s old" if fix else "the position typed in Settings")
         is_before, radio = self._is_sent, self.station.tx_enabled
+        self.station.rf_missed = ""
         try:
             await self._send_own_position(*position)
         except (TransmitRefused, ConnectionError) as err:
@@ -1351,9 +1352,11 @@ class Engine:
                 self._refused_logged = (str(err), time.monotonic())
             return False
         self._refused_logged = None
-        ways = [w for w, done in (("by radio", radio), ("over APRS-IS", self._is_sent > is_before)) if done]
-        _LOGGER.info("Position sent (%s) %s: %s; %s", why, " and ".join(ways) or "nowhere", source,
-                     self.is_state())
+        missed = self.station.rf_missed  # transmitting on, but the radio not there: APRS-IS only
+        ways = [w for w, done in (("by radio", radio and not missed), ("over APRS-IS", self._is_sent > is_before))
+                if done]
+        _LOGGER.info("Position sent (%s) %s%s: %s; %s", why, " and ".join(ways) or "nowhere",
+                     f", not by radio ({missed})" if radio and missed else "", source, self.is_state())
         return True
 
     # ─── tracker: the GPS position sent by itself, at a fixed rate or "smart" ─────

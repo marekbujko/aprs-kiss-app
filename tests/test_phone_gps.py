@@ -531,17 +531,60 @@ class IosSavingTest(unittest.TestCase):
         self.app.can_send = True
         self.assertFalse(self.pg.saving)
 
-    def test_ios_switches_the_stream_off_screen(self):
+    def _running(self):
         updates = []
         self.pg.running = True
         self.pg.geo = types.SimpleNamespace(update=lambda: updates.append(1), configuration=None)
         self.pg._configure()
+        return updates
+
+    def test_ios_never_starts_the_stream_again_off_screen(self):
+        """iOS lets a "While using" app start following the location only on screen: started again off screen,
+        the stream stays stopped and the app is suspended (a hole in the trail). A change waits for the screen."""
+        updates = self._running()
         self.assertEqual(self.pg.geo.configuration.distance_filter, phone_gps.SAVING_METERS)
-        self.app.hidden = True
-        self.app.engine.tracker.last_time -= 600  # the beacon is due
-        self.pg.check()
+        self.app.hidden = True  # off screen without passing through "inactive" (still saving)
+        self.app.engine.tracker.last_time -= 600  # the beacon is due: GPS-class fixes would be wanted
+        with self.assertLogs(phone_gps._LOGGER, "INFO") as logs:
+            self.pg.check()
+            self.pg.check()
+        self.assertEqual(updates, [])  # kept as it is
+        self.assertEqual(len(logs.output), 1)  # said once
+        self.assertIn("kept off screen", logs.output[0])
+        self.app.hidden = False
+        self.pg.screen_changed()  # back on screen: now it changes
         self.assertEqual(updates, [1])
         self.assertEqual(self.pg.geo.configuration.distance_filter, 0)
+
+    def test_leaving_the_screen_takes_gps_class_fixes_for_off_screen(self):
+        updates = self._running()
+        self.assertTrue(self.pg.saving)
+        self.pg.leaving()  # inactive: still on screen, the stream may start again
+        self.assertEqual(updates, [1])
+        self.assertEqual(self.pg.geo.configuration.distance_filter, 0)
+        self.app.hidden = True
+        for _ in range(3):  # off screen nothing changes, whatever the tracker would like
+            self.pg.check()
+        self.assertEqual(updates, [1])
+        self.app.hidden = False
+        self.pg.screen_changed()  # back: resting between beacons again
+        self.assertEqual(updates, [1, 1])
+        self.assertEqual(self.pg.geo.configuration.distance_filter, phone_gps.SAVING_METERS)
+
+    def test_inactive_and_back_without_leaving(self):
+        updates = self._running()
+        self.pg.leaving()  # Control Center pulled down…
+        self.pg.back_on_screen()  # …and closed: the app never left
+        self.assertEqual(updates, [1, 1])
+        self.assertEqual(self.pg.geo.configuration.distance_filter, phone_gps.SAVING_METERS)
+
+    def test_android_is_left_alone_by_leaving(self):
+        self.app.ios, self.app.android = False, True
+        updates = []
+        self.pg.running = True
+        self.pg.geo = types.SimpleNamespace(update=lambda: updates.append(1), configuration=None)
+        self.pg.leaving()
+        self.assertEqual(updates, [])
 
 
 class IosCalmKeepsTheFixTest(unittest.TestCase):

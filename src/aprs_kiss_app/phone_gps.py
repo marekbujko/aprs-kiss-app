@@ -16,6 +16,12 @@ iOS has no such service: it keeps an app running off screen only while it follow
 ios_settings): GPS-class fixes only while the tracker or navigation runs. Even then, unless "More accurate"
 is on in Settings › Tracker, the tracker alone gets them only around a beacon and while moving (see
 precise_due): standing still or between fixed-interval beacons, Wi-Fi-class fixes are enough.
+
+Changing the stream's settings starts it again, and iOS lets an app with the "While using" location permission
+start following the location only while it is on screen: started again off screen, the stream stays stopped and
+iOS suspends the app until it is opened (the trail then has a hole). So on iOS the stream's settings change only
+on screen. As the app leaves the screen it takes the settings for off screen – GPS-class fixes while the tracker
+runs, never the resting ones – and keeps them until it is back.
 """
 
 from __future__ import annotations
@@ -78,6 +84,8 @@ class PhoneGps:
         self._moving_until = 0.0  # smart beaconing: we seem to be moving until then (GPS-class fixes)
         self._anchor: tuple[float, float, float] | None = None  # saving's first fix: lat, lon, error (m)
         self._pushed_at = 0.0  # when the last fix went to the engine
+        self._leaving = False  # iOS: the app is leaving the screen (inactive): settings for off screen now
+        self._waits: tuple[bool, ...] | None = None  # iOS off screen: the settings that wait for the screen
 
     @property
     def background(self) -> bool:
@@ -106,6 +114,8 @@ class PhoneGps:
         conf = engine.config
         if not (self.app.ios and self.following and conf.tracker_on) or conf.nav_target or conf.tracker_accurate:
             return False
+        if self.off_screen:
+            return False  # the stream cannot change off screen: it goes there with GPS-class fixes and keeps them
         if not engine.can_send_position():
             return True  # nothing goes out (transmitting off, no APRS-IS beacon): no beacon needs the GPS
         if engine.gps_fix() is None:
@@ -177,10 +187,21 @@ class PhoneGps:
         """A running stream started again when what its settings depend on has changed."""
         if not (self.running and self.geo is not None):
             return
-        if self._mode_on == self._mode():
+        mode = self._mode()
+        if self._mode_on == mode:
             self._keep_fix()
             return
+        if self.app.ios and self.app.screen_hidden() and not self._leaving:
+            # started again off screen, iOS would not let the stream run: it waits for the screen
+            if self._waits != mode:
+                self._waits = mode
+                _LOGGER.info("Phone location: kept off screen (iOS starts it only on screen) – %s; on screen: %s",
+                             describe(self._mode_on), describe(mode))
+            self._keep_fix()
+            return
+        self._waits = None
         was_following = bool(self._mode_on and self._mode_on[1])
+        _LOGGER.info("Phone location: settings changed – %s", describe(mode))
         self._configure()
         self.geo.update()  # the stream starts again, with the new settings and with or without the service
         self._restyle_soon()
@@ -190,7 +211,7 @@ class PhoneGps:
     def check(self) -> None:
         """Now and then: the tracker or navigation started or stopped meanwhile, a beacon is near or we have
         stopped (iOS, saving). On Android only while on screen: it may refuse to start the foreground
-        service again from the background. iOS changes the stream's settings in the background too."""
+        service again from the background. On iOS off screen a change waits for the screen (_apply_mode)."""
         if self.wanted and (self.app.ios or not self.app.screen_hidden()):
             self._apply_mode()
 
@@ -215,8 +236,30 @@ class PhoneGps:
                 self._pushed_at = time.time()
                 target.push(**{**self.last, "speed_ms": None, "course": None})
 
+    @property
+    def off_screen(self) -> bool:
+        """iOS: the app is off screen or leaving it – the stream keeps what it has until the app is back."""
+        return self.app.ios and (self._leaving or self.app.screen_hidden())
+
+    def leaving(self) -> None:
+        """iOS, the app about to leave the screen (inactive): still on screen, so the stream may start again –
+        with the settings it must keep off screen (GPS-class fixes while the tracker runs)."""
+        if not (self.app.ios and self.wanted and self.running) or self._leaving:
+            return
+        self._leaving = True
+        self._apply_mode()
+
+    def back_on_screen(self) -> None:
+        """iOS: the app stayed on screen after all (inactive, then resume: Control Center, a call) or came back."""
+        if self._leaving:
+            self._leaving = False
+            if self.running and not self.app.screen_hidden():
+                self.check()
+
     def screen_changed(self) -> None:
         """The app left the screen or came back."""
+        if not self.app.screen_hidden():
+            self._leaving = False
         if self.app.screen_hidden():
             if self.running and self.idle_off_screen:  # not while still asking for the permission
                 self.stop()
@@ -253,6 +296,7 @@ class PhoneGps:
                     self.geo.on_position_change = self._position
                     self.geo.on_error = self._error
                     self.geo.update()  # with a handler set, the phone starts sending positions
+                    _LOGGER.info("Phone location: following – %s", describe(self._mode_on or self._mode()))
                     self._restyle_soon()
                     self._state(True)
                     first = await self._first_fix(ft, fg) if self.following else None
@@ -360,6 +404,22 @@ class PhoneGps:
         self.running = False
         self._stop()
         self.sync(delay=RETRY_SECONDS)
+
+
+def describe(mode: tuple[bool, ...] | None) -> str:
+    """The stream's settings in the log's words."""
+    if not mode:
+        return "not started"
+    background, following, guiding, _wifi, saving = mode
+    if not following:
+        what = "the cheapest fixes (only to keep running)"
+    elif saving:
+        what = f"Wi-Fi-class fixes, one per {SAVING_METERS} m (the tracker's GPS resting)"
+    elif guiding or not background:
+        what = "GPS-class fixes"
+    else:
+        what = f"about 100 m, one per {IOS_CALM_METERS} m"
+    return what + (", in the background too" if background else ", on screen only")
 
 
 def precise_due(tracker: Tracker, now: float, moving_until: float = 0.0) -> bool:
