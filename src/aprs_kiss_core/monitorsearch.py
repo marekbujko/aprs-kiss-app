@@ -306,3 +306,23 @@ def for_station(call: str, object_of: str | None = None) -> str:
     if object_of:
         return f"object: {_quoted(call)}"
     return f"source: {call if '-' in call else call + '-0'}"
+
+
+def saved_packet(entry: dict) -> tuple[str, float, bool] | None:
+    """A station's last packet as the map keeps it (also across restarts): (TNC2, when, over APRS-IS).
+    The radio's copy is the one kept when it was ever heard on the radio."""
+    raw = entry.get("last_raw")
+    if not raw:
+        return None
+    rf = entry.get("last_rf")
+    when = rf or entry.get("last_is") or entry.get("last_heard") or 0
+    return str(raw), float(when), not rf
+
+
+def holds(lines, raw: str) -> bool:
+    """Whether the monitor's lines still have this packet (TNC2): its sender and its contents in one line.
+    The radio's lines show the path and contents in their own way ('SRC>DEST,PATH <UI>: info')."""
+    head, _, info = raw.partition(":")
+    source = head.partition(">")[0]
+    info = info.replace("\r", "\n").rstrip()
+    return any(source in line and line.rstrip().endswith(info) for line in lines)

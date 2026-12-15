@@ -2708,7 +2708,8 @@ class App:
             def packets(_e) -> None:
                 self.pop_dialog()
                 self.select("monitor")
-                self.view("monitor").show_search(monitorsearch.for_station(call, entry.get("object_of")))
+                self.view("monitor").show_search(monitorsearch.for_station(call, entry.get("object_of")),
+                                                 monitorsearch.saved_packet(entry))
             more.insert(0, ft.PopupMenuItem(self.t("show_packets"), icon=ft.Icons.LIST_ALT, on_click=packets))
         own = self.engine.objects.get(call) if entry.get("object_of") == str(self.engine.me) else None
         if own:  # one of our objects: change it or take it off the maps (no message to a place)

@@ -368,7 +368,9 @@ Several terms must all match: `source: KI4HDU type: pos` is KI4HDU's positions. 
 `source: KI4HDU,N0CALL`. A minus in front leaves lines out: `-type: weather`, `-port: is`. `*` stands for any
 letters (`to: APDW*`). A value the search does not understand (`type: banana`) is said under the box, and nothing is
 shown until it is fixed. **Show packets** (under *More* in a station's details) opens the Monitor with the search for
-that station already set – for an object or area, the packets that carry its name, whoever sent them.
+that station already set – for an object or area, the packets that carry its name, whoever sent them. The Monitor
+keeps only the last 500 lines since the app started, but the map keeps each station's last packet (also across
+restarts): when the lines no longer have it, it is shown above them with the time it was heard.
 
 The **Packets** tab: every frame received and sent, raw; a tap shows it field by field (destination, source, path,
 type, PID, contents) and as a **hex dump**. **Save capture (.pcap)** saves up to the last 2,000 frames for

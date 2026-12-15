@@ -34,6 +34,7 @@ class MonitorView(View):
         self.only_hits = True  # True: only the matching lines; False: all lines, the matches highlighted
         self.current: ft.Text | None = None  # the hit the arrows went to
         self._typing = 0
+        self.saved: tuple[str, str, float, bool] | None = None  # (the search, TNC2, when, APRS-IS): Show packets
         conf = self.engine.config
         self.filter = MonitorFilter(conf.monitor_dedupe, conf.monitor_quiet, conf.monitor_hide_s)
         self.lines = ft.ListView(expand=True, spacing=0, auto_scroll=True, auto_scroll_animation=0, padding=ft.Padding.all(8))
@@ -68,10 +69,18 @@ class MonitorView(View):
         # on a phone the six buttons fill the row: the hint gives way to them
         hint = ft.Text(self.t("monitor_hint"), color=ft.Colors.ON_SURFACE_VARIANT, expand=True,
                        visible=not self.app.compact)
+        # a station's last packet as the map keeps it, when the lines no longer have it (older than the last
+        # 500, or from before the app started): shown above them with a note
+        self.saved_note = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        self.saved_line = ft.Text(font_family=MONO, size=12, selectable=True)
+        self.saved_box = ft.Container(ft.Column([self.saved_note, self.saved_line], spacing=2, tight=True),
+                                      padding=ft.Padding.symmetric(vertical=6, horizontal=8), border_radius=8,
+                                      bgcolor=ft.Colors.SECONDARY_CONTAINER, visible=False)
         self.lines_box = ft.Column([
             ft.Row([hint, self.search_btn, self.internet, self.dedupe, self.quiet, self.hide_s, self.pause_btn, clear],
                    spacing=0, alignment=ft.MainAxisAlignment.END),
             self.search_row,
+            self.saved_box,
             ft.Container(ft.SelectionArea(self.lines), expand=True, border_radius=8,
                          bgcolor=ft.Colors.SURFACE_CONTAINER_LOWEST),
         ], expand=True)
@@ -275,8 +284,10 @@ class MonitorView(View):
         self.search_field.error = (self.t("mon_search_bad", what=", ".join(self.search.errors))
                                    if self.search.errors else None)
 
-    def show_search(self, text: str) -> None:
-        """Opened with this search already typed (a station's Show packets): only its lines, live."""
+    def show_search(self, text: str, saved: tuple[str, float, bool] | None = None) -> None:
+        """Opened with this search already typed (a station's Show packets): only its lines, live. `saved`:
+        its last packet as the map keeps it (TNC2, when, over APRS-IS), shown above when the lines lack it."""
+        self.saved = (text.strip(), *saved) if saved else None
         self.search_row.visible = True
         self.search_btn.selected = True
         self.search_field.value = text
@@ -307,8 +318,20 @@ class MonitorView(View):
         self._search_ui()
         self.app.update_shown()
 
+    def _saved_ui(self) -> None:
+        """The station's kept last packet, while its search is on and the lines shown do not have it."""
+        show = False
+        if self.saved and self.search and self.search.text == self.saved[0]:
+            _text, raw, when, internet = self.saved
+            show = not monitorsearch.holds((c.data for c in self.lines.controls), raw)
+            if show:
+                self.saved_note.value = self.t("mon_saved_note", when=clock(when))
+                self.saved_line.value = f"{'[IS] ' if internet else ''}{raw}"
+        self.saved_box.visible = show
+
     def _search_ui(self) -> None:
         """The count of hits, the arrows only when highlighting; the list stays where the arrows went."""
+        self._saved_ui()
         found = self._hits() if self.search else []
         hits = len(found)
         browsing = bool(self.search) and not self.only_hits
@@ -388,6 +411,7 @@ class MonitorView(View):
         self.app.save_config_soon()
         if not self.paused:
             self.lines.controls = self._all_lines()
+        self._saved_ui()
         self.app.update_shown()
 
     def _dedupe_changed(self, _e) -> None:
@@ -415,6 +439,7 @@ class MonitorView(View):
         self.app.save_config_soon()
         if not self.paused:
             self.lines.controls = self._all_lines()
+        self._saved_ui()
         self.app.update_shown()
 
     def _clear(self, _e) -> None:

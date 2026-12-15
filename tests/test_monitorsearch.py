@@ -170,6 +170,24 @@ class ForStationTest(unittest.TestCase):
                 self.assertTrue(monitorsearch.parse(for_station(call, "N0CALL")).terms)
 
 
+class SavedPacketTest(unittest.TestCase):
+    def test_radio_copy_kept(self):
+        e = {"last_raw": "KI4HDU-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_", "last_rf": 100.0, "last_is": 200.0}
+        self.assertEqual(monitorsearch.saved_packet(e), (e["last_raw"], 100.0, False))
+
+    def test_internet_only(self):
+        e = {"last_raw": "K1ABC>APRS,TCPIP*:>hi", "last_is": 200.0}
+        self.assertEqual(monitorsearch.saved_packet(e), (e["last_raw"], 200.0, True))
+        self.assertIsNone(monitorsearch.saved_packet({"last_is": 1.0}))
+
+    def test_holds(self):
+        self.assertTrue(monitorsearch.holds(ALL, "KI4HDU-9>APDW17,WIDE1-1*,WIDE2-1:"
+                                                 "!3500.00N/08400.00W_090/005g010t050"))  # the radio's line
+        self.assertTrue(monitorsearch.holds(ALL, "KI4HDU>APRS,TCPIP*,qAC,T2CZ::N0CALL   :hello{12"))
+        self.assertFalse(monitorsearch.holds(ALL, "KI4HDU-9>APDW17:!3500.00N/08400.00W_090/005g011t050"))
+        self.assertFalse(monitorsearch.holds(ALL, "W4ABC>APRS:>On the air"))  # the same text, another sender
+
+
 @unittest.skipIf(importlib.util.find_spec("flet") is None, "flet is not installed")
 class MonitorViewTest(unittest.TestCase):
     """The view filters what is already there and what comes, and opens with a station's search."""
@@ -213,6 +231,23 @@ class MonitorViewTest(unittest.TestCase):
         view._only_changed(None)
         self.assertEqual(len(view.lines.controls), len(ALL))
         self.assertEqual(len(view._hits()), 1)
+
+    def test_saved_packet_when_the_lines_lack_it(self):
+        view = self.make()
+        old = ("KI4HDU-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_090/005g010t040", 100.0, False)
+        view.show_search("source: KI4HDU-9", old)
+        self.assertTrue(view.saved_box.visible)
+        self.assertEqual(view.saved_line.value, old[0])
+        self.assertEqual(self.texts(view), [WX])  # the lines in memory, all of them
+        view.show_search("source: KI4HDU-9", (WX.split("<< ")[1].replace(" <UI>: ", ":"), 100.0, False))
+        self.assertFalse(view.saved_box.visible)  # the lines have it: not twice
+        view.show_search("source: KI4HDU-9", old)
+        view._set_search("source: KI4HDU")
+        view._research()
+        self.assertFalse(view.saved_box.visible)  # another search: the note goes
+        view.show_search("source: K9XYZ", ("K9XYZ>APRS,TCPIP*:>hi", 100.0, True))
+        self.assertEqual(self.texts(view), [])
+        self.assertEqual(view.saved_line.value, "[IS] K9XYZ>APRS,TCPIP*:>hi")  # nothing else: still this one
 
     def test_not_understood(self):
         view = self.make()

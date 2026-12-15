@@ -359,7 +359,9 @@ Více podmínek musí platit všechny: `source: KI4HDU type: pos` jsou polohy KI
 `source: KI4HDU,N0CALL`. Minus na začátku řádky vynechá: `-type: weather`, `-port: is`. `*` zastupuje libovolné
 znaky (`to: APDW*`). Hodnota, které hledání nerozumí (`type: banana`), se ukáže pod polem a dokud se neopraví, nezobrazí
 se nic. **Ukázat pakety** (pod *Další* v detailu stanice) otevře Monitor s hledáním této stanice – u objektu nebo
-oblasti pakety, které nesou jeho název, ať je poslal kdokoli.
+oblasti pakety, které nesou jeho název, ať je poslal kdokoli. Monitor drží jen posledních 500 řádků od spuštění
+aplikace, mapa si ale pamatuje poslední paket každé stanice (i po restartu): když už v řádcích není, ukáže se nad nimi
+i s časem, kdy byl slyšen.
 
 Karta **Pakety**: každý přijatý a odeslaný rámec v surové podobě; klepnutím se ukáže pole po poli (cíl, zdroj, cesta,
 typ, PID, obsah) a **hex výpis**. **Uložit záznam (.pcap)** uloží posledních až 2 000 rámců pro **Wireshark** (ten
