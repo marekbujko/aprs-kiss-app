@@ -1,6 +1,7 @@
 NAME = 'Tiếng Việt'
 
 TEXTS = {
+    "hide_unverified": "Ẩn trạm chưa xác minh (không có passcode, vd. thời tiết CWOP)", "hide_unverified_short": "chưa xác minh", "hide_unverified_hint": "Các trạm đăng nhập APRS-IS không có passcode (đường đi TCPXX hoặc qAX): gần như tất cả là trạm thời tiết CWOP (Citizen Weather Observer Program), không phải nghiệp dư. Máy chủ vẫn gửi chúng và chúng vẫn có trong nhật ký gói; bản đồ và danh sách trạm bỏ qua chúng.",
     "routes_in_file": "Trong {file} – tuyến {i}/{n}", "routes_file_settings": "Cài đặt của tệp này", "routes_nearest": "điểm gần nhất {d} {dir}", "routes_hide": "Ẩn", "routes_open_other": "Mở tuyến này", "routes_point_in": "Trong {file}",
     "routes_eye_some": "Hiện một phần – chạm để hiện tất cả",
     "routes_eye_off": "Đang ẩn – chạm để hiện",

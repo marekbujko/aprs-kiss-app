@@ -67,8 +67,8 @@ jinak nechal běžet i po odchodu z ní.
 - **Zdroj mapy**: OpenStreetMap, topografická OpenTopoMap, **základní offline mapa** (hranice, silnice, obce, hory –
   funguje bez internetu) a tvoje **importované mapy**. Když vypadne internet, mapa se na offline přepne sama.
 - **Filtr** (trychtýř): jen meteostanice, jen jedoucí stanice, jen převaděče, jen výstrahy – libovolně
-  kombinovatelné; **Zobrazovat objekty** (když ho odškrtneš, všechny APRS objekty z mapy zmizí). Ve
-  stejné nabídce **jak daleko**: stanice z internetu do 20/50/100 km a z rádia do 20/50/100 km nebo bez omezení.
+  kombinovatelné; **Zobrazovat objekty** (když ho odškrtneš, všechny APRS objekty z mapy zmizí); **Skrýt
+  neověřené stanice** (bez hesla, např. meteostanice CWOP; i v *Nastavení › APRS-IS*). Ve stejné nabídce **jak daleko**: stanice z internetu do 20/50/100 km a z rádia do 20/50/100 km nebo bez omezení.
 - Tlačítka na liště: *Stanice z internetu*, **hodiny** – jak staré stanice ukazovat (slyšené za posledních 30 min, 1, 2,
   6 nebo 24 h, nebo všechny; výchozí 2 h, platí i pro seznam Stanice; v témže menu
   *Zeslabit stanice neslyšené* 15 min až 6 h: zůstanou na mapě bledé, dokud nezmizí, a po dalším zachycení mají
@@ -554,6 +554,13 @@ Pod tím stav; kontrolka *IS* svítí, když je spojení ověřené.
 `m/100 p/OK t/n -p/CW` (100 km kolem tvé polohy, značky začínající OK, objekty NWS, bez předpony CW). Hodí se pro
 speciální servery (např. firenet.aprs2.net). Každý server si pamatuje svůj filtr: po změně serveru se do pole vrátí
 filtr, který jsi pro něj zadal dřív. Prázdné pole = okruh příjmu jako dosud. Popis filtrů: aprs-is.net › Filtry.
+
+**Skrýt neověřené stanice (bez hesla, např. meteostanice CWOP)** (výchozí vypnuto): stanice přihlášené k APRS-IS
+bez hesla, což APRS-IS v cestě označí (`TCPXX*` nebo `qAX`, třeba `TCPXX*,qAX,CWOP-4`). Servery APRS-IS takové pakety
+dál nepouštějí, servery CWOP ano, takže skoro všechno jsou meteostanice programu Citizen Weather Observer Program,
+ne radioamatérské. Meteostanice radioamatéra poslaná do CWOP s heslem zůstane. Zaškrtnuté: mapa a seznam Stanice
+je vynechají; server je posílá dál (do filtru se nic nepřidává) a výpis paketů je ukazuje dál. Stanici slyšenou
+rádiem to nikdy neskryje.
 
 ## Nastavení › Digipeater
 

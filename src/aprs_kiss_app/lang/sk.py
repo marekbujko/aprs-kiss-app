@@ -1,6 +1,7 @@
 NAME = "Slovenčina"
 
 TEXTS = {
+    "hide_unverified": "Skryť neoverené stanice (bez hesla, napr. meteostanice CWOP)", "hide_unverified_short": "neoverené", "hide_unverified_hint": "Stanice prihlásené k APRS-IS bez hesla (cesta TCPXX alebo qAX): takmer všetky sú meteostanice CWOP (Citizen Weather Observer Program), nie rádioamatérske. Server ich posiela ďalej a zostávajú vo výpise paketov; mapa a zoznam staníc ich vynechajú.",
     "routes_in_file": "V súbore {file} – trasa {i} z {n}", "routes_file_settings": "Nastavenia tohto súboru", "routes_nearest": "najbližší bod {d} {dir}", "routes_hide": "Skryť", "routes_open_other": "Otvoriť túto trasu", "routes_point_in": "V súbore {file}",
     "routes_eye_some": "Čiastočne zobrazené – ťuknutím zobrazíš všetko",
     "routes_eye_off": "Skryté – ťuknutím zobrazíš",

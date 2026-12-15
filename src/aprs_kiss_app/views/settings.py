@@ -504,9 +504,11 @@ class SettingsView(View):
         self.is_host.on_blur = self._is_host_changed
         self.igate_rx = ft.Checkbox(label=t("igate_rx"), value=c.igate_rx)
         self.igate_tx = ft.Checkbox(label=t("igate_tx"), value=c.igate_tx)
+        # shown, not asked: the server still sends them (no filter term added), the map and the list leave them out
+        self.hide_unverified = ft.Checkbox(label=t("hide_unverified"), value=c.hide_unverified, tooltip=t("hide_unverified_hint"))
         self.is_state = ft.Text(color=ft.Colors.ON_SURFACE_VARIANT)
         self.is_fields = ft.Column([self.beacon_is, ft.Row([self.is_host, self.is_port], wrap=True), self.passcode, self.radius,
-                                    ft.Row([self.is_filter]), self.igate_rx, self.igate_tx], spacing=12)
+                                    ft.Row([self.is_filter]), self.hide_unverified, self.igate_rx, self.igate_tx], spacing=12)
 
         # the APRS OTA log to online logbooks
         self.qrz_key = ft.TextField(label=t("qrz_key"), value=c.qrz_key, width=420, password=True,
@@ -1828,7 +1830,7 @@ class SettingsView(View):
             "aprsis_enabled": self.aprsis.value, "aprsis_host": self.is_host.value, "aprsis_port": self.is_port.value,
             "aprsis_passcode": self.passcode.value, "aprsis_radius_km": self._radius_km(),
             "aprsis_filter": self.is_filter.value or "", "aprsis_filters": self._is_filters(),
-            "igate_rx": self.igate_rx.value, "igate_tx": self.igate_tx.value,
+            "igate_rx": self.igate_rx.value, "igate_tx": self.igate_tx.value, "hide_unverified": bool(self.hide_unverified.value),
             "language": self.language.value or "",
             "units_distance": self.units_distance.value or "", "units_temperature": self.units_temperature.value or "",
             "units_pressure": self.units_pressure.value or "",

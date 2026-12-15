@@ -1,6 +1,7 @@
 NAME = "Hrvatski"
 
 TEXTS = {
+    "hide_unverified": "Sakrij neprovjerene postaje (bez lozinke, npr. meteo CWOP)", "hide_unverified_short": "neprovjerene", "hide_unverified_hint": "Postaje prijavljene na APRS-IS bez lozinke (put TCPXX ili qAX): gotovo sve su meteorološke postaje CWOP (Citizen Weather Observer Program), ne radioamaterske. Poslužitelj ih i dalje šalje i ostaju u zapisniku paketa; karta i popis postaja ih izostavljaju.",
     "routes_in_file": "U {file} – ruta {i} od {n}", "routes_file_settings": "Postavke ove datoteke", "routes_nearest": "najbliža točka {d} {dir}", "routes_hide": "Sakrij", "routes_open_other": "Otvori ovu rutu", "routes_point_in": "U {file}",
     "routes_eye_some": "Djelomično prikazano – dodirni za prikaz svega",
     "routes_eye_off": "Skriveno – dodirni za prikaz",
