@@ -1,6 +1,7 @@
 """Imported routes and markers: each line named, each line and waypoint shown or hidden (the whole file, its
 waypoints at once), each line its own colour, and the files kept in the order they are dragged to."""
 
+import importlib.util
 import pathlib
 import sys
 import tempfile
@@ -155,6 +156,7 @@ if __name__ == "__main__":
     unittest.main()
 
 
+@unittest.skipIf(importlib.util.find_spec("flet") is None, "flet is not installed")
 class FollowOneRouteTest(unittest.TestCase):
     """Follow applies to one route (line) of a file, forwards or backwards; a target saved before (no line) follows
     the whole file, as it did."""
@@ -191,6 +193,7 @@ class FollowOneRouteTest(unittest.TestCase):
         self.assertEqual(self.nav.name(), self.nav.library.get(self.rid)["name"])  # the file's name
 
 
+@unittest.skipIf(importlib.util.find_spec("flet") is None, "flet is not installed")
 class RouteTapTest(unittest.TestCase):
     """A tap near a route's line on the map finds that route (the nearest one), and nothing further away."""
 
