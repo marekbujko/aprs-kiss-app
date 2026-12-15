@@ -455,31 +455,40 @@ class MapView(View):
     # ─── routes (GPX, KML) and the navigation in the app ─────
 
     def routes_changed(self) -> None:
-        """The imported routes shown, in their colours, with their points (a tap: navigate there)."""
+        """The imported routes shown, each line in its colour, with the waypoints (a tap: navigate there)."""
         nav = self.app.nav
-        shown = nav.library.shown()
+        lib = nav.library
+        shown = lib.shown()
         target = nav.target or {}
-        followed = target.get("id") if target.get("kind") == "route" else None
-        key = (tuple((i["id"], i["color"]) for i, _r in shown), followed)
+        followed = ((target.get("id"), target.get("line")) if target.get("kind") == "route" else None)
+        drawn = [(item, route, *lib.visible(item, route)) for item, route in shown]
+        key = (tuple((i["id"], i.get("color"), tuple((n, lib.line_color(i, n)) for n in ln), tuple(pt))
+                     for i, _r, ln, pt in drawn), followed)
         if key == self._routes_key:
             return
         self._routes_key = key
         lines, pins = [], []
-        for item, route in shown:
-            for line in route.lines:
+        self._route_hits = []  # each line drawn, at zoom 0 in pixels: a tap near one opens its box
+        for item, route, line_nums, point_nums in drawn:
+            for n in line_nums:
+                # the followed line drawn wider; a whole file followed (saved before lines had their own): all of it
+                wide = followed is not None and followed[0] == item["id"] and followed[1] in (None, n)
+                drawn_line = routes_mod.thinned(route.lines[n])
+                self._route_hits.append((item["id"], n, [to_px(lat, lon, 0) for lat, lon in drawn_line]))
                 lines.append(fm.PolylineMarker(
-                    coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in routes_mod.thinned(line)],
-                    color=item["color"], stroke_width=6 if item["id"] == followed else 4,
+                    coordinates=[fm.MapLatitudeLongitude(lat, lon) for lat, lon in drawn_line],
+                    color=lib.line_color(item, n), stroke_width=6 if wide else 4,
                     border_color=ft.Colors.WHITE, border_stroke_width=1.5))
-            for lat, lon, name in route.points[:300]:
+            for lat, lon, name in (route.points[n] for n in point_nums[:300]):
                 pins.append(fm.Marker(
                     coordinates=fm.MapLatitudeLongitude(lat, lon), width=120, height=46,
                     alignment=ft.Alignment.TOP_CENTER,
                     content=ft.Container(ft.Column([
-                        ft.Icon(ft.Icons.FLAG, size=20, color=item["color"]),
+                        ft.Icon(ft.Icons.FLAG, size=20, color=item.get("color")),
                         *([map_label(name[:24])] if name else []),
                     ], spacing=0, tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER),
-                        on_click=lambda _e, la=lat, lo=lon, n=name: nav_ui.waypoint_dialog(self.app, la, lo, n))))
+                        on_click=lambda _e, la=lat, lo=lon, n=name, r=item["id"]: nav_ui.waypoint_dialog(
+                            self.app, la, lo, n, r))))
         self.routes_layer.polylines = lines
         self.route_points.markers = pins
 
@@ -1815,12 +1824,35 @@ class MapView(View):
             actions=[ft.TextButton(t("wx_shape_station"), on_click=station),
                      ft.TextButton(t("close"), on_click=lambda _e: self.app.pop_dialog())]))
 
+    _route_hits: list = []
+    ROUTE_TAP_PX = 14  # a tap this near a route's line (on the screen) opens the route's box
+
+    def _route_at(self, lat: float, lon: float) -> tuple[str, int] | None:
+        """The route (file id, line number) whose line is nearest the tapped point, within ROUTE_TAP_PX."""
+        if not self._route_hits:
+            return None
+        scale = 2 ** (self._view_at[2] if getattr(self, "_view_at", None) else self._zoom)
+        x, y = to_px(lat, lon, 0)
+        best, found = (self.ROUTE_TAP_PX / scale) ** 2, None
+        for rid, n, pts in self._route_hits:
+            for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+                dx, dy = bx - ax, by - ay
+                k = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy or 1e-18)))
+                d = (ax + k * dx - x) ** 2 + (ay + k * dy - y) ** 2
+                if d < best:
+                    best, found = d, (rid, n)
+        return found
+
     def _tap(self, e) -> None:
         """While measuring: a tap puts (or moves) the far end there. Otherwise a tap into a warning's area says
         what it is."""
         if getattr(e, "coordinates", None) is None:
             return
         if not self._measure:
+            route = self._route_at(e.coordinates.latitude, (e.coordinates.longitude + 180) % 360 - 180)
+            if route:
+                nav_ui.route_dialog(self.app, *route)
+                return
             hit = self._shape_at(e.coordinates.latitude, (e.coordinates.longitude + 180) % 360 - 180)
             if hit:
                 self._show_alert(hit["alert"]) if "alert" in hit else self._show_shape(hit)

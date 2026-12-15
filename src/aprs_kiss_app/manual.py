@@ -68,7 +68,8 @@ def settings_chapter(language: str) -> int:
 
 # the blocks of Settings with a chapter each ("Nastavení › Připojení k TNC", "Settings › TNC connection")
 SECTION_KEYS = ("app_section", "station", "loc_section", "trk_section", "tnc_section", "aprsis", "digi",
-                "messaging_section", "aprsfi_section", "logbook_section", "tak", "bbs", "maps_section", "alerts_section",
+                "messaging_section", "aprsfi_section", "logbook_section", "tak", "bbs", "maps_section", "routes_section",
+                "alerts_section",
                 "api_section", "appearance_section", "notif_section", "backup_section")
 
 

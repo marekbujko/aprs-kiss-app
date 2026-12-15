@@ -1,6 +1,12 @@
 NAME = 'Tiếng Việt'
 
 TEXTS = {
+    "routes_in_file": "Trong {file} – tuyến {i}/{n}", "routes_file_settings": "Cài đặt của tệp này", "routes_nearest": "điểm gần nhất {d} {dir}", "routes_hide": "Ẩn", "routes_open_other": "Mở tuyến này", "routes_point_in": "Trong {file}",
+    "routes_eye_some": "Hiện một phần – chạm để hiện tất cả",
+    "routes_eye_off": "Đang ẩn – chạm để hiện",
+    "routes_eye_on": "Đang hiện – chạm để ẩn",
+    "routes_drag": "Kéo để đổi thứ tự",
+    "routes_section": "Tuyến đường và điểm đánh dấu (GPX, KML)", "routes_section_hint": "Các tệp đã nhập ở Bản đồ › Tuyến đường hoặc ở đây. Kéo tệp bằng tay nắm để đổi thứ tự – cửa sổ Tuyến đường hiển thị giống vậy. Thay đổi có hiệu lực ngay.","routes_none": "Chưa nhập tuyến đường hay điểm đánh dấu nào.", "routes_waypoints": "Điểm tham chiếu ({n})", "routes_line": "Đường {n}", "routes_more_points": "Thêm {n}, hiện hoặc ẩn bằng biểu tượng mắt của Điểm tham chiếu", "routes_arrange": "Sắp xếp trong Cài đặt",
     "wiz_again": "Chạy lại trợ lý thiết lập", "reset_title": "Xóa tất cả và bắt đầu lại", "reset_hint": "Xóa mọi cài đặt, hồ sơ, tin nhắn và lịch sử; sau đó ứng dụng khởi động như mới (ngôn ngữ, cảnh báo, trợ lý). Bản đồ ngoại tuyến được giữ lại.", "reset_warn": "Bạn sẽ mất mọi thứ đã thiết lập – hô hiệu, hồ sơ, TNC, APRS-IS và mọi cài đặt khác – cùng toàn bộ tin nhắn, trạm đã nghe và lịch sử. Không thể hoàn tác. Nếu có thể muốn lấy lại, hãy lưu bản sao lưu trước (ở trên).", "reset_type": "Để xác nhận, hãy gõ {word}", "reset_word": "XÓA", "reset_go": "Xóa tất cả",
     "tnc_init": "Lệnh chuyển sang KISS (mỗi dòng một lệnh)", "tnc_init_preset": "TNC đời cũ", "tnc_init_none": "Không (luôn ở KISS)", "tnc_exit_kiss": "Thoát chế độ KISS khi ngắt kết nối", "tnc_init_hint": "Dành cho TNC phần cứng khởi động ở chế độ lệnh (MFJ, AEA, Kantronics): các lệnh được gửi dạng văn bản mỗi lần kết nối, trước KISS. TNC đã ở KISS sẽ bỏ qua chúng. Để trống với TNC và máy bộ đàm luôn ở KISS.",
     "tnc_usb_recover": "Khôi phục TNC sau khi mất USB", "tnc_usb_recover_hint": "Raspberry Pi: khi TNC biến mất khỏi USB (thường sau khi phát, RF lọt vào cáp), sau 30 giây các bộ điều khiển USB được đặt lại; nếu một phút sau vẫn chưa có, Pi sẽ khởi động lại – tối đa một lần mỗi 30 phút và chỉ khi TNC đã hoạt động kể từ khi ứng dụng chạy.", "pi_reboot": "Khởi động lại Raspberry Pi ngay", "pi_reboot_text": "Raspberry Pi đang khởi động lại: trạm, web và màn hình sẽ trở lại sau khoảng một phút.", "pi_reboot_yes": "Khởi động lại", "pi_rebooting": "Đang khởi động lại Raspberry Pi…", "pi_reboot_failed": "Không khởi động lại được: {err}. Hãy chạy lại trình cài đặt cho Raspberry Pi (nó cho phép khởi động lại).",
@@ -704,7 +710,7 @@ TEXTS = {
     'routes_delete': "Xóa",
     'routes_added': "Đã thêm: {name}",
     'routes_bad': "{name}: {error}",
-    'routes_hint': "Tuyến đường để đi theo: ⋮ › Đi theo. Mũi tên sẽ dẫn dọc theo nó và báo khi bạn rời khỏi.",
+    "routes_hint": "Để đi theo một tuyến: mở tệp của nó, rồi chọn ⋮ › Đi theo ở tuyến đó. Mũi tên sẽ dẫn đường và báo khi bạn rời tuyến.",
     'routes_export': "Lưu đường đi của tôi thành GPX",
     'routes_export_none': "Chưa ghi đường đi nào – nó được ghi từ GPS.",
     'routes_saved': "Đã lưu: {path}",

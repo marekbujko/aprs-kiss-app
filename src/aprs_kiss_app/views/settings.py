@@ -21,7 +21,7 @@ from aprs_kiss_core.aprsis import licence_confirmed
 from aprs_kiss_core.config import Config, is_placeholder_call
 from aprs_kiss_core.startmode import MODES as START_MODES
 
-from .. import distribution, i18n, manual, offline_map, tak_iconset, theme, wizard
+from .. import distribution, i18n, manual, nav_ui, offline_map, tak_iconset, theme, wizard
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
 from ..symbols import SYMBOLS, symbol_info
@@ -110,6 +110,7 @@ def _tint_sections(controls: list[ft.Control]) -> None:
 
 
 TRACKER_KEY = "settings-tracker"
+ROUTES_KEY = "settings-routes"
 FLOAT_SHOWN, FLOAT_HIDDEN = ft.Offset(0, 0), ft.Offset(0, 3)  # the floating Save: in view, below the edge
 STATION_KEY = "settings-station"
 
@@ -778,6 +779,8 @@ class SettingsView(View):
                          ft.Row([ft.OutlinedButton(t("bbs_more_open"), icon=ft.Icons.TUNE,
                                                    on_click=lambda _e: self._open_bbs_settings())]))]),
                 self._maps_section(),
+                # the imported routes and markers (GPX, KML): their order for the Routes window (applies at once)
+                routes_block := _section(t("routes_section"), ft.Icons.ALT_ROUTE, nav_ui.routes_arrange(self.app)),
                 self._alerts_section(),
                 # the API: computers only (as BBS SERVER) – other programs on a phone or tablet make no sense
                 *([] if self.app.mobile else [
@@ -838,6 +841,8 @@ class SettingsView(View):
         trk.key = ft.ScrollKey(TRACKER_KEY)  # the tracker's menu opens Settings here
         station.key = ft.ScrollKey(STATION_KEY)  # the profile picker's "Edit profiles" opens Settings here
         self.trk_tile = trk.content
+        routes_block.key = ft.ScrollKey(ROUTES_KEY)  # the Routes window's Arrange opens Settings here
+        self.routes_tile = routes_block.content
         self._mark_call()
         # the help, at the chapters about Settings (searched for what was typed here, if anything)
         help_btn = ft.IconButton(ft.Icons.HELP_OUTLINE, tooltip=t("help"),
@@ -957,6 +962,24 @@ class SettingsView(View):
         await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
         try:
             await self.form.scroll_to(scroll_key=TRACKER_KEY, duration=300)
+        except RuntimeError:  # not on the screen
+            pass
+
+    async def open_routes(self, rid: str | None = None) -> None:
+        """The Routes window (Arrange), a route's or a waypoint's box (the file's settings): the Routes and markers
+        block open and scrolled to – with that file's row open and in view."""
+        if self.search.value:  # the block may be hidden by a search
+            self.search.value = ""
+            self._search_changed()
+        self.routes_tile.expanded = True
+        tile = getattr(self.app.nav, "settings_tiles", {}).get(rid) if rid else None
+        if tile is not None:
+            tile.expanded = True
+        self.app.update_shown()
+        await asyncio.sleep(0.1)  # the screen drawn first, then scrolled
+        try:
+            await self.form.scroll_to(scroll_key=(tile is not None and nav_ui.file_key(self.app, rid)) or ROUTES_KEY,
+                                      duration=300)
         except RuntimeError:  # not on the screen
             pass
 
