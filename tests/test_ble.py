@@ -137,6 +137,61 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class BleErrorLogTest(unittest.IsolatedAsyncioTestCase):
+    """Why a Bluetooth LE TNC failed goes to the log once (the connection retries quietly), e.g. pairing."""
+
+    def tearDown(self):
+        ble._backend = None
+
+    async def test_connect_failure_logged_once(self):
+        class Failing(FakeBackend):
+            async def connect(self, device_id, on_data, on_lost):
+                raise OSError("The Bluetooth LE TNC hung up while connecting: it may remember an old pairing")
+
+        ble.set_backend(Failing())
+        settings = TncSettings(kind="ble", device="UV-PRO (AA:BB)")
+        with self.assertLogs("aprs_kiss_core.ble", "WARNING") as logs:
+            for _ in range(3):
+                with self.assertRaises(OSError):
+                    await ble.open_ble(settings)
+        self.assertEqual(len(logs.output), 1)
+        self.assertIn("UV-PRO (AA:BB) not connected: The Bluetooth LE TNC hung up", logs.output[0])
+
+    async def test_write_failure_logged_and_raised(self):
+        class Unpaired(FakeBackend):
+            async def write(self, data):
+                raise OSError("The Bluetooth LE TNC wants to be paired, and pairing did not happen")
+
+        ble.set_backend(Unpaired())
+        _reader, writer = await ble.open_ble(TncSettings(kind="ble", device="UV-PRO (AA:BB)"))
+        writer.write(kiss_frame(b"x"))
+        with self.assertLogs("aprs_kiss_core.ble", "WARNING") as logs, self.assertRaises(OSError):
+            await writer.drain()
+        self.assertIn("wants to be paired", logs.output[0])
+
+    async def test_a_new_failure_after_success_is_logged_again(self):
+        class Flaky(FakeBackend):
+            fail = True
+
+            async def connect(self, device_id, on_data, on_lost):
+                if self.fail:
+                    raise OSError("hung up")
+                return await super().connect(device_id, on_data, on_lost)
+
+        backend = Flaky()
+        ble.set_backend(backend)
+        settings = TncSettings(kind="ble", device="UV-PRO (AA:BB)")
+        with self.assertLogs("aprs_kiss_core.ble", "WARNING") as logs:
+            with self.assertRaises(OSError):
+                await ble.open_ble(settings)
+            backend.fail = False
+            await ble.open_ble(settings)
+            backend.fail = True
+            with self.assertRaises(OSError):
+                await ble.open_ble(settings)
+        self.assertEqual(len(logs.output), 2)
+
+
 class FletEventTypesTest(unittest.TestCase):
     """Flet finds an event's type from the handler's annotation when it fires; postponed annotations
     (from __future__ import annotations) left it a plain string and every BLE event crashed the app."""

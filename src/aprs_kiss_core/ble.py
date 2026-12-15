@@ -44,13 +44,25 @@ _backend: Backend | None = None
 _active: _Writer | None = None
 _closing: asyncio.Task | None = None
 found: list[str] = []  # the devices of the last scan, "name (id)", for the settings
+_last_error = ""  # the last Bluetooth LE error put in the log, so the connection's retries do not repeat it
+
+
+def _log_error(what: str, err: BaseException) -> None:
+    """A Bluetooth LE failure in the log (app.log) once, not at every retry: the reason is the backend's own
+    words, e.g. that the radio wants to be paired."""
+    global _last_error
+    text = f"{what}: {err}"
+    if text != _last_error:
+        _last_error = text
+        _LOGGER.warning("%s", text)
 
 
 def set_backend(backend: Backend) -> None:
-    global _backend, _active, _closing
+    global _backend, _active, _closing, _last_error
     _backend = backend
     _active = None
     _closing = None
+    _last_error = ""
     register_transport("ble", open_ble)
 
 
@@ -151,7 +163,11 @@ class _Writer:
             if self._bridge is not None:
                 data = self._bridge.outgoing(data)
             if data:
-                await self._backend.write(data)
+                try:
+                    await self._backend.write(data)
+                except Exception as err:
+                    _log_error("Writing to the Bluetooth LE TNC failed", err)
+                    raise
 
     def close(self) -> None:
         global _active, _closing
@@ -165,7 +181,7 @@ class _Writer:
 
 
 async def open_ble(settings: TncSettings) -> Streams:
-    global _active
+    global _active, _last_error
     if _backend is None or not await available():
         raise OSError("Bluetooth LE is not available in this version of the app")
     wanted = device_id(settings.device)
@@ -187,7 +203,12 @@ async def open_ble(settings: TncSettings) -> Streams:
         with contextlib.suppress(Exception):
             reader.set_exception(ConnectionResetError(reason or "Bluetooth LE TNC gone"))
 
-    info = await _backend.connect(wanted, on_data, on_lost)
+    try:
+        info = await _backend.connect(wanted, on_data, on_lost)
+    except Exception as err:
+        _log_error(f"Bluetooth LE TNC {settings.device} not connected", err)
+        raise
+    _last_error = ""
     _LOGGER.info("Bluetooth LE TNC connected: %s (MTU %s)", settings.device, (info or {}).get("mtu"))
     writer = _Writer(_backend, bridge)
     _active = writer

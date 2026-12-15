@@ -18,6 +18,7 @@ from aprs_kiss_core import ble
 _LOGGER = logging.getLogger(__name__)
 
 PING_TIMEOUT = 4.0
+CONNECT_TIMEOUT = 120.0  # finding, connecting, and the time to answer the system's pairing prompt (Benshi radios)
 
 
 @ft.control("BleKiss")
@@ -70,7 +71,7 @@ class FletBle:
         async with self._lock:
             self._on_data, self._on_lost = on_data, on_lost
             try:
-                return await self._call("connect", {"id": device_id}, timeout=60) or {}
+                return await self._call("connect", {"id": device_id}, timeout=CONNECT_TIMEOUT) or {}
             except BaseException:
                 self._on_data = self._on_lost = None
                 raise
