@@ -32,7 +32,7 @@ from . import theme, titlebar
 from aprs_kiss_core.engine import Engine, TransmitRefused
 
 from .about import show_about
-from . import about, backup_ui, disclaimer, distribution, drawer, i18n, language, manual, offline_map, updates, whatsnew, wizard
+from . import about, backup_ui, disclaimer, distribution, drawer, i18n, keep_screen, language, manual, offline_map, updates, whatsnew, wizard
 from .sounds import Sounds
 from .i18n import Translator
 from .phone_gps import PhoneGps
@@ -1705,6 +1705,9 @@ class App:
                             v.resumed()
             with contextlib.suppress(Exception):  # a radio plugged in meanwhile: connect it now
                 self.engine.connection.retry_now()
+            if was_bg:
+                with contextlib.suppress(Exception):  # the power cable plugged in or out meanwhile
+                    self.page.run_task(self._resume_screen)
             if getattr(self, "_open_pending", None):  # a message notification was tapped (or the app opened)
                 self._open_notified()
             if getattr(self, "_drive_pending", False):  # the notification was tapped (or the app opened): ask now
@@ -1866,11 +1869,16 @@ class App:
 
     _wakelock = None
     _screen_kept: bool | None = None
+    _battery = None
+    _power: bool | None = None  # on external power (True), on battery (False), or not known (None)
 
     async def apply_screen(self) -> None:
-        """Settings › Keep the screen on: never, while TAK runs, or always (while the app is open)."""
+        """Settings › Keep the screen on: never, while TAK runs, while plugged in, or always (while the app
+        is open)."""
         mode = self.engine.config.keep_screen_on
-        want = mode == "always" or (mode == "tak" and self.engine.tak_mode)
+        if mode == "power" and self._battery is None:
+            await self._watch_power()
+        want = keep_screen.wanted(mode, self.engine.tak_mode, self._power)
         if want == self._screen_kept:
             return
         try:
@@ -1880,6 +1888,40 @@ class App:
             self._screen_kept = want
         except Exception as err:  # noqa: BLE001 - e.g. not supported on this platform
             _LOGGER.info("Keep the screen on: %s", err)
+
+    async def _watch_power(self) -> None:
+        """Start hearing of the power cable (Flet's Battery: Android, iOS, macOS, Windows, Linux): plugging it
+        in or out switches the screen-keeping while the app runs."""
+        try:
+            self._battery = ft.Battery(on_state_change=self._power_changed)
+        except Exception as err:  # noqa: BLE001 - no battery service here
+            _LOGGER.info("Battery state: %s", err)
+            self._battery = False
+            return
+        await self._read_power()
+
+    async def _read_power(self) -> None:
+        if not self._battery:
+            return
+        try:
+            state = await self._battery.get_battery_state()
+        except Exception as err:  # noqa: BLE001 - a computer without a battery, the browser
+            _LOGGER.info("Battery state: %s", err)
+            state = None
+        self._power = keep_screen.plugged_in(getattr(state, "value", state))
+
+    async def _power_changed(self, e) -> None:
+        state = getattr(e, "state", None)
+        self._power = keep_screen.plugged_in(getattr(state, "value", state))
+        _LOGGER.info("Power: %s", {True: "plugged in", False: "on battery"}.get(self._power, "not known"))
+        if self.engine.config.keep_screen_on == "power":
+            await self.apply_screen()
+
+    async def _resume_screen(self) -> None:
+        """Back on screen: the cable may have been plugged in or out while the events did not come."""
+        if self.engine.config.keep_screen_on == "power":
+            await self._read_power()
+            await self.apply_screen()
 
     @property
     def android(self) -> bool:

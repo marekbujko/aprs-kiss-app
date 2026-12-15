@@ -21,7 +21,7 @@ from aprs_kiss_core.aprsis import licence_confirmed
 from aprs_kiss_core.config import Config, is_placeholder_call
 from aprs_kiss_core.startmode import MODES as START_MODES
 
-from .. import distribution, i18n, manual, nav_ui, offline_map, tak_iconset, theme, wizard
+from .. import distribution, i18n, keep_screen, manual, nav_ui, offline_map, tak_iconset, theme, wizard
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
 from ..symbols import SYMBOLS, symbol_info
@@ -565,8 +565,8 @@ class SettingsView(View):
         self.last_heard_box = ft.Dropdown(label=t("lh_box"), value=c.last_heard_box, width=320,
                                           options=[ft.DropdownOption(key=k, text=t(f"lh_{k}")) for k in ("off", "rf", "all")])
         self.keep_screen = ft.Dropdown(label=t("keep_screen"), value=c.keep_screen_on if c.keep_screen_on in (
-            "never", "tak", "always") else "never", width=320,
-            options=[ft.DropdownOption(key=k, text=t(f"keep_{k}")) for k in ("never", "tak", "always")])
+            keep_screen.MODES) else "never", width=320,
+            options=[ft.DropdownOption(key=k, text=t(f"keep_{k}")) for k in keep_screen.MODES])
         self.sound_boxes = {key: ft.Checkbox(label=t(key), value=getattr(c, key))
                             for key in ("sound_tx", "sound_messages", "sound_acked", "sound_chat", "sound_tak", "sound_road", "sound_meet")}
         self.check_updates = ft.Checkbox(label=t("check_updates"), value=c.check_updates,

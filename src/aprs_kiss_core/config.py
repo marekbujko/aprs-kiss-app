@@ -210,7 +210,7 @@ class Config:
     bbs_sentence_ok: bool = False  # the BBS SERVER sentence was typed once: not asked again
     tak_sentence_ok: bool = False  # the same for TAK  # the first start asked which language to use
     run_background: bool = False  # Android: keep running when not on screen (a notification shows it)
-    keep_screen_on: str = "never"  # "never", "tak" (while TAK runs) or "always": the screen does not go dark
+    keep_screen_on: str = "never"  # "never", "tak" (while TAK runs), "power" (while plugged in) or "always": the screen does not go dark
     sound_tx: bool = False  # a short beep whenever the radio transmits
     sound_messages: bool = True  # a sound for a new APRS message
     sound_acked: bool = True  # … when our message is acknowledged

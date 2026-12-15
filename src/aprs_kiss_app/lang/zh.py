@@ -850,6 +850,7 @@ TEXTS = {
     'keep_screen': "保持屏幕常亮",
     'keep_never': "否",
     'keep_tak': "TAK 运行时",
+    'keep_power': "接通电源时（充电中）",
     'keep_always': "始终（应用打开时）",
     'bg_notification': "运行中：接收和发射继续进行",
     'bg_channel': "后台运行",
