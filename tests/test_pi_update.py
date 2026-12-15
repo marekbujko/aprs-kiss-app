@@ -81,10 +81,12 @@ class InstallTest(unittest.TestCase):
             calls.append(args)
             return subprocess.CompletedProcess(args, 0, "", "")
 
+        wheel = Path("/tmp/aprs_kiss-9.9.9-py3-none-any.whl")
         with mock.patch.object(subprocess, "run", side_effect=run):
-            pi_update.install(Path("/tmp/aprs_kiss-9.9.9-py3-none-any.whl"))
+            pi_update.install(wheel)
         self.assertEqual(calls[0][:3], [sys.executable, "-m", "pip"])
-        self.assertIn("aprs-kiss[server] @ file:///tmp/aprs_kiss-9.9.9-py3-none-any.whl", calls[0])
+        # The path as the system resolves it: /tmp is /private/tmp on macOS.
+        self.assertIn(f"aprs-kiss[server] @ {wheel.resolve().as_uri()}", calls[0])
         self.assertEqual(len(calls), 2)  # the web app is there: flet-web left alone
 
     def test_pip_failing(self):
