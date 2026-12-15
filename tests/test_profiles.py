@@ -40,15 +40,15 @@ class ProfilesTest(unittest.TestCase):
         self.assertEqual((conf.profile, conf.callsign), (0, "OK1SIM-9"))
 
     def test_profiles_may_share_an_ssid(self):
-        conf = Config(callsign="KI4HDU-9", profiles=profiles.dump([
+        conf = Config(callsign="N2CALL-9", profiles=profiles.dump([
             {"name": "Mobile", "ssid": 9, "symbol": "/>", "tracker_mode": "smart"},
             {"name": "Walking", "ssid": 9, "symbol": "/[", "comment": "on foot"},
             {"name": "Home", "ssid": 0, "symbol": "/-"}])).validate()
         self.assertEqual(len(profiles.load(conf)), 3)
         walking = profiles.switch(conf, 1)
-        self.assertEqual((walking.callsign, walking.symbol, walking.comment), ("KI4HDU-9", "/[", "on foot"))
+        self.assertEqual((walking.callsign, walking.symbol, walking.comment), ("N2CALL-9", "/[", "on foot"))
         self.assertEqual(profiles.switch(walking, 0).symbol, "/>")
-        self.assertEqual(profiles.switch(walking, 2).callsign, "KI4HDU")
+        self.assertEqual(profiles.switch(walking, 2).callsign, "N2CALL")
 
     def test_names_kept_trimmed_and_shown(self):
         conf = Config(callsign="OK1SIM-9", profiles=profiles.dump([
@@ -67,9 +67,9 @@ class ProfilesTest(unittest.TestCase):
         self.assertIn('"name": "OK1SIM-7"', conf.profiles)  # moved over: stored with the name
 
     def test_a_new_installation_has_one_profile_from_the_first_start(self):
-        conf = Config(callsign="KI4HDU-7", symbol="/[").validate()
+        conf = Config(callsign="N2CALL-7", symbol="/[").validate()
         self.assertEqual(conf.profiles, "")  # nothing stored until profiles are edited: as before
-        self.assertEqual(profiles.load(conf), [{"name": "KI4HDU-7", "ssid": 7, "symbol": "/["}])
+        self.assertEqual(profiles.load(conf), [{"name": "N2CALL-7", "ssid": 7, "symbol": "/["}])
 
     def test_as_many_as_wanted(self):
         many = [{"name": f"P{i}", "ssid": i % 3, "symbol": "/>"} for i in range(12)]
@@ -79,7 +79,7 @@ class ProfilesTest(unittest.TestCase):
         self.assertEqual((items[conf.profile]["name"], conf.callsign), ("P10", "OK1SIM-1"))
 
     def test_a_name_that_is_the_callsign_follows_it(self):
-        self.assertEqual(profiles.renamed("OK1SIM-9", "OK1SIM-9", "KI4HDU-9"), "KI4HDU-9")
+        self.assertEqual(profiles.renamed("OK1SIM-9", "OK1SIM-9", "N2CALL-9"), "N2CALL-9")
         self.assertEqual(profiles.renamed("ok1sim-9", "OK1SIM-9", "OK1SIM-7"), "OK1SIM-7")
         self.assertEqual(profiles.renamed("", "", "OK1SIM-7"), "OK1SIM-7")
         self.assertEqual(profiles.renamed("  Mobile ", "OK1SIM-9", "OK1SIM-7"), "Mobile")

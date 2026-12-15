@@ -340,7 +340,7 @@ class QueryOnceTest(unittest.IsolatedAsyncioTestCase):
             await engine.send_aprs_message("N1CALL-9", "hello")
             self.assertIn("{", infos[-1])
             self.assertEqual(len(engine.station.outgoing), 1)
-            for t in ("?APRSP", "?apRSh W1AW", "?PING?", "?APRSM", "?WX?"):
+            for t in ("?APRSP", "?apRSh N3CALL", "?PING?", "?APRSM", "?WX?"):
                 self.assertTrue(queries.is_query(t), t)
             for t in ("hello", "?", "what?APRSP", "?APRSPX", "?VER", "?CPU", "?DX", ""):
                 self.assertFalse(queries.is_query(t), t)
@@ -395,9 +395,9 @@ class AdditionalQueriesDialogTest(unittest.TestCase):
         self.assertEqual(popped, [True])  # closed, as the menu closes
         heard = tiles[-1]  # a tile as the others: the callsign field its title, the same arrow at its end
         self.assertEqual(heard.trailing.icon, tiles[0].trailing.icon)
-        heard.title.content.value = "w1aw"
+        heard.title.content.value = "n3call"
         heard.on_click(None)
-        self.assertEqual(sent[-1][1], "?APRSH W1AW")
+        self.assertEqual(sent[-1][1], "?APRSH N3CALL")
         self.assertEqual(len(popped), 2)
 
         items = wrapped_menu([ft.PopupMenuItem(), ft.PopupMenuItem("A long line that Flet would cut off", icon=ft.Icons.ROUTE),

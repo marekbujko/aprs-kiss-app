@@ -344,8 +344,8 @@ na druhou a ukazují *2/10*. Na velikosti písmen nikdy nezáleží.
 
 Kromě prostého textu hledání zná **pole** – `název: hodnota`, mezera za dvojtečkou nepovinná:
 
-- `source:` (`from:`) odesílatel. Bez SSID znamená všechna SSID: `source: KI4HDU` ukáže KI4HDU, KI4HDU-9, …;
-  `source: KI4HDU-9` jen tuto, `source: KI4HDU-0` jen značku bez SSID. U provozu třetí strany (`}`, iGate
+- `source:` (`from:`) odesílatel. Bez SSID znamená všechna SSID: `source: N2CALL` ukáže N2CALL, N2CALL-9, …;
+  `source: N2CALL-9` jen tuto, `source: N2CALL-0` jen značku bez SSID. U provozu třetí strany (`}`, iGate
   předávající paket z internetu) se počítá i stanice uvnitř.
 - `destination:` (`to:`) cíl AX.25 (APRS, APDW17, …) nebo adresát zprávy.
 - `path:` (`via:`) digipeater nebo iGate v cestě.
@@ -355,8 +355,8 @@ Kromě prostého textu hledání zná **pole** – `název: hodnota`, mezera za 
   v uvozovkách: `object: "NET 2M"`.
 - `port:` `rf` (slyšeno nebo odesláno rádiem) nebo `is` (APRS-IS, internet).
 
-Více podmínek musí platit všechny: `source: KI4HDU type: pos` jsou polohy KI4HDU. Čárka znamená „nebo“:
-`source: KI4HDU,N0CALL`. Minus na začátku řádky vynechá: `-type: weather`, `-port: is`. `*` zastupuje libovolné
+Více podmínek musí platit všechny: `source: N2CALL type: pos` jsou polohy N2CALL. Čárka znamená „nebo“:
+`source: N2CALL,N0CALL`. Minus na začátku řádky vynechá: `-type: weather`, `-port: is`. `*` zastupuje libovolné
 znaky (`to: APDW*`). Hodnota, které hledání nerozumí (`type: banana`), se ukáže pod polem a dokud se neopraví, nezobrazí
 se nic. **Ukázat pakety** (pod *Další* v detailu stanice) otevře Monitor s hledáním této stanice – u objektu nebo
 oblasti pakety, které nesou jeho název, ať je poslal kdokoli. Monitor drží jen posledních 500 řádků od spuštění

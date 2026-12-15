@@ -30,7 +30,7 @@ def luminance(color: str) -> float:
 
 class AutoColourTest(unittest.TestCase):
     def test_stable_and_from_the_palette(self):
-        for call in ("OK1ABC", "OK1ABC-9", "W1AW-7", "REPEAT"):
+        for call in ("OK1ABC", "OK1ABC-9", "N3CALL-7", "REPEAT"):
             self.assertIn(trails.auto_color(call), trails.PALETTE)
             self.assertEqual(trails.auto_color(call), trails.auto_color(call.lower() + " "))
         # CRC-32, not Python's hash(): the same on every start

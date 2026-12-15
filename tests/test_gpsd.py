@@ -173,7 +173,7 @@ class EngineGpsdTest(unittest.TestCase):
     def engine(self, **kw):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        return Engine(Config(callsign="KI4HDU-9", latitude=50.0, longitude=14.0, **kw).validate(), pathlib.Path(tmp.name))
+        return Engine(Config(callsign="N2CALL-9", latitude=50.0, longitude=14.0, **kw).validate(), pathlib.Path(tmp.name))
 
     def test_defaults(self):
         conf = Config().validate()

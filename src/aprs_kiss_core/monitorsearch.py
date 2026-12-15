@@ -2,12 +2,12 @@
 
 Free text and field terms, all of which a line must match (AND):
 
-    KI4HDU                  the text anywhere in the line
+    N2CALL                  the text anywhere in the line
     "hello world"           a phrase with spaces, in quotes
-    source: KI4HDU          from KI4HDU, any SSID (KI4HDU, KI4HDU-9, …)
-    source: KI4HDU-9        from KI4HDU-9 only; KI4HDU-0 is KI4HDU without an SSID only
+    source: N2CALL          from N2CALL, any SSID (N2CALL, N2CALL-9, …)
+    source: N2CALL-9        from N2CALL-9 only; N2CALL-0 is N2CALL without an SSID only
     to: APDW*               * stands for any letters (? for one)
-    from: KI4HDU,N0CALL     a comma: either of them
+    from: N2CALL,N0CALL     a comma: either of them
     -type: weather          a minus in front: the lines that do NOT match
 
 Fields (the names in brackets are the same field):
@@ -153,7 +153,7 @@ def fields(line: str) -> Fields | None:
 
 
 def _call_matches(pattern: str, call: str) -> bool:
-    """KI4HDU: any SSID; KI4HDU-9: that one; KI4HDU-0: none; with * or ?: as typed (KI4HDU-* = with an SSID)."""
+    """N2CALL: any SSID; N2CALL-9: that one; N2CALL-0: none; with * or ?: as typed (N2CALL-* = with an SSID)."""
     if any(c in pattern for c in "*?["):
         return fnmatch.fnmatchcase(call, pattern)
     base, dash, ssid = pattern.partition("-")
@@ -269,7 +269,7 @@ def _values(name: str, raw: str, errors: list[str]) -> list[str]:
 
 
 def parse(text: str) -> Search:
-    """'source: KI4HDU type:pos "a phrase" -port:is' read into terms, all of which a line must match."""
+    """'source: N2CALL type:pos "a phrase" -port:is' read into terms, all of which a line must match."""
     search = Search(text=text)
     words = _tokens(text or "")
     i = 0
@@ -285,7 +285,7 @@ def parse(text: str) -> Search:
             if text_value:
                 search.terms.append(Term("", [text_value], negate))
             continue
-        if not value:  # 'source: KI4HDU': the value is the next word
+        if not value:  # 'source: N2CALL': the value is the next word
             if i >= len(words):
                 continue  # still being typed
             value = words[i]

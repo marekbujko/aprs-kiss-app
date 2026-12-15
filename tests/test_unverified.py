@@ -10,12 +10,12 @@ from aprs_kiss_core.mapfilter import is_unverified, is_unverified_path, shown
 from aprs_kiss_core.parser import parse
 
 NOW = 1_000_000.0
-CWOP_LINE = ("GW6781>APRS,TCPXX*,qAX,CWOP-4:@151705z3601.79N/08326.39W_000/004g004t036r000p019P019h89b10086L"
+CWOP_LINE = ("CW0000>APRS,TCPXX*,qAX,CWOP-4:@151705z3601.79N/08326.39W_000/004g004t036r000p019P019h89b10086L"
              "....DsWLL")
 
 
 def entry(**kw):
-    e = {"call": "GW6781", "count": 1, "first_heard": NOW - 3600, "last_heard": NOW - 60, "last_is": NOW - 60,
+    e = {"call": "CW0000", "count": 1, "first_heard": NOW - 3600, "last_heard": NOW - 60, "last_is": NOW - 60,
          "symbol_table": "/", "symbol": "_", "weather": {"temperature": 2.2}}
     e.update(kw)
     return e
@@ -74,7 +74,7 @@ class StationTest(unittest.IsolatedAsyncioTestCase):
             packet["raw"] = line
             packet["path"] = line.partition(":")[0].split(",")[1:]
             st.handle_is_packet(packet)
-        self.assertTrue(is_unverified(st.heard["GW6781"]))
+        self.assertTrue(is_unverified(st.heard["CW0000"]))
         self.assertFalse(is_unverified(st.heard["OK1ABC-13"]))
         await st.close()
 

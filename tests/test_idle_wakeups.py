@@ -37,7 +37,7 @@ class IdleWakeupsTest(unittest.IsolatedAsyncioTestCase):
             nonlocal sleeps
             sleeps += 1
             if sleeps == 2:
-                self.engine._station_heard({"call": "W1AW"}, "rf", None)
+                self.engine._station_heard({"call": "N3CALL"}, "rf", None)
             elif sleeps >= 3:
                 raise asyncio.CancelledError
 

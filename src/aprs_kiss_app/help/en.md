@@ -354,8 +354,8 @@ shows every line again. With the **funnel** off every line stays and the matches
 
 Besides plain text, the search takes **fields** – `name: value`, the space after the colon optional:
 
-- `source:` (`from:`) the sender. Without an SSID it means every SSID: `source: KI4HDU` shows KI4HDU, KI4HDU-9, …;
-  `source: KI4HDU-9` only that one, `source: KI4HDU-0` only the call without an SSID. For third-party traffic (`}`,
+- `source:` (`from:`) the sender. Without an SSID it means every SSID: `source: N2CALL` shows N2CALL, N2CALL-9, …;
+  `source: N2CALL-9` only that one, `source: N2CALL-0` only the call without an SSID. For third-party traffic (`}`,
   an iGate passing on an internet packet) the station inside counts too.
 - `destination:` (`to:`) the AX.25 destination (APRS, APDW17, …) or a message's addressee.
 - `path:` (`via:`) a digipeater or iGate in the path.
@@ -365,8 +365,8 @@ Besides plain text, the search takes **fields** – `name: value`, the space aft
   space in quotes: `object: "NET 2M"`.
 - `port:` `rf` (heard or sent on the radio) or `is` (APRS-IS, the internet).
 
-Several terms must all match: `source: KI4HDU type: pos` is KI4HDU's positions. A comma means either:
-`source: KI4HDU,N0CALL`. A minus in front leaves lines out: `-type: weather`, `-port: is`. `*` stands for any
+Several terms must all match: `source: N2CALL type: pos` is N2CALL's positions. A comma means either:
+`source: N2CALL,N0CALL`. A minus in front leaves lines out: `-type: weather`, `-port: is`. `*` stands for any
 letters (`to: APDW*`). A value the search does not understand (`type: banana`) is said under the box, and nothing is
 shown until it is fixed. **Show packets** (under *More* in a station's details) opens the Monitor with the search for
 that station already set – for an object or area, the packets that carry its name, whoever sent them. The Monitor

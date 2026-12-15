@@ -24,7 +24,7 @@ altogether (objects=False), whatever their type.
 
 Unverified stations (is_unverified: logged in to APRS-IS without a passcode, so no radio licence behind them) can
 be hidden too (Config.hide_unverified, off by default). APRS-IS marks such a login in the path (q constructs,
-aprs-is.net): "GW6781>APRS,TCPXX*,qAX,CWOP-4:…" – TCPXX and qAX both say "unverified". APRS-IS servers do not pass
+aprs-is.net): "CW0000>APRS,TCPXX*,qAX,CWOP-4:…" – TCPXX and qAX both say "unverified". APRS-IS servers do not pass
 packets from unverified logins on (aprs-is.net, Server Design); the CWOP servers do, so nearly all of them are the
 weather stations of the Citizen Weather Observer Program (CWOP), not radio amateurs'. The server alone (CWOP-n)
 does not tell: hams send their own weather stations to the CWOP servers too, with a passcode

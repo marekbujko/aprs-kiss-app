@@ -228,7 +228,7 @@ class EngineTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.engine.bulletins_unread(), 1)
         self.engine.bulletins_read()
         self.assertEqual(self.engine.bulletins_unread(), 0)
-        far = {**packet, "from": "W1AW", "message_text": "far away"}
+        far = {**packet, "from": "N3CALL", "message_text": "far away"}
         self.engine._bulletin_in(far, "internet")  # position unknown, not by radio: off the board
         self.assertEqual(len(self.engine.bulletins_shown()), 1)
         await self.engine.save()

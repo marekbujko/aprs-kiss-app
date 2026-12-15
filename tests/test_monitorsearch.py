@@ -4,17 +4,17 @@ import unittest
 from aprs_kiss_core import monitorsearch
 from aprs_kiss_core.monitorsearch import fields, for_station, parse
 
-WX = "12:04:05 << KI4HDU-9>APDW17,WIDE1-1*,WIDE2-1 <UI>: !3500.00N/08400.00W_090/005g010t050"
-MSG = "12:04:06 << [IS] KI4HDU>APRS,TCPIP*,qAC,T2CZ::N0CALL   :hello{12"
+WX = "12:04:05 << N2CALL-9>APDW17,WIDE1-1*,WIDE2-1 <UI>: !3500.00N/08400.00W_090/005g010t050"
+MSG = "12:04:06 << [IS] N2CALL>APRS,TCPIP*,qAC,T2CZ::N0CALL   :hello{12"
 OBJ = "12:04:07 << N0CALL>APRS <UI>: ;LEADER   *092345z4903.50N/07201.75W>"
-LINK = "12:04:08 << N0CALL>KI4HDU <I C S2 R1>: hi there"
+LINK = "12:04:08 << N0CALL>N2CALL <I C S2 R1>: hi there"
 NOTE = "12:04:08 << ? undecodable frame (bad): 00ff"
 ITEM = "12:04:09 >> [IS] N0CALL>APRS,TCPIP*:)AID #2!4903.50N/07201.75WA"
-THIRD = "12:04:10 << W1AW>APRS,KI4HDU-1* <UI>: }K1ABC>APRS,TCPIP,W1AW*::BLN1     :news"
-MICE = "12:04:11 << KI4HDU-7>S32U6T,WIDE1-1 <UI>: `(_fn\"Oj/]"
+THIRD = "12:04:10 << N3CALL>APRS,N2CALL-1* <UI>: }K1ABC>APRS,TCPIP,N3CALL*::BLN1     :news"
+MICE = "12:04:11 << N2CALL-7>S32U6T,WIDE1-1 <UI>: `(_fn\"Oj/]"
 AREA = "12:04:12 << [IS] N0CALL>APRS,TCPIP*:;NET 2M   *092345z4903.50N\\07201.75Wl"
-STATUS = "12:04:13 << KI4HDU>APRS <UI>: >On the air"
-TLM = "12:04:14 << KI4HDU>APRS <UI>: T#005,199,000,255,073,123,01101001"
+STATUS = "12:04:13 << N2CALL>APRS <UI>: >On the air"
+TLM = "12:04:14 << N2CALL>APRS <UI>: T#005,199,000,255,073,123,01101001"
 ALL = [WX, MSG, OBJ, LINK, NOTE, ITEM, THIRD, MICE, AREA, STATUS, TLM]
 
 
@@ -27,7 +27,7 @@ class FieldsTest(unittest.TestCase):
     def test_radio_line(self):
         f = fields(WX)
         self.assertFalse(f.internet)
-        self.assertEqual(f.sources, ["KI4HDU-9"])
+        self.assertEqual(f.sources, ["N2CALL-9"])
         self.assertEqual(f.dests, ["APDW17"])
         self.assertEqual(f.path, ["WIDE1-1", "WIDE2-1"])  # the * of a used digipeater left out
         self.assertEqual(f.types, {"position", "weather"})
@@ -46,7 +46,7 @@ class FieldsTest(unittest.TestCase):
 
     def test_third_party_inside(self):
         f = fields(THIRD)
-        self.assertEqual(f.sources, ["W1AW", "K1ABC"])
+        self.assertEqual(f.sources, ["N3CALL", "K1ABC"])
         self.assertEqual(f.types, {"thirdparty", "bulletin"})
 
     def test_others(self):
@@ -64,10 +64,10 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(shown(""), ALL)
 
     def test_field_with_and_without_space(self):
-        for q in ("source: KI4HDU", "source:KI4HDU", "FROM: ki4hdu", "src:ki4hdu"):
+        for q in ("source: N2CALL", "source:N2CALL", "FROM: n2call", "src:n2call"):
             with self.subTest(q=q):
                 t = parse(q).terms
-                self.assertEqual((t[0].field, t[0].values), ("source", ["KI4HDU"]))
+                self.assertEqual((t[0].field, t[0].values), ("source", ["N2CALL"]))
 
     def test_value_still_being_typed(self):
         self.assertFalse(parse("source:"))
@@ -107,16 +107,16 @@ class MatchTest(unittest.TestCase):
         self.assertEqual(shown('"on the air"'), [STATUS])
 
     def test_ssid(self):
-        self.assertEqual(shown("source: KI4HDU"), [WX, MSG, MICE, STATUS, TLM])  # every SSID
-        self.assertEqual(shown("source: KI4HDU-9"), [WX])
-        self.assertEqual(shown("source: KI4HDU-0"), [MSG, STATUS, TLM])  # none
-        self.assertEqual(shown("source: KI4HDU-*"), [WX, MICE])
-        self.assertEqual(shown("source: KI4HD"), [])  # not a beginning of a call
+        self.assertEqual(shown("source: N2CALL"), [WX, MSG, MICE, STATUS, TLM])  # every SSID
+        self.assertEqual(shown("source: N2CALL-9"), [WX])
+        self.assertEqual(shown("source: N2CALL-0"), [MSG, STATUS, TLM])  # none
+        self.assertEqual(shown("source: N2CALL-*"), [WX, MICE])
+        self.assertEqual(shown("source: N2CAL"), [])  # not a beginning of a call
 
     def test_destination_and_path(self):
         self.assertEqual(shown("to: N0CALL"), [MSG])
         self.assertEqual(shown("to: APDW*"), [WX])
-        self.assertEqual(shown("via: KI4HDU"), [THIRD])
+        self.assertEqual(shown("via: N2CALL"), [THIRD])
         self.assertEqual(shown("path: T2CZ"), [MSG])
 
     def test_types(self):
@@ -137,27 +137,27 @@ class MatchTest(unittest.TestCase):
         self.assertIn(NOTE, shown("port: rf"))  # a note has no fields but is on the radio's side
 
     def test_and_or_not(self):
-        self.assertEqual(shown("source: KI4HDU type: pos"), [WX, MICE])
-        self.assertEqual(shown("source: KI4HDU-9,K1ABC"), [WX, THIRD])
-        self.assertEqual(shown("source: KI4HDU -type: wx -port: is"), [MICE, STATUS, TLM])
+        self.assertEqual(shown("source: N2CALL type: pos"), [WX, MICE])
+        self.assertEqual(shown("source: N2CALL-9,K1ABC"), [WX, THIRD])
+        self.assertEqual(shown("source: N2CALL -type: wx -port: is"), [MICE, STATUS, TLM])
         self.assertEqual(shown("source: k1abc type: bln"), [THIRD])  # the station inside third-party traffic
 
     def test_not_understood_shows_nothing(self):
         self.assertEqual(shown("type: banana"), [])
 
     def test_field_term_skips_notes(self):
-        self.assertNotIn(NOTE, shown("source: KI4HDU"))
-        self.assertIn(NOTE, shown("-source: KI4HDU"))
+        self.assertNotIn(NOTE, shown("source: N2CALL"))
+        self.assertIn(NOTE, shown("-source: N2CALL"))
 
     def test_marks(self):
-        self.assertEqual(parse("hello source: KI4HDU-0 type: wx -to: X").marks(), ["hello", "ki4hdu"])
+        self.assertEqual(parse("hello source: N2CALL-0 type: wx -to: X").marks(), ["hello", "n2call"])
 
 
 class ForStationTest(unittest.TestCase):
     def test_station(self):
-        self.assertEqual(for_station("KI4HDU-9"), "source: KI4HDU-9")
-        self.assertEqual(for_station("KI4HDU"), "source: KI4HDU-0")  # not its other SSIDs
-        self.assertEqual(shown(for_station("KI4HDU")), [MSG, STATUS, TLM])
+        self.assertEqual(for_station("N2CALL-9"), "source: N2CALL-9")
+        self.assertEqual(for_station("N2CALL"), "source: N2CALL-0")  # not its other SSIDs
+        self.assertEqual(shown(for_station("N2CALL")), [MSG, STATUS, TLM])
 
     def test_object_and_area(self):
         self.assertEqual(for_station("LEADER", "N0CALL"), "object: LEADER")
@@ -172,7 +172,7 @@ class ForStationTest(unittest.TestCase):
 
 class SavedPacketTest(unittest.TestCase):
     def test_radio_copy_kept(self):
-        e = {"last_raw": "KI4HDU-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_", "last_rf": 100.0, "last_is": 200.0}
+        e = {"last_raw": "N2CALL-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_", "last_rf": 100.0, "last_is": 200.0}
         self.assertEqual(monitorsearch.saved_packet(e), (e["last_raw"], 100.0, False))
 
     def test_internet_only(self):
@@ -181,10 +181,10 @@ class SavedPacketTest(unittest.TestCase):
         self.assertIsNone(monitorsearch.saved_packet({"last_is": 1.0}))
 
     def test_holds(self):
-        self.assertTrue(monitorsearch.holds(ALL, "KI4HDU-9>APDW17,WIDE1-1*,WIDE2-1:"
+        self.assertTrue(monitorsearch.holds(ALL, "N2CALL-9>APDW17,WIDE1-1*,WIDE2-1:"
                                                  "!3500.00N/08400.00W_090/005g010t050"))  # the radio's line
-        self.assertTrue(monitorsearch.holds(ALL, "KI4HDU>APRS,TCPIP*,qAC,T2CZ::N0CALL   :hello{12"))
-        self.assertFalse(monitorsearch.holds(ALL, "KI4HDU-9>APDW17:!3500.00N/08400.00W_090/005g011t050"))
+        self.assertTrue(monitorsearch.holds(ALL, "N2CALL>APRS,TCPIP*,qAC,T2CZ::N0CALL   :hello{12"))
+        self.assertFalse(monitorsearch.holds(ALL, "N2CALL-9>APDW17:!3500.00N/08400.00W_090/005g011t050"))
         self.assertFalse(monitorsearch.holds(ALL, "W4ABC>APRS:>On the air"))  # the same text, another sender
 
 
@@ -216,7 +216,7 @@ class MonitorViewTest(unittest.TestCase):
     def test_filter_then_live_then_clear(self):
         view = self.make()
         self.assertEqual(self.texts(view), ALL)
-        view.show_search("source: KI4HDU-9")
+        view.show_search("source: N2CALL-9")
         self.assertTrue(view.search_row.visible)
         self.assertEqual(self.texts(view), [WX])
         view.on_event("monitor", {"line": STATUS})  # not from it: left out
@@ -234,15 +234,15 @@ class MonitorViewTest(unittest.TestCase):
 
     def test_saved_packet_when_the_lines_lack_it(self):
         view = self.make()
-        old = ("KI4HDU-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_090/005g010t040", 100.0, False)
-        view.show_search("source: KI4HDU-9", old)
+        old = ("N2CALL-9>APDW17,WIDE1-1*:!3500.00N/08400.00W_090/005g010t040", 100.0, False)
+        view.show_search("source: N2CALL-9", old)
         self.assertTrue(view.saved_box.visible)
         self.assertEqual(view.saved_line.value, old[0])
         self.assertEqual(self.texts(view), [WX])  # the lines in memory, all of them
-        view.show_search("source: KI4HDU-9", (WX.split("<< ")[1].replace(" <UI>: ", ":"), 100.0, False))
+        view.show_search("source: N2CALL-9", (WX.split("<< ")[1].replace(" <UI>: ", ":"), 100.0, False))
         self.assertFalse(view.saved_box.visible)  # the lines have it: not twice
-        view.show_search("source: KI4HDU-9", old)
-        view._set_search("source: KI4HDU")
+        view.show_search("source: N2CALL-9", old)
+        view._set_search("source: N2CALL")
         view._research()
         self.assertFalse(view.saved_box.visible)  # another search: the note goes
         view.show_search("source: K9XYZ", ("K9XYZ>APRS,TCPIP*:>hi", 100.0, True))
