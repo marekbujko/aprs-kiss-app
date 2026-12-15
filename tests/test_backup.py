@@ -1,6 +1,7 @@
 """Backups of the data folder: what goes in, the daily ones kept, a restore staged and applied at the next start."""
 
 import datetime as dt
+import importlib.util
 import io
 import json
 import os
@@ -110,6 +111,7 @@ class BackupTest(unittest.TestCase):
         self.assertFalse(backup.pending(self.data))
 
 
+@unittest.skipIf(importlib.util.find_spec("flet") is None, "flet is not installed")
 class EraseWordTest(unittest.TestCase):
     def test_typed(self):
         from aprs_kiss_app.backup_ui import typed_ok
