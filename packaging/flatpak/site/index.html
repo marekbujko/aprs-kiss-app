@@ -98,7 +98,7 @@
   <nav>
     <a class="brand" href="./"><img src="icon.png" width="32" height="32" alt="">APRS &amp; Packet</a>
     <span class="spacer"></span>
-    <a class="link" href="#ota">2.12</a>
+    <a class="link" href="#ota">2.13</a>
     <a class="link" href="#features" data-t="nav_features">Features</a>
     <a class="link" href="#screens" data-t="nav_screens">Screenshots</a>
     <a class="link" href="#download" data-t="nav_download">Download</a>
@@ -133,8 +133,8 @@
         <a class="btn" href="https://github.com/michalsiman/aprs-kiss-app/blob/main/CHANGELOG.md" data-t="changes">What's new</a>
       </div>
       <div class="shots-hero duo">
-        <picture class="pc"><source media="(prefers-color-scheme: light)" srcset="RAW/kiss-light.png"><img src="RAW/kiss.png" alt="KISS TNC SERVER"></picture>
-        <picture class="ph"><source media="(prefers-color-scheme: light)" srcset="RAW/phone-lastheard-light.png"><img src="RAW/phone-lastheard.png" alt="Last heard on the map"></picture>
+        <picture class="pc"><source media="(prefers-color-scheme: light)" srcset="RAW/settings-light.png"><img src="RAW/settings.png" alt="Settings in a new order"></picture>
+        <picture class="ph"><source media="(prefers-color-scheme: light)" srcset="RAW/phone-profiles-light.png"><img src="RAW/phone-profiles.png" alt="Station profiles"></picture>
       </div>
     </div>
   </section>
@@ -222,8 +222,8 @@ const T = {
     authors: "Authors", authors_sub: "Made by radio amateurs for radio amateurs, free and open source.", a_author: "Author",
     a_coauthor: "Co-author", a_coauthor_apple: "Co-author · macOS, iPhone and iPad", nav_authors: "Authors", coauthors_short: "co-authors",
     a_claude: "Written together with Claude Code. Thanks to everyone who tests it, reports issues and sends ideas.",
-    new_badge: "New in 2.12", ota_h: "A network KISS TNC and the last heard station on the map",
-    ota_p: "The app's TNC serves other programs in your network – YAAC, Xastir, APRSIS32, Pat – like Direwolf's KISS port, on a computer or a Raspberry Pi next to the radio. And the map shows the last station heard in its corner, as a Kenwood radio does.",
+    new_badge: "New in 2.13", ota_h: "Station profiles and a Settings in a new order",
+    ota_p: "Home, Mobile, En Route – each profile sends its own way, from its own position, in its own format. Settings put what you set first at the top, with an Appearance block of their own and a Save that floats while something is changed.",
     news: "New lately", news_sub: "What came in 2.x – newest first.",
   },
   cs: {
@@ -244,8 +244,8 @@ const T = {
     authors: "Autoři", authors_sub: "Od radioamatérů pro radioamatéry, zdarma a s otevřeným kódem.", a_author: "Autor",
     a_coauthor: "Spoluautor", a_coauthor_apple: "Spoluautor · macOS, iPhone a iPad", nav_authors: "Autoři", coauthors_short: "spoluautoři",
     a_claude: "Psáno společně s Claude Code. Díky všem, kdo testují, hlásí chyby a posílají nápady.",
-    new_badge: "Novinka ve 2.12", ota_h: "Síťové KISS TNC a naposledy slyšená stanice na mapě",
-    ota_p: "TNC aplikace slouží jiným programům v síti – YAAC, Xastir, APRSIS32, Pat – stejně jako KISS port Direwolfu, na počítači nebo na Raspberry Pi vedle rádia. A mapa ukazuje v rohu naposledy slyšenou stanici, jako to dělá rádio Kenwood.",
+    new_badge: "Novinka ve 2.13", ota_h: "Profily stanice a Nastavení v novém pořadí",
+    ota_p: "Doma, Auto, Na cestě – každý profil vysílá po svém, z vlastní polohy a ve vlastním formátu. Nastavení má nahoře to, co se nastavuje nejdřív, vlastní blok Vzhled a plovoucí Uložit, dokud je něco změněné.",
     news: "Novinky", news_sub: "Co přibylo ve 2.x – nejnovější první.",
   },
 };
@@ -302,22 +302,24 @@ const CARDS = {
 };
 
 const OTA = {
-  en: ["<b>Frames heard only</b> – the programs listen, the app goes on as usual and is the only one that transmits",
-       "<b>Only the KISS TNC server</b> – the programs receive and transmit, the app does nothing else until switched back",
-       "<b>Its own screen</b> – the programs connected and every frame that went through, also on the Pi's e-paper display",
-       "<b>Safe by default</b> – only the local network is let in, the TX switch still rules, a limit on frames per minute",
-       "<b>Set in a moment</b> – <i>Settings › TNC</i>; in the program a KISS TCP TNC at the address shown, port 8001",
-       "<b>📻 Last heard on the map</b> – the last station or object heard, as a Kenwood shows it: how far and which way, its radio, speed, a weather station's readings, the comment and the digipeaters it came through (<i>Settings › App</i>)"],
-  cs: ["<b>Jen přijaté rámce</b> – programy poslouchají, aplikace běží dál jako obvykle a vysílá jen ona",
-       "<b>Jen KISS TNC server</b> – programy přijímají i vysílají, aplikace nedělá nic jiného, dokud se nepřepne zpět",
-       "<b>Vlastní obrazovka</b> – připojené programy a každý rámec, který prošel, i na e-ink displeji Pi",
-       "<b>Bezpečně</b> – pustí se jen místní síť, vypínač TX platí dál, omezení rámců za minutu",
-       "<b>Nastavené hned</b> – <i>Nastavení › TNC</i>; v programu KISS TCP TNC na ukázané adrese, port 8001",
-       "<b>📻 Naposledy slyšená na mapě</b> – poslední slyšená stanice nebo objekt jako u Kenwoodu: jak daleko a kterým směrem, její rádio, rychlost, údaje meteostanice, komentář a digipeatery, přes které přišla (<i>Nastavení › Aplikace</i>)"],
+  en: ["<b>👤 Station profiles</b> – names, as many as you like, the same SSID in several; each with its own beacon, tracker or SmartBeaconing, position and format (plain, compressed, Mic-E)",
+       "<b>⚙️ Settings in a new order</b> – an Appearance block, a floating Save, the setup assistant run again, or everything erased to start over",
+       "<b>🧭 Routes one by one</b> – show, hide, colour and follow each route of a GPX or KML file",
+       "<b>🔎 Monitor filters</b> – <i>source:</i>, <i>to:</i>, <i>path:</i>, <i>type:</i>, <i>object:</i>, <i>port:</i>; <i>Show packets</i> from a station's details",
+       "<b>🌈 And more</b> – trails in colour, gpsd, unverified stations (CWOP) hidden, the screen kept on while plugged in, BTECH UV-PRO pairing on iPhone and Mac"],
+  cs: ["<b>👤 Profily stanice</b> – názvy, kolik chcete, i se stejným SSID; každý s vlastním majákem, trackerem nebo SmartBeaconingem, polohou a formátem (obyčejný, komprimovaný, Mic-E)",
+       "<b>⚙️ Nastavení v novém pořadí</b> – blok Vzhled, plovoucí Uložit, průvodce spuštěný znovu, nebo vše smazat a začít znovu",
+       "<b>🧭 Trasy jednotlivě</b> – každou trasu ze souboru GPX nebo KML zobrazit, skrýt, obarvit a sledovat",
+       "<b>🔎 Filtry v Monitoru</b> – <i>source:</i>, <i>to:</i>, <i>path:</i>, <i>type:</i>, <i>object:</i>, <i>port:</i>; <i>Zobrazit pakety</i> z detailu stanice",
+       "<b>🌈 A další</b> – barevné ocásky, gpsd, skrytí neověřených stanic (CWOP), nezhasínání obrazovky při napájení, párování BTECH UV-PRO na iPhonu a Macu"],
 };
 
 const NEWS = {
   en: [
+    ["👤","Station profiles","Names, as many as you like; each sends its own way, from its own position, in its own format."],
+    ["⚙️","Settings in a new order","An Appearance block, a floating Save, the setup assistant again, or erase everything and start over."],
+    ["🧭","Routes one by one","Show, hide, colour and follow each route of a GPX or KML file."],
+    ["🔎","Monitor filters","source:, to:, path:, type: – and Show packets from a station's details."],
     ["🔌","Network KISS TNC server","YAAC, Xastir, Pat and others use the app's TNC over the network – listening only, or with the app as only the TNC."],
     ["📻","Last heard on the map","The last station heard in the map's corner, as a Kenwood shows it: how far, which way, its radio, the way it came."],
     ["⬆️","Raspberry Pi updates from the web","One tap on the new version's button: downloaded, checked and installed."],
@@ -339,6 +341,10 @@ const NEWS = {
     ["🌍","20 languages","Japanese, Chinese, Hindi and Vietnamese are new."],
   ],
   cs: [
+    ["👤","Profily stanice","Názvy, kolik chcete; každý vysílá po svém, z vlastní polohy a ve vlastním formátu."],
+    ["⚙️","Nastavení v novém pořadí","Blok Vzhled, plovoucí Uložit, průvodce znovu, nebo vše smazat a začít znovu."],
+    ["🧭","Trasy jednotlivě","Každou trasu ze souboru GPX nebo KML zobrazit, skrýt, obarvit a sledovat."],
+    ["🔎","Filtry v Monitoru","source:, to:, path:, type: – a Zobrazit pakety z detailu stanice."],
     ["🔌","Síťový KISS TNC server","YAAC, Xastir, Pat a další používají TNC aplikace přes síť – jen poslouchají, nebo je aplikace jen TNC."],
     ["📻","Naposledy slyšená na mapě","Poslední slyšená stanice v rohu mapy jako u Kenwoodu: jak daleko, kterým směrem, její rádio, kudy přišla."],
     ["⬆️","Raspberry Pi se aktualizuje z webu","Jedno klepnutí na tlačítko nové verze: stažená, ověřená a nainstalovaná."],

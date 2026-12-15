@@ -4,6 +4,30 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## 2.13.0 – 2026-12-15
+
+Stable version with the betas 2.12.1 – 2.12.3 below, and:
+
+- **How the map draws the stations** (#101, William McKeehan) moved from the map's menu to *Settings › Appearance*:
+  APRS icons, coloured tags, spreading out overlapping stations and the station tags (now right in the block, no
+  dialog of their own); kept with Save like the rest of Settings.
+- **Routes, one by one** (#102, William McKeehan): every file, route and waypoint has an eye to show or hide it;
+  *Follow* and *Follow backwards* for a single route; a colour per route; a tap on a route on the map opens a box
+  with its length and buttons; *Settings › Routes and markers* lists the same, in an order set by dragging.
+- **Monitor search and filters** (#107, William McKeehan): only the matching lines are shown, also as new ones
+  arrive; besides any text, `source:`, `to:`, `path:`, `type:`, `object:` and `port:` terms, a comma for either,
+  a minus to leave out, `*` and `?`. *Show packets* in a station's details opens the Monitor filtered to it, with
+  its last packet kept from before a restart.
+- **Hide unverified stations** (#106, William McKeehan; off by default): stations that logged in to the internet
+  without a passcode, e.g. CWOP weather stations, are left off the map and the station list. Never a station heard
+  on the radio; the packet log still shows them.
+- **Keep the screen on while plugged in** (#105, William McKeehan): a new choice in *Settings › App* – handy in a
+  car; a computer without a battery counts as plugged in.
+- **BTECH UV-PRO, Vero VR-N76 and other Benshi radios pair from the app** on an iPhone, iPad or Mac (#103, William
+  McKeehan): before, they connected over Bluetooth LE but never transmitted. The radio has to be in pairing mode the
+  first time. Bluetooth LE errors now say what to do and go to app.log.
+- Tests pass without Flet again, as CI runs them, and on macOS (#104, William McKeehan).
+
 ## 2.12.3 – 2026-12-14 (beta)
 
 - **Settings in a new order** (#99, William McKeehan): what most people set first comes first – App, Station,

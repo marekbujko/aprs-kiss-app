@@ -115,6 +115,11 @@
   </requires>
 
   <releases>
+    <release version="2.13.0" date="2026-12-15" type="stable">
+      <description>
+        <p>Station profiles with names and each its own way of sending and position; Settings in a new order with an Appearance block and a floating Save; routes shown, coloured and followed one by one; a Monitor search with filters; unverified stations (CWOP) can be hidden; the screen kept on while plugged in; trail colours and gpsd; the setup assistant run again, or everything erased to start over.</p>
+      </description>
+    </release>
     <release version="2.12.3" date="2026-12-14" type="development">
       <description>
         <p>Settings in a new order with an Appearance block of their own, and a Save button that floats on screen while something is changed.</p>

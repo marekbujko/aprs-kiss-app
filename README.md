@@ -29,7 +29,7 @@ Verified also with the **VGC VR-N76** and **AnyTone UV890** handhelds.
 > radio's built-in KISS TNC – no cable, no extra TNC. **The app tunes the radio** – type a
 > frequency in *Settings › TNC connection* and tap *Tune* (firmware 0.7.11 or newer).
 
-**Status: version 2.12, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.12) now and then; between them
+**Status: version 2.13, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.13) now and then; between them
 **beta versions** for testers – tick *Also offer beta versions* in Settings (see [CHANGELOG](CHANGELOG.md)).
 Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iPad** are used every day too, by
 [William McKeehan](https://github.com/mckeehan) (see [Platforms](#platforms)) – reports on our ready-made macOS and iOS builds are still welcome.
@@ -39,6 +39,26 @@ Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iP
 Android **tracker** in a car with a Quansheng on a USB cable, and on its own over the internet (APRS-IS).
 **New testers and feedback are very welcome** – any radio, any TNC, any platform: write an
 [issue](https://github.com/michalsiman/aprs-kiss-app/issues).
+
+## New in 2.13
+
+<table><tr>
+<td width="50%" align="center"><a href="assets/phone-profiles.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/phone-profiles-light.png"><img src="assets/phone-profiles.png" alt="Station profiles" width="260"></picture></a><br><b>Station profiles</b></td>
+<td width="50%" align="center"><a href="assets/settings.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/settings-light.png"><img src="assets/settings.png" alt="Settings in a new order"></picture></a><br><b>Settings in a new order</b></td>
+</tr></table>
+
+- **👤 Station profiles** with names (Home, Mobile, En Route…), as many as you like, the same SSID in several: each
+  sends its own way (only when you send it, a beacon, the tracker or SmartBeaconing), with its own position (fixed or
+  the GPS) and format (plain, compressed, Mic-E).
+- **⚙️ Settings in a new order** – what most people set first at the top, a new **Appearance** block (the theme,
+  colours and how the map draws the stations) and a **Save that floats** on screen while something is changed. The
+  setup assistant can be **run again**, and everything can be **erased to start over**.
+- **🧭 Routes one by one**: show, hide, colour and follow each route of a GPX or KML file; a tap on a route on the map
+  tells its length.
+- **🔎 Monitor search with filters** – `source:`, `to:`, `path:`, `type:`, `object:`, `port:`; *Show packets* from a
+  station's details.
+- **🌈 Trails in colour**, **gpsd** as the position, **unverified stations (CWOP) hidden** if you like, the **screen
+  kept on while plugged in**, and **BTECH UV-PRO / VR-N76 pairing** on iPhone, iPad and Mac.
 
 ## New in 2.11 and 2.12
 

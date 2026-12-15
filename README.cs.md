@@ -29,7 +29,7 @@ Ověřená funkčnost i s ručkami **VGC VR-N76** a **AnyTone UV890**.
 > s vestavěným KISS TNC rádia – bez kabelu a bez dalšího TNC. **Aplikace rádio i naladí** –
 > stačí zadat frekvenci v *Nastavení › Připojení k TNC* a klepnout na *Naladit* (firmware 0.7.11 a novější).
 
-**Stav: verze 2.12, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.12) jednou za čas, mezi nimi **beta verze** pro
+**Stav: verze 2.13, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.13) jednou za čas, mezi nimi **beta verze** pro
 testery – zaškrtněte v Nastavení *Nabízet i beta verze* (viz [CHANGELOG](CHANGELOG.md), anglicky).
 Připravená pro **Linux**, **Windows** a **Android**; na **macOS**, **iPhonu** a **iPadu** ji každý den používá
 [William McKeehan](https://github.com/mckeehan) (viz [Platformy](#platformy)) – zprávy o našich hotových sestaveních pro macOS a iOS jsou pořád vítané.
@@ -38,6 +38,26 @@ Připravená pro **Linux**, **Windows** a **Android**; na **macOS**, **iPhonu** 
 a **AnyTone 890** přes Bluetooth; **Direwolf** přes TCP/IP z jiného počítače; **tracker** na Androidu v autě
 s Quanshengem na USB kabelu i samostatně přes internet (APRS-IS). **Budu moc rád za nové testery a zpětnou
 vazbu** – jakékoli rádio, TNC i platforma: napište [issue](https://github.com/michalsiman/aprs-kiss-app/issues).
+
+## Novinky ve 2.13
+
+<table><tr>
+<td width="50%" align="center"><a href="assets/cs/phone-profiles.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/cs/phone-profiles-light.png"><img src="assets/cs/phone-profiles.png" alt="Profily stanice" width="260"></picture></a><br><b>Profily stanice</b></td>
+<td width="50%" align="center"><a href="assets/cs/settings.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/cs/settings-light.png"><img src="assets/cs/settings.png" alt="Nastavení v novém pořadí"></picture></a><br><b>Nastavení v novém pořadí</b></td>
+</tr></table>
+
+- **👤 Profily stanice** s názvy (Doma, Auto, Na cestě…), kolik chcete, i se stejným SSID: každý vysílá po svém
+  (jen když polohu pošlete, maják, tracker nebo SmartBeaconing), s vlastní polohou (pevnou, nebo z GPS) a formátem
+  (obyčejný, komprimovaný, Mic-E).
+- **⚙️ Nastavení v novém pořadí** – co se nastavuje nejdřív, je nahoře, nový blok **Vzhled** (motiv, barvy a jak mapa
+  kreslí stanice) a **plovoucí Uložit**, dokud je něco změněné. **Průvodce nastavením** jde spustit znovu a vše jde
+  **smazat a začít znovu**.
+- **🧭 Trasy jednotlivě**: každou trasu ze souboru GPX nebo KML zobrazit, skrýt, obarvit a sledovat; klepnutí na
+  trasu na mapě řekne její délku.
+- **🔎 Hledání v Monitoru s filtry** – `source:`, `to:`, `path:`, `type:`, `object:`, `port:`; *Zobrazit pakety*
+  z detailu stanice.
+- **🌈 Barevné ocásky**, poloha z **gpsd**, **skrytí neověřených stanic (CWOP)**, **nezhasínání obrazovky při
+  napájení** a **párování BTECH UV-PRO / VR-N76** na iPhonu, iPadu a Macu.
 
 ## Novinky ve 2.11 a 2.12
 
