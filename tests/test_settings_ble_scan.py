@@ -66,5 +66,19 @@ class BleScanTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls["toast"], ["Bluetooth is off: switch it on"])
 
 
+@unittest.skipIf(SettingsView is None, "flet is not installed")
+class DeviceEditableTest(unittest.TestCase):
+    def test_only_a_serial_port_can_be_typed(self):
+        for kind, editable in (("serial", True), ("bt", False), ("ble", False), ("usb", False)):
+            box = lambda: types.SimpleNamespace(visible=None)  # noqa: E731
+            v = types.SimpleNamespace(
+                connection=types.SimpleNamespace(value=kind), t=lambda key, **_k: key,
+                device=types.SimpleNamespace(value="", editable=True, label=""),
+                dw_box=box(), tcp_row=box(), serial_row=box(), baudrate=box(), ble_show_all=box(), baud_note=box(),
+                init_box=box(), pi_box=box(), radio_freq_row=box())
+            SettingsView._connection_changed(v, update=False)
+            self.assertIs(v.device.editable, editable, kind)
+
+
 if __name__ == "__main__":
     unittest.main()

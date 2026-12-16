@@ -1185,6 +1185,9 @@ class SettingsView(View):
         self.serial_row.visible = serial
         self.baudrate.visible = kind not in ("bt", "ble")  # a Bluetooth link has no line speed
         self.ble_show_all.visible = kind == "ble"
+        # a serial port may be typed (/dev/ttyUSB0, a by-id path, COM12); Bluetooth and USB devices are only picked
+        # from the list, never edited
+        self.device.editable = kind == "serial"
         self.baud_note.visible = kind == "serial" and bool(suggested_baud(self.device.value or ""))
         self.init_box.visible = kind in ("serial", "usb")  # older hardware TNCs hang on a cable
         self.pi_box.visible = kind == "serial" and pirecover.is_raspberry()
