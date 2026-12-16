@@ -1,6 +1,7 @@
 NAME = "Português (Brasil)"
 
 TEXTS = {
+    "sym_pick": "Escolher um ícone", "sym_search": "Buscar ícones (car, house, weather, digi…)", "sym_overlay": "Sobreposição", "sym_no_overlay": "Nenhuma", "sym_overlay_hint": "Uma letra ou dígito sobre o ícone (os ícones da tabela alternativa aceitam).", "sym_overlay_none": "Este ícone não aceita sobreposição (só os da tabela alternativa).", "sym_none_found": "Nenhum ícone encontrado.",
     "hide_unverified": "Ocultar estações não verificadas (sem passcode, ex. meteo CWOP)", "hide_unverified_short": "não verificadas", "hide_unverified_hint": "Estações conectadas ao APRS-IS sem passcode (caminho TCPXX ou qAX): quase todas são estações meteorológicas CWOP (Citizen Weather Observer Program), não de radioamadores. O servidor continua a enviá-las e elas ficam no registro de pacotes; o mapa e a lista de estações as deixam de fora.",
     "routes_in_file": "Em {file} – rota {i} de {n}", "routes_file_settings": "Configurações deste arquivo", "routes_nearest": "ponto mais próximo {d} {dir}", "routes_hide": "Ocultar", "routes_open_other": "Abrir esta rota", "routes_point_in": "Em {file}",
     "routes_eye_some": "Visível em parte – toque para mostrar tudo",

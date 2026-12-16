@@ -1,6 +1,7 @@
 NAME = "Italiano"
 
 TEXTS = {
+    "sym_pick": "Scegli un'icona", "sym_search": "Cerca icone (car, house, weather, digi…)", "sym_overlay": "Sovrapposizione", "sym_no_overlay": "Nessuna", "sym_overlay_hint": "Una lettera o cifra sull'icona (per le icone della tabella alternativa).", "sym_overlay_none": "Questa icona non ha sovrapposizione (solo quelle della tabella alternativa).", "sym_none_found": "Nessuna icona corrisponde.",
     "hide_unverified": "Nascondi le stazioni non verificate (senza passcode, es. meteo CWOP)", "hide_unverified_short": "non verificate", "hide_unverified_hint": "Stazioni collegate ad APRS-IS senza passcode (percorso TCPXX o qAX): quasi tutte sono stazioni meteo CWOP (Citizen Weather Observer Program), non radioamatori. Il server le invia comunque e restano nel registro dei pacchetti; la mappa e l'elenco stazioni le escludono.",
     "routes_in_file": "In {file} – percorso {i} di {n}", "routes_file_settings": "Impostazioni di questo file", "routes_nearest": "punto più vicino {d} {dir}", "routes_hide": "Nascondi", "routes_open_other": "Apri questo percorso", "routes_point_in": "In {file}",
     "routes_eye_some": "Visibile in parte – tocca per mostrare tutto",

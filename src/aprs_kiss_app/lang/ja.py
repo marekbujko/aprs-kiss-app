@@ -1,6 +1,7 @@
 NAME = '日本語'
 
 TEXTS = {
+    "sym_pick": "アイコンを選ぶ", "sym_search": "アイコンを検索 (car, house, weather, digi…)", "sym_overlay": "オーバーレイ", "sym_no_overlay": "なし", "sym_overlay_hint": "アイコンに重ねる文字か数字 (代替テーブルのアイコンのみ)。", "sym_overlay_none": "このアイコンはオーバーレイなし (代替テーブルのアイコンのみ可)。", "sym_none_found": "一致するアイコンはありません。",
     "hide_unverified": "未認証の局を隠す (パスコードなし、例: CWOP 気象局)", "hide_unverified_short": "未認証", "hide_unverified_hint": "パスコードなしで APRS-IS にログインした局（パス TCPXX または qAX）。ほぼすべてが CWOP（Citizen Weather Observer Program）の気象局で、アマチュア無線局ではありません。サーバーからは引き続き届き、パケットログにも残りますが、地図と局リストには表示されません。",
     "routes_in_file": "{file} 内 – ルート {i}/{n}", "routes_file_settings": "このファイルの設定", "routes_nearest": "最寄りの地点 {d} {dir}", "routes_hide": "非表示", "routes_open_other": "このルートを開く", "routes_point_in": "{file} 内",
     "routes_eye_some": "一部表示 – タップですべて表示",

@@ -1,6 +1,7 @@
 NAME = 'Tiếng Việt'
 
 TEXTS = {
+    "sym_pick": "Chọn biểu tượng", "sym_search": "Tìm biểu tượng (car, house, weather, digi…)", "sym_overlay": "Ký tự phủ", "sym_no_overlay": "Không", "sym_overlay_hint": "Một chữ hoặc số trên biểu tượng (cho biểu tượng của bảng phụ).", "sym_overlay_none": "Biểu tượng này không có ký tự phủ (chỉ biểu tượng bảng phụ).", "sym_none_found": "Không có biểu tượng phù hợp.",
     "hide_unverified": "Ẩn trạm chưa xác minh (không có passcode, vd. thời tiết CWOP)", "hide_unverified_short": "chưa xác minh", "hide_unverified_hint": "Các trạm đăng nhập APRS-IS không có passcode (đường đi TCPXX hoặc qAX): gần như tất cả là trạm thời tiết CWOP (Citizen Weather Observer Program), không phải nghiệp dư. Máy chủ vẫn gửi chúng và chúng vẫn có trong nhật ký gói; bản đồ và danh sách trạm bỏ qua chúng.",
     "routes_in_file": "Trong {file} – tuyến {i}/{n}", "routes_file_settings": "Cài đặt của tệp này", "routes_nearest": "điểm gần nhất {d} {dir}", "routes_hide": "Ẩn", "routes_open_other": "Mở tuyến này", "routes_point_in": "Trong {file}",
     "routes_eye_some": "Hiện một phần – chạm để hiện tất cả",

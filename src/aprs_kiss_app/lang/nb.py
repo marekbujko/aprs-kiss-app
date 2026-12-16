@@ -1,6 +1,7 @@
 NAME = "Norsk bokmål"
 
 TEXTS = {
+    "sym_pick": "Velg et ikon", "sym_search": "Søk etter ikon (car, house, weather, digi…)", "sym_overlay": "Overlegg", "sym_no_overlay": "Ingen", "sym_overlay_hint": "En bokstav eller et siffer på ikonet (ikonene i den alternative tabellen).", "sym_overlay_none": "Dette ikonet tar ikke overlegg (bare de i den alternative tabellen).", "sym_none_found": "Ingen ikoner passer.",
     "hide_unverified": "Skjul ubekreftede stasjoner (uten passcode, f.eks. CWOP-vær)", "hide_unverified_short": "ubekreftede", "hide_unverified_hint": "Stasjoner logget på APRS-IS uten passcode (sti TCPXX eller qAX): nesten alle er CWOP-værstasjoner (Citizen Weather Observer Program), ikke radioamatører. Serveren sender dem fortsatt, og de blir i pakkeloggen; kartet og stasjonslisten utelater dem.",
     "routes_in_file": "I {file} – rute {i} av {n}", "routes_file_settings": "Innstillinger for denne filen", "routes_nearest": "nærmeste punkt {d} {dir}", "routes_hide": "Skjul", "routes_open_other": "Åpne denne ruten", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvis vist – trykk for å vise alt",

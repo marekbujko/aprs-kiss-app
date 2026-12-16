@@ -24,7 +24,8 @@ from aprs_kiss_core.startmode import MODES as START_MODES
 from .. import distribution, i18n, keep_screen, manual, nav_ui, offline_map, tak_iconset, theme, wizard
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
-from ..symbols import SYMBOLS, symbol_info
+from ..symbol_picker import SymbolPicker
+from ..symbols import symbol_info
 from .base import View, edit_templates, short_path, walkie_talkie
 
 _LOGGER = logging.getLogger(__name__)
@@ -425,10 +426,8 @@ class SettingsView(View):
         default = takgate.targets("", self.app.mobile)[0]
         self.tak_net_targets = ft.TextField(label=t("tak_net_targets"), value=c.tak_net_targets, width=440,
                                             hint_text=f"{default[0]}:{default[1]}")
-        lang_index = 3 if t.language == "cs" else 2
         # profiles: as many as wanted, each folded in a block of its own (the active one open, the others show
         # their name); "Add a profile" adds one, each can be made the active one or removed (on Save)
-        self._sym_col = lang_index
         self._prof_base = profiles.split_call(c.callsign)[0]
         self.prof_rows: list[dict] = []
         self.prof_active = c.profile
@@ -1310,16 +1309,13 @@ class SettingsView(View):
         # the callsign it had: a name that is just that callsign follows a new SSID or callsign (on Save)
         row: dict = {"call": profiles.full_call(self._prof_base, p["ssid"])}
         sym = p.get("symbol") or c.symbol
-        sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[self._sym_col]} ({s[0]})") for s in SYMBOLS]
-        if not any(s[0] == sym for s in SYMBOLS):
-            sym_opts.insert(0, ft.DropdownOption(key=sym, text=sym))
         changed = lambda _e: self._prof_refresh()  # noqa: E731
         row["name"] = ft.TextField(label=t("profile_name"), value=p.get("name", ""), width=330,
                                    max_length=profiles.NAME_MAX, on_change=changed)
         row["ssid"] = ft.Dropdown(label=t("ssid"), value=str(p["ssid"]), width=330, on_select=changed,
                                   options=[ft.DropdownOption(key=str(n), text=label)
                                            for n, label in enumerate(ssid_labels(t.language))])
-        row["symbol"] = ft.Dropdown(label=t("symbol"), value=sym, width=330, options=sym_opts, on_select=changed)
+        row["symbol"] = SymbolPicker(self.app, sym, on_change=changed, width=330)
         own = p.get("comment")
         row["comment"] = ft.TextField(label=t("comment"), max_length=43, width=670,
                                       value=own if isinstance(own, str) else c.comment)
@@ -1377,7 +1373,7 @@ class SettingsView(View):
                                       style=ft.ButtonStyle(color=ft.Colors.ERROR),
                                       on_click=lambda _e: self._prof_remove(row))
         body = ft.Column([row["name"],
-                          ft.Row([row["ssid"], row["symbol"]], wrap=True,
+                          ft.Row([row["ssid"], row["symbol"].control], wrap=True,
                                  vertical_alignment=ft.CrossAxisAlignment.CENTER),
                           row["comment"],
                           ft.Row([row["send"], row["beacon_min"], row["trk_min"], row["trk_move"]], wrap=True),

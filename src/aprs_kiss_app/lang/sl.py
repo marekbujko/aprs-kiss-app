@@ -1,6 +1,7 @@
 NAME = "Slovenščina"
 
 TEXTS = {
+    "sym_pick": "Izberi ikono", "sym_search": "Išči ikono (car, house, weather, digi…)", "sym_overlay": "Prekrivanje", "sym_no_overlay": "Brez", "sym_overlay_hint": "Črka ali števka čez ikono (za ikone alternativne tabele).", "sym_overlay_none": "Ta ikona nima prekrivanja (samo ikone alternativne tabele).", "sym_none_found": "Nobena ikona ne ustreza.",
     "hide_unverified": "Skrij nepreverjene postaje (brez gesla, npr. vreme CWOP)", "hide_unverified_short": "nepreverjene", "hide_unverified_hint": "Postaje, prijavljene v APRS-IS brez gesla (pot TCPXX ali qAX): skoraj vse so vremenske postaje CWOP (Citizen Weather Observer Program), ne radioamaterske. Strežnik jih še vedno pošilja in ostanejo v dnevniku paketov; zemljevid in seznam postaj jih izpustita.",
     "routes_in_file": "V {file} – pot {i} od {n}", "routes_file_settings": "Nastavitve te datoteke", "routes_nearest": "najbližja točka {d} {dir}", "routes_hide": "Skrij", "routes_open_other": "Odpri to pot", "routes_point_in": "V {file}",
     "routes_eye_some": "Delno prikazano – tapni za prikaz vsega",
