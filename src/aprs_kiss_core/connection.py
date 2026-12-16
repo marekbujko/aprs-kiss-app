@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import functools
 import glob
 import logging
 import os
@@ -28,8 +29,16 @@ RECONNECT_MIN = 2.0
 RECONNECT_MAX = 60.0
 # Wired local TNCs (USB or serial port) are cheap to poll and should connect at once when plugged in;
 # Bluetooth Classic and BLE back off exponentially to avoid continuous radio paging/scanning when off.
+# A macOS Bluetooth serial port (/dev/cu.ICOMBTID-5200) is a "serial" one but Bluetooth all the same: each open
+# pages the radio, so it backs off too (issue #6).
 LOCAL_KINDS = {"usb", "serial"}
 RECONNECT_LOCAL = 3.0
+# A link that stayed up this long, or brought a KISS frame, was a real one: the next one starts with a short wait.
+# One that drops at once (a port that opens and fails, a radio that hangs up) keeps backing off instead.
+STABLE_SECONDS = 30.0
+SERIAL_OPEN_TIMEOUT = 20.0  # opening a Bluetooth serial port pages the radio; a stuck page must not stall forever
+SERIAL_LOCK_TRIES = 3  # the port we just closed may still be closing: a moment before saying "in use"
+SERIAL_LOCK_PAUSE = 0.5
 
 
 @dataclass
@@ -73,25 +82,60 @@ def find_serial(device: str) -> str:
     return device
 
 
+def _close_late(future: asyncio.Future) -> None:
+    """A port that opened after we stopped waiting for it: closed, so it holds neither the radio nor its lock."""
+    if not future.cancelled() and future.exception() is None:
+        with contextlib.suppress(Exception):
+            future.result().close()
+
+
+def _serial_error(device: str, err: BaseException) -> OSError:
+    """serial.SerialException and OSError said plainly (the connection retries)."""
+    text = str(err)
+    if isinstance(err, FileNotFoundError) or "No such file" in text or "Errno 2" in text \
+            or "FileNotFoundError" in text or "cannot find the file" in text:
+        return OSError(f"The serial port {device} is not there")
+    if "exclusively lock" in text:  # another program has it open (one that locks it, as we now do)
+        return OSError(f"The serial port {device} is in use by another program")
+    if "Errno 5" in text or "(5," in text or "Input/output" in text or "configure port" in text:
+        # e.g. /dev/ttyS0: a port the computer names but has no hardware behind
+        return OSError(f"The serial port {device} does not answer")
+    if "Permission denied" in text or "Errno 13" in text or "PermissionError" in text or "Access is denied" in text:
+        return OSError(f"Not allowed to open {device}")
+    return OSError(text or type(err).__name__)
+
+
 async def _open_serial(s: TncSettings) -> Streams:
-    import serial_asyncio_fast  # noqa: PLC0415 - optional, only for serial TNCs
+    import serial  # noqa: PLC0415 - optional (pyserial), only for serial TNCs
+    import serial_asyncio_fast  # noqa: PLC0415
 
     if not s.device:
         raise OSError("No serial port chosen")
     device = find_serial(s.device)
-    try:
-        return await serial_asyncio_fast.open_serial_connection(url=device, baudrate=s.baudrate)
-    except Exception as err:  # noqa: BLE001 - serial.SerialException and OSError: said plainly, then retried
-        text = str(err)
-        if isinstance(err, FileNotFoundError) or "No such file" in text or "Errno 2" in text \
-                or "FileNotFoundError" in text or "cannot find the file" in text:
-            raise OSError(f"The serial port {s.device} is not there") from err
-        if "Errno 5" in text or "(5," in text or "Input/output" in text or "configure port" in text:
-            # e.g. /dev/ttyS0: a port the computer names but has no hardware behind
-            raise OSError(f"The serial port {s.device} does not answer") from err
-        if "Permission denied" in text or "Errno 13" in text or "PermissionError" in text or "Access is denied" in text:
-            raise OSError(f"Not allowed to open {s.device}") from err
-        raise OSError(text or type(err).__name__) from err
+    loop = asyncio.get_running_loop()
+    for attempt in range(SERIAL_LOCK_TRIES):
+        # exclusive: a lock (flock) on macOS and Linux, so two programs don't share one port and steal each other's
+        # bytes; Windows ports are exclusive anyway. Opened in a thread: a Bluetooth port pages the radio meanwhile.
+        future = loop.run_in_executor(None, functools.partial(
+            serial.serial_for_url, device, baudrate=s.baudrate, exclusive=True))
+        try:
+            port = await asyncio.wait_for(asyncio.shield(future), SERIAL_OPEN_TIMEOUT)
+            break
+        except asyncio.TimeoutError:
+            future.add_done_callback(_close_late)
+            raise OSError(f"The serial port {s.device} did not open within {SERIAL_OPEN_TIMEOUT:.0f} s") from None
+        except asyncio.CancelledError:
+            future.add_done_callback(_close_late)
+            raise
+        except Exception as err:  # noqa: BLE001 - serial.SerialException and OSError
+            if "exclusively lock" in str(err) and attempt + 1 < SERIAL_LOCK_TRIES:
+                await asyncio.sleep(SERIAL_LOCK_PAUSE)  # perhaps our own last connection, still closing
+                continue
+            raise _serial_error(s.device, err) from err
+    reader = asyncio.StreamReader()
+    protocol = asyncio.StreamReaderProtocol(reader)
+    transport, _ = await serial_asyncio_fast.connection_for_serial(loop, lambda: protocol, port)
+    return reader, asyncio.StreamWriter(transport, protocol, reader, loop)
 
 
 TRANSPORTS: dict[str, Transport] = {"tcp": _open_tcp, "serial": _open_serial}
@@ -119,6 +163,38 @@ def mac_bluetooth_port(kind: str, device: str, platform: str) -> bool:
     return not any(u in name for u in _MAC_USB) and name != "bluetooth-incoming-port"
 
 
+NO_KISS_BYTES = 200  # this much from a serial TNC without one good KISS frame: not KISS (speed, or KISS mode off)
+BAUD_KINDS = ("serial", "usb")  # where a line speed is set
+
+
+def describe_link(s: TncSettings, platform: str = sys.platform) -> str:
+    """What the connection is, for the log: "serial /dev/cu.ICOMBTID-5200, 9600 Bd, Bluetooth"."""
+    if s.kind == "tcp":
+        return f"TCP {s.host}:{s.port}"
+    if s.kind in BAUD_KINDS:
+        bluetooth = ", Bluetooth" if mac_bluetooth_port(s.kind, s.device, platform) else ""
+        return f"{s.kind} {s.device}, {s.baudrate} Bd{bluetooth}"
+    if s.kind == "bt":
+        return f"Bluetooth {s.device}"
+    if s.kind == "ble":
+        return f"Bluetooth LE {s.device}"
+    return " ".join(x for x in (s.kind, s.device or s.host) if x)
+
+
+def link_hint(conn: KissConnection, kind: str, device: str, platform: str, now: float) -> str | None:
+    """What a connection up for SILENT_BT_SECONDS is worth a word about, or None:
+    "silent": a macOS Bluetooth serial port that brought not a single byte (issue #6);
+    "no_kiss": a serial port that brings bytes but no KISS frame (wrong speed, or the radio's KISS mode is off)."""
+    since = conn.connected_since
+    if not since or now - since < SILENT_BT_SECONDS:
+        return None
+    if not conn.bytes_in:
+        return "silent" if mac_bluetooth_port(kind, device, platform) else None
+    if kind in BAUD_KINDS and not conn.frames_in and conn.bytes_in >= NO_KISS_BYTES:
+        return "no_kiss"
+    return None
+
+
 class KissConnection:
     """Keeps a KISS link up and hands received AX.25 frames to `on_frame`."""
 
@@ -141,6 +217,8 @@ class KissConnection:
         self.reconnects = 0
         self.last_error: str | None = None
         self.bytes_in = 0  # bytes from the TNC since this connection came up
+        self.frames_in = 0  # KISS frames among them: bytes and no frames is a wrong speed, or no KISS at all
+        self._said_error: str | None = None  # the last "not reachable" put in the log, not repeated at every retry
 
     async def start(self) -> None:
         self._stop.clear()
@@ -173,6 +251,12 @@ class KissConnection:
             raise OSError(f"Unknown TNC connection type: {self._settings.kind}")
         return await opener(self._settings)
 
+    def _next_delay(self, delay: float) -> float:
+        s = self._settings
+        if s.kind in LOCAL_KINDS and not mac_bluetooth_port(s.kind, s.device, sys.platform):
+            return RECONNECT_LOCAL
+        return min(delay * 2, RECONNECT_MAX)
+
     async def _run(self) -> None:
         delay = RECONNECT_MIN
         while not self._stop.is_set():
@@ -180,16 +264,21 @@ class KissConnection:
                 reader, writer = await self._open()
             except (OSError, asyncio.TimeoutError, ImportError) as err:
                 self.last_error = str(err) or type(err).__name__
-                _LOGGER.debug("KISS TNC not reachable (%s), retrying in %.0f s", self.last_error, delay)
+                if self.last_error != self._said_error:  # each new reason once in the log, the retries quietly
+                    self._said_error = self.last_error
+                    _LOGGER.info("KISS TNC not reachable (%s), retrying in %.0f s", self.last_error, delay)
+                else:
+                    _LOGGER.debug("KISS TNC not reachable (%s), retrying in %.0f s", self.last_error, delay)
                 await self._sleep(delay)
-                delay = RECONNECT_LOCAL if self._settings.kind in LOCAL_KINDS else min(delay * 2, RECONNECT_MAX)
+                delay = self._next_delay(delay)
                 continue
             self._writer = writer
             self.last_error = None
-            delay = RECONNECT_MIN
+            self._said_error = None
             self.bytes_in = 0
+            self.frames_in = 0
             self._set_state(True)
-            _LOGGER.info("Connected to KISS TNC")
+            _LOGGER.info("Connected to KISS TNC (%s)", describe_link(self._settings))
             decoder = KissDecoder()
             try:
                 await self._send_init()
@@ -201,21 +290,32 @@ class KissConnection:
                     self.bytes_in += len(data)
                     for frame in decoder.feed(data):
                         self.last_frame_at = time.time()
+                        self.frames_in += 1
                         try:
                             self._on_frame(frame)
                         except Exception:  # noqa: BLE001 - one bad frame must not drop the link
                             _LOGGER.exception("Error handling a received frame")
             except (OSError, ConnectionError, asyncio.TimeoutError) as err:
                 self.last_error = str(err) or type(err).__name__
-                _LOGGER.warning("KISS TNC connection lost: %s", self.last_error)
+                # how long it lasted and what came: "0 bytes" (a silent port) and "bytes, 0 frames" (wrong speed)
+                # tell different stories
+                _LOGGER.warning("KISS TNC connection lost after %.0f s, %d bytes, %d frames: %s",
+                                time.time() - (self.connected_since or time.time()), self.bytes_in,
+                                self.frames_in, self.last_error)
             finally:
+                up = time.time() - (self.connected_since or time.time())
                 self._writer = None
                 with contextlib.suppress(Exception):
                     writer.close()
                 self._set_state(False)
             if not self._stop.is_set():
                 self.reconnects += 1
-                await self._sleep(RECONNECT_MIN)
+                if up >= STABLE_SECONDS or self.frames_in:
+                    delay = RECONNECT_MIN  # it was a working link: try again soon
+                    await self._sleep(delay)
+                else:  # dropped at once: back off as if it had not opened
+                    await self._sleep(delay)
+                    delay = self._next_delay(delay)
 
     async def _sleep(self, seconds: float) -> None:
         """Wait before trying again; stop() or retry_now() end the wait early."""

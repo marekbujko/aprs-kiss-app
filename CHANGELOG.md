@@ -4,6 +4,19 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## Unreleased
+
+- **Bluetooth serial ports on a Mac** (`/dev/cu.ICOMBTID-5200` and the like, #6): when the radio isn't there the
+  app now waits longer and longer between tries (up to a minute) instead of paging it every 3 seconds. A link that
+  drops right after opening backs off the same way instead of being reopened every 2 seconds.
+- **"Data arrives, but no KISS frames"**: a serial TNC that sends bytes for 30 s without one KISS frame gets a note
+  on what usually helps (the speed, the radio's KISS mode, another program on the port).
+- **Serial ports open exclusively** on macOS and Linux: a second program on the same port is reported ("in use by
+  another program") instead of the two silently stealing each other's bytes. A port that does not open within
+  20 s is given up and tried again later.
+- app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
+  how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
+
 ## 2.13.0 – 2026-12-15
 
 Stable version with the betas 2.12.1 – 2.12.3 below, and:

@@ -1343,7 +1343,7 @@ TEXTS = {
     'tpl_saved': "模板已保存", 'messaging_section': "消息", 'msg_groups': "消息组", 'msg_groups_helper': "以逗号分隔，例如 ALL, QST, CQ", 'msg_groups_hint': "发给这些组的消息也会被读取（除发给你呼号的消息外），每个组在“消息”中有自己的会话。它们从不回复确认——只确认发给你自己呼号的消息（APRS 1.2 第14章）——你发给某个组的消息只发送一次，不带消息编号。通过电台，来自你的电台收到的内容；通过互联网，仅当你在 设置 › APRS-IS 中自己填写的过滤器请求它们时（例如 g/ALL/QST/CQ——会从全世界任何地方收取）。", 'msg_group_from': "写给了组 {group}", 'msg_to_group': "或发给组：", 'msg_group_title': "打开组 {group}", 'msg_group_where': "消息组 · 回复会发给所有读取 {group} 的人", 'msg_to_group_hint': "发给组 {group} 的消息", 'msg_station_unknown': "尚未收到 {call} 的信号：只收到了它的消息",
     'tpl_settings_hint': "你自己的现成文本，可用于所有写消息的地方——消息、聊天、终端、公告、APRS OTA、GeoChat、Winlink、对象。点按输入框旁带文本图标的按钮即可插入；不会自动发送任何内容（只有已连接的终端会立即发送）。",
     'bt_silent_title': "蓝牙端口没有收到任何数据",
-    'bt_silent_text': "{device} 已打开 30 秒，但没有收到一个字节。macOS 的蓝牙串口经常在系统显示设备已连接时保持沉默。通常有帮助的做法：1) 在 macOS 蓝牙设置中保持电台已配对但断开连接——应用打开端口时会自动连接；2) 关闭再打开 Mac 的蓝牙，或重启 Mac；3) 确保没有其他设备（手机）占用电台的蓝牙——同一时间只能一个；4) 检查速率（某些 Icom 电台：38400 波特）。USB 线是最可靠的方式。",
+    'bt_silent_text': "{device} 已打开 30 秒，但没有收到一个字节。macOS 的蓝牙串口经常在系统显示设备已连接时保持沉默。通常有帮助的做法：1) 在 macOS 蓝牙设置中保持电台已配对但断开连接——应用打开端口时会自动连接；2) 关闭再打开 Mac 的蓝牙，或重启 Mac；3) 确保没有其他设备（手机）占用电台的蓝牙——同一时间只能一个；4) 检查速率（某些 Icom 电台：38400 波特）。USB 线是最可靠的方式。", "no_kiss_title": "有数据到达，但没有 KISS 帧", "no_kiss_text": "从 {device} 收到 {bytes} 字节，但没有一个 KISS 帧。通常有用的做法：1) 速率 – 这里的 {baud} 波特必须与电台或 TNC 的串口或蓝牙速率一致（试试 9600、19200 或 38400）；2) 电台的 KISS 模式未开启 – 在电台菜单中把 TNC 切换到 KISS；3) 另一个程序正在使用同一端口 – 请关闭它。",
     'tak_net_icons': "用我们的 APRS 图标绘制电台（请先在 TAK 中安装图标集）",
     'tak_iconset_save': "保存 TAK 图标集",
     'tak_iconset_hint': "图标集（ZIP）把我们的 APRS 符号添加到 ATAK / WinTAK：在 ATAK 中 Import › Local SD（或打开文件），在 WinTAK 中拖到地图上。然后勾选上面的选项，电台看起来就和我们地图上一样。",
