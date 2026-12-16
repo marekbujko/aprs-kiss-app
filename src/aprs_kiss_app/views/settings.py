@@ -364,7 +364,8 @@ class SettingsView(View):
         self.radio_freq = ft.TextField(label=t("radio_freq"), value="144.800", width=150, dense=True,
                                        keyboard_type=ft.KeyboardType.NUMBER, suffix=ft.Text("MHz"),
                                        input_filter=ft.InputFilter(r"^[0-9]*[.,]?[0-9]*$"))
-        # Use a TNC (off: "None", issue #10) connects or disconnects at once (issue #9); under it how the link is now
+        # Use a TNC (off: "None", issue #10): on waits for Save (or Save and connect), off disconnects at once (issue #9);
+        # under it how the link is now
         self.tnc_enabled = ft.Switch(label=t("tnc_enabled"), value=c.tnc_enabled, on_change=self._tnc_toggled)
         self.tnc_state = ft.Text(size=13, selectable=True, expand=True)  # an error in full, wrapped, to copy
         self.tnc_state_icon = ft.Icon(ft.Icons.CIRCLE, size=12)
@@ -1215,8 +1216,8 @@ class SettingsView(View):
             color = ft.Colors.ORANGE
         self.tnc_state.value = f"{self.t('tnc_state')}: {text}"
         self.tnc_state_icon.color = color
-        # the switch connects and disconnects; the button applies changed settings to a TNC that is on
-        self.tnc_connect_btn.visible = not off
+        # with the switch on, the button saves and connects (or applies changed settings); off, only the switch shows
+        self.tnc_connect_btn.visible = bool(self.tnc_enabled.value)
         self.tnc_connect_btn.content = self.t("tnc_reconnect" if connected else "tnc_connect")
         # tuning needs the radio there: only with the TNC connected (it failed with "not connected" before)
         self.tune_btn.disabled = not connected
@@ -1292,8 +1293,14 @@ class SettingsView(View):
         await self._tnc_switch(True)
 
     def _tnc_toggled(self, _e=None) -> None:
-        """Use a TNC switched: saved and connected or disconnected at once (off keeps its settings, greyed)."""
-        self.app.page.run_task(self._tnc_switch, bool(self.tnc_enabled.value))
+        """Use a TNC switched. On: its settings ready to edit, connected only by Save (or Save and connect) – a
+        half-set port isn't opened. Off: saved and disconnected at once (its settings kept, greyed)."""
+        if self.tnc_enabled.value:
+            self._tnc_enabled_changed(update=False)
+            self.tnc_connect_btn.visible = True
+            self.app.update_shown()
+            return
+        self.app.page.run_task(self._tnc_switch, False)
 
     async def _tnc_switch(self, on: bool) -> None:
         """Use a TNC on or off (or Save and connect): the switch set and the whole form saved. When the form cannot be saved (an

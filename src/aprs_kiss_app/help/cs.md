@@ -531,9 +531,9 @@ Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozorněn
 
 ## Nastavení › Připojení k TNC
 
-- **Používat TNC**: zapnutím se nastavení uloží a hned se připojí; vypnutím se odpojí (třeba jen APRS-IS), nastavení
-  se přitom neztratí. Pod přepínačem je **stav** (připojeno, připojuji… s důvodem, vypnuto) a se zapnutým TNC tlačítko
-  **Uložit a připojit znovu** pro změněné nastavení. *Naladit* jde jen s připojeným TNC.
+- **Používat TNC**: po zapnutí jde nastavení TNC upravit a **Uložit a připojit** (nebo Uložit) ho připojí; vypnutím se
+  hned odpojí (třeba jen APRS-IS), nastavení se přitom neztratí. Pod přepínačem je **stav** (připojeno, připojuji…
+  s důvodem, vypnuto); s připojeným TNC tlačítko zní **Uložit a připojit znovu**, pro změněné nastavení. *Naladit* jde jen s připojeným TNC.
 - **Podrobnosti spojení**: spojení v řádcích ke zkopírování do hlášení chyby – co to je (port, rychlost, Bluetooth),
   jak dlouho trvá, kolik bajtů a KISS rámců přišlo a kdy naposledy, poslední chyba a další pokus. Zapíšou se i do
   app.log (*O aplikaci › Kopírovat log*). Na Androidu s klasickým Bluetooth TNC navíc to, co telefon o zařízení ví

@@ -543,9 +543,9 @@ Alerts for warnings and stations ahead are in Settings › Notifications.
 
 ## Settings › TNC connection
 
-- **Use a TNC**: switching it on saves the settings and connects at once; off disconnects (APRS-IS only, say), its
-  settings kept. Under it the **state** (connected, connecting… with the reason, off) and, with the TNC on, **Save and
-  reconnect** for changed settings. *Tune* works only with the TNC connected.
+- **Use a TNC**: switched on, the TNC's settings can be edited and **Save and connect** (or Save) connects it; off
+  disconnects at once (APRS-IS only, say), its settings kept. Under it the **state** (connected, connecting… with the
+  reason, off); with the TNC connected the button reads **Save and reconnect**, for changed settings. *Tune* works only with the TNC connected.
 - **Link details**: the connection in plain lines to copy into a bug report – what it is (port, speed, Bluetooth),
   how long it has been up, the bytes and KISS frames received, when the last ones came, the last error and the next
   try. They go into app.log too (*About › Copy log*). On Android with a classic Bluetooth TNC also the phone's view of
