@@ -50,6 +50,12 @@ const subscribeWait = Duration(seconds: 10);
 const writeWait = Duration(seconds: 5); // per piece; the first write of a link may start pairing: pairingWait
 // Benshi radios by their advertised name, for when one hangs up before its services can be seen
 final benshiNames = RegExp(r"UV-?PRO|GMRS-?PRO|UV-?50 ?PRO|VR-?N7[56]|VR-?N7500|GA-?5WB", caseSensitive: false);
+// TNCs and radios by their advertised name, for those that leave their service out of the advertisement (31 bytes:
+// a 128-bit UUID takes 18 of them): Mobilinkd, PicoAPRS, LoRa APRS trackers, B.B. Link, Ferrite …
+final tncNames = RegExp(
+    r"TNC|KISS|APRS|Mobilinkd|PicoAPRS|LoRa|B\.? ?B\.? ?Link|Ferrite|RT-?950|BTECH|Vero|Radioddity|BT513",
+    caseSensitive: false);
+const appleCompanyId = 0x004C; // in every Apple device's advertisement: Watch, AirPods, iPhone, Mac
 
 const _needsPairing = {
   UniversalBleErrorCode.insufficientEncryption,
@@ -178,13 +184,27 @@ class BleKissService extends FletService {
               "name": d.name ?? "",
               "rssi": d.rssi,
               "kiss": _offersKiss(d),
+              "likely": _likelyTnc(d), // the settings list these; the rest behind "Show all devices"
+              "services": d.services, // what it advertises, for the log
             })
         .toList();
+    int rank(Map<String, dynamic> d) => d["kiss"] == true ? 2 : d["likely"] == true ? 1 : 0;
     list.sort((a, b) {
-      final k = (b["kiss"] == true ? 1 : 0) - (a["kiss"] == true ? 1 : 0);
+      final k = rank(b) - rank(a);
       return k != 0 ? k : ((b["rssi"] as int?) ?? -999) - ((a["rssi"] as int?) ?? -999);
     });
     return list;
+  }
+
+  /// A TNC or a radio with one, by what it advertises: the KISS, UART or Benshi service, or a TNC's name. Apple's own
+  /// devices never are.
+  bool _likelyTnc(BleDevice d) {
+    if (d.manufacturerDataList.any((m) => m.companyId == appleCompanyId)) return false;
+    final name = d.name ?? "";
+    return _offersKiss(d) ||
+        d.services.any((s) => BleUuidParser.compareStrings(s, benshiService)) ||
+        benshiNames.hasMatch(name) ||
+        tncNames.hasMatch(name);
   }
 
   bool _offersKiss(BleDevice d) => d.services.any(

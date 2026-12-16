@@ -43,7 +43,9 @@ class Backend(Protocol):
 _backend: Backend | None = None
 _active: _Writer | None = None
 _closing: asyncio.Task | None = None
-found: list[str] = []  # the devices of the last scan, "name (id)", for the settings
+found: list[str] = []  # the devices of the last scan shown in the settings, "name (id)"
+_scanned: list[dict] = []  # every device of the last scan, as the backend gave them
+show_all = False  # also the devices that look like no TNC (a watch, earbuds, a phone): the settings' switch
 _last_error = ""  # the last Bluetooth LE error put in the log, so the connection's retries do not repeat it
 
 
@@ -63,6 +65,7 @@ def set_backend(backend: Backend) -> None:
     _active = None
     _closing = None
     _last_error = ""
+    _scanned.clear()
     register_transport("ble", open_ble)
 
 
@@ -88,15 +91,44 @@ def device_id(text: str) -> str:
     return text
 
 
+def _likely(device: dict) -> bool:
+    """A TNC by what it advertises (the backend decides; one without that verdict: offering KISS)."""
+    return bool(device.get("likely", device.get("kiss")))
+
+
+def shown() -> list[str]:
+    """The last scan's devices for the settings: the likely TNCs (KISS first, then by signal), and with `show_all`
+    the others after them. Remembered in `found`."""
+    likely = [describe(d) for d in _scanned if _likely(d)]
+    others = [describe(d) for d in _scanned if not _likely(d)] if show_all else []
+    found[:] = likely + others
+    return list(found)
+
+
+def set_show_all(on: bool) -> list[str]:
+    global show_all
+    show_all = bool(on)
+    return shown()
+
+
+def hidden() -> int:
+    """How many devices of the last scan the list leaves out."""
+    return 0 if show_all else sum(1 for d in _scanned if not _likely(d))
+
+
 async def scan(seconds: float = 6) -> list[str]:
-    """The devices around, those offering KISS first, as "name (id)"; remembered in `found`."""
+    """The devices around as "name (id)": the likely TNCs, or all of them with `show_all`; remembered in `found`."""
     if _backend is None:
         raise OSError("Bluetooth LE is not available here")
     devices = await _backend.scan(seconds)
-    kiss = [describe(d) for d in devices if d.get("kiss")]
-    others = [describe(d) for d in devices if not d.get("kiss")]
-    found[:] = kiss + others
-    return list(found)
+    _scanned[:] = devices
+    likely = [d for d in devices if _likely(d)]
+    # the TNCs with what they advertise (a radio that leaves its KISS service out is listed by its name); the other
+    # devices only counted, their names are nobody's business in a log sent with a bug report
+    _LOGGER.info("Bluetooth LE scan: %d devices, %d look like a TNC%s", len(devices), len(likely),
+                 "".join(f"; {describe(d)} advertises {', '.join(d.get('services') or []) or 'no services'}"
+                         for d in likely))
+    return shown()
 
 
 class TextBridge:

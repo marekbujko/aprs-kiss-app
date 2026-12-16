@@ -569,7 +569,7 @@ Alerts for warnings and stations ahead are in Settings › Notifications.
   the app does nothing else – no APRS, APRS-IS, beacon, digipeater; the screen and the Pi's display show only
   **KISS TNC SERVER** with the programs connected and the frames that went through, until it is switched back.
 - **USB TNC (OTG cable)** on a phone, **Bluetooth** (a paired TNC, serial profile) and **Bluetooth LE** (KISS over BLE,
-  found by a scan). Also **LoRa APRS trackers** with the CA2RXU firmware and other Nordic UART (BLE) devices – in KISS
+  found by a scan; only devices that look like a TNC are listed – *Show all devices* adds watches, earbuds, phones). Also **LoRa APRS trackers** with the CA2RXU firmware and other Nordic UART (BLE) devices – in KISS
   or text (TNC2) mode, the app tells by itself.
 - **Sound-card modem (Direwolf)** on a computer: the sound card and PTT (VOX, CM108, serial port); the app sets
   Direwolf up and starts it. *Direwolf log* shows its output.

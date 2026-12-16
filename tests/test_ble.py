@@ -48,10 +48,28 @@ class BleTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(ble.device_id("3F2504E0-4F89-11D3-9A0C-0305E82C3301"), "3F2504E0-4F89-11D3-9A0C-0305E82C3301")
         self.assertEqual(ble.device_id(""), "")
 
-    async def test_scan_puts_kiss_devices_first(self):
+    async def test_scan_lists_likely_tncs_and_the_rest_on_request(self):
         ble.set_backend(FakeBackend())
-        self.assertEqual(await ble.scan(1), ["LoRa Tracker (AA:BB)", "Phone (11:22)"])
-        self.assertEqual(ble.found[0], "LoRa Tracker (AA:BB)")
+        self.addCleanup(ble.set_show_all, False)
+        self.assertEqual(await ble.scan(1), ["LoRa Tracker (AA:BB)"])  # the phone looks like no TNC
+        self.assertEqual(ble.hidden(), 1)
+        self.assertEqual(ble.set_show_all(True), ["LoRa Tracker (AA:BB)", "Phone (11:22)"])  # no new scan
+        self.assertEqual(ble.hidden(), 0)
+
+    async def test_the_backends_verdict_counts(self):
+        class Backend(FakeBackend):
+            async def scan(self, seconds):
+                return [{"id": "W", "name": "Apple Watch", "rssi": -30, "kiss": False, "likely": False},
+                        {"id": "R", "name": "UV-PRO", "rssi": -60, "kiss": False, "likely": True, "services": []},
+                        {"id": "T", "name": "TNC4", "rssi": -70, "kiss": True, "likely": True,
+                         "services": [ble.KISS_SERVICE]}]
+
+        ble.set_backend(Backend())
+        with self.assertLogs("aprs_kiss_core.ble", "INFO") as logs:
+            self.assertEqual(await ble.scan(1), ["UV-PRO (R)", "TNC4 (T)"])
+        self.assertIn("3 devices, 2 look like a TNC", logs.output[0])
+        self.assertIn("UV-PRO (R) advertises no services", logs.output[0])
+        self.assertNotIn("Apple Watch", logs.output[0])  # other people's devices stay out of the log
 
     async def test_not_available_without_backend_or_extension(self):
         self.assertFalse(await ble.available())

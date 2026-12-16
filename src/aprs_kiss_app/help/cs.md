@@ -555,7 +555,8 @@ Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozorněn
   žádné APRS, APRS-IS, maják, digipeater; obrazovka i displej Pi ukazují jen **KISS TNC SERVER** s připojenými
   programy a rámci, které prošly, dokud se nepřepne zpět.
 - **TNC na USB (OTG kabel)** na telefonu, **Bluetooth** (spárované TNC, sériový profil) a **Bluetooth LE** (KISS přes
-  BLE, najde se hledáním). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
+  BLE, najde se hledáním; ukážou se jen zařízení, která vypadají jako TNC – *Ukázat všechna zařízení* přidá hodinky,
+  sluchátka, telefony). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
   KISS i textovém (TNC2), aplikace to pozná sama.
 - **Zvukový modem (Direwolf)** na počítači: zvuková karta a PTT (VOX, CM108, sériový port); aplikace Direwolf nastaví a
   spustí. *Log Direwolfu* ukáže jeho výstup.

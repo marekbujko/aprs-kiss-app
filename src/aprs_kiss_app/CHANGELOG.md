@@ -24,6 +24,12 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - **Bluetooth LE**: every step (finding the services, the MTU, notifications, each write) has its own time limit, so
   a radio that stops answering fails fast; a device without the KISS service lists the services it has; a dropped
   link logs the platform's reason with its code (Android's GATT status, Apple's CBError).
+- **Bluetooth LE device list**: only what looks like a TNC – a device offering KISS (or a BLE UART), a Benshi radio, a
+  TNC's name – is listed; watches, earbuds and phones (Apple's devices always) are left out. *Show all devices* lists
+  the rest without a new scan. app.log says what each TNC found advertises.
+- **Picking a Bluetooth LE device is smoother**: while the scan runs (a few seconds) the list is locked and a ring
+  turns where the refresh button was, instead of a message on top and a list that closed by itself when the devices
+  came in.
 - **Link details** in *Settings › TNC*: the connection in plain lines to copy into a bug report (what it is, how long
   it has been up, bytes and KISS frames, the last error and the next try), also written to app.log. On Android with a
   classic Bluetooth TNC also the phone's view of the device and **Scan channels**, which tries every Bluetooth serial

@@ -315,8 +315,17 @@ class SettingsView(View):
                     ft.TextButton(t("dw_get"), icon=ft.Icons.OPEN_IN_NEW, url="https://github.com/wb2osz/direwolf")],
                    wrap=True),
         ], spacing=10, visible=False)
-        self.serial_row = ft.Row([self.device, ft.IconButton(ft.Icons.REFRESH, tooltip=t("refresh_ports"),
-                                                             on_click=self._refresh_ports), self.baudrate])
+        self.refresh_btn = ft.IconButton(ft.Icons.REFRESH, tooltip=t("refresh_ports"), on_click=self._refresh_ports)
+        # a Bluetooth LE scan takes seconds: a ring in the button's place and the list locked meanwhile, so a list
+        # opened during the scan isn't closed under the finger when the devices come in
+        self.scan_ring = ft.Container(ft.ProgressRing(width=20, height=20, stroke_width=2.5),
+                                      padding=ft.Padding.symmetric(horizontal=14), visible=False)
+        self._ble_scanning = False
+        self.serial_row = ft.Row([self.device, self.refresh_btn, self.scan_ring, self.baudrate],
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        # Bluetooth LE: only what looks like a TNC is listed; the rest (a watch, earbuds, a phone) on request
+        self.ble_show_all = ft.Switch(label=t("ble_show_all"), value=ble.show_all, visible=False,
+                                      on_change=self._ble_show_all_changed)
         self.txdelay = ft.TextField(label=t("txdelay"), value=str(c.txdelay_ms or 0), width=320, input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
         # An older hardware TNC (MFJ, AEA, Kantronics) wakes up in its command mode: its commands into KISS
         self.tnc_init = ft.TextField(label=t("tnc_init"), value=c.tnc_init, multiline=True, min_lines=1, max_lines=4,
@@ -727,7 +736,7 @@ class SettingsView(View):
                 trk := _section(t("trk_section"), ft.Icons.ROUTE, self.trk_still, self.trk_hint,
                                 self.offer_tracker, self.offer_tracker_off),
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
-                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
+                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.ble_show_all, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
                 _section(t("aprsis"), ft.Icons.PUBLIC, self.aprsis, self.licence_box, self.is_fields, self.is_state),
                 _section(t("digi"), ft.Icons.REPEAT, self.digi_mode, self.digi_hops, self.digi_viscous, self.digi_aliases,
                          self.digi_hint,
@@ -1098,20 +1107,41 @@ class SettingsView(View):
             self.app.toast(self.t("bt_none" if self.connection.value == "bt" else "no_ports"))
         self.app.update_shown()
 
+    def _ble_scan_shown(self, scanning: bool) -> None:
+        self._ble_scanning = scanning
+        self.device.disabled = scanning
+        self.device.label = self.t("ble_scanning") if scanning else self.t("ble_device")
+        self.refresh_btn.visible = not scanning
+        self.scan_ring.visible = scanning
+
     async def _scan_ble(self) -> None:
         """Bluetooth LE devices around (a few seconds), those offering KISS first."""
-        self.app.toast(self.t("ble_scanning"))
+        if self._ble_scanning:  # the refresh button and switching to Bluetooth LE both scan: once is enough
+            return
+        self._ble_scan_shown(True)
+        self.app.update_shown()
         try:
             found = await ble.scan()
         except Exception as err:  # noqa: BLE001 - Bluetooth off, not allowed …
+            self._ble_scan_shown(False)
+            self.app.update_shown()
             self.app.toast(str(err) or type(err).__name__)
             return
+        self._ble_scan_shown(False)
         current = self.device.value or ""
         self.device.options = self._port_options(current)
-        if not found:
+        if not found and ble.hidden():  # devices around, none of them like a TNC
+            self.app.toast(self.t("ble_none_likely", n=ble.hidden()))
+        elif not found:
             self.app.toast(self.t("ble_none"))
         elif not current or current not in found:
             self.device.value = found[0]  # the nearest one offering KISS (or the first one seen)
+        self.app.update_shown()
+
+    def _ble_show_all_changed(self, _e=None) -> None:
+        """The last scan's list again, with or without the devices that look like no TNC (no new scan)."""
+        ble.set_show_all(bool(self.ble_show_all.value))
+        self.device.options = self._port_options(self.device.value or "")
         self.app.update_shown()
 
     async def _save_tak_iconset(self, _e=None) -> None:
@@ -1154,6 +1184,7 @@ class SettingsView(View):
         self.tcp_row.visible = not serial and kind != "direwolf"
         self.serial_row.visible = serial
         self.baudrate.visible = kind not in ("bt", "ble")  # a Bluetooth link has no line speed
+        self.ble_show_all.visible = kind == "ble"
         self.baud_note.visible = kind == "serial" and bool(suggested_baud(self.device.value or ""))
         self.init_box.visible = kind in ("serial", "usb")  # older hardware TNCs hang on a cable
         self.pi_box.visible = kind == "serial" and pirecover.is_raspberry()
