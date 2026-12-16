@@ -546,6 +546,12 @@ Alerts for warnings and stations ahead are in Settings › Notifications.
 - **Use a TNC**: off = no TNC (APRS-IS only, say), its settings kept. Under it the **state** (connected,
   connecting… with the reason, off) and **Save and connect** (saves the settings and connects at once) and
   **Disconnect**. *Tune* works only with the TNC connected.
+- **Link details**: the connection in plain lines to copy into a bug report – what it is (port, speed, Bluetooth),
+  how long it has been up, the bytes and KISS frames received, when the last ones came, the last error and the next
+  try. They go into app.log too (*About › Copy log*). On Android with a classic Bluetooth TNC also the phone's view of
+  the device (bond, type, services) and **Scan channels**: every Bluetooth serial channel of the radio is tried and
+  only listened to – nothing is sent – while the TNC connection pauses; a channel that opens and brings bytes is
+  usually the KISS TNC.
 - **KISS over TCP**: Direwolf, a network bridge, a Wi-Fi TNC – address and port. On a computer the **Data2G (HF)**
   button fills in 127.0.0.1:8100 and **VARA FM (KISS)** fills in VARA FM's KISS port (APRS and the packet chat over
   VARA FM).
@@ -795,6 +801,11 @@ unattended stations on an old PC or a Raspberry Pi.
 
 - **TNC not green**: check the port and speed, the cable, that the TNC is in KISS mode. On Windows only one program can
   have a COM port open (close e.g. HT Commander); for Bluetooth use the **outgoing** COM port, or Bluetooth LE.
+- **TNC green, packets go out, but the radio never transmits**: the app hands the packet to the TNC; whether the
+  radio keys up is the radio's business and the app cannot see it. On radios with a built-in TNC (Icom, Kenwood,
+  Yaesu…) KISS over Bluetooth or USB usually has to be set up in the radio's own menus – its data or KISS mode, the
+  band or channel it transmits on – see the radio's manual. A digipeater repeating you, or aprs.fi showing your
+  packet, confirms that it went out.
 - **TNC green but nothing comes in**: the radio on the right frequency (144.800 in Europe, 144.390 in North America),
   squelch open, the volume and the radio's KISS settings.
 - **IS "unverified"**: a wrong passcode – leave it empty, it is worked out from your callsign.

@@ -245,5 +245,26 @@ class BluetoothOffTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(conn.retry_in(now=200.0), 0)
 
 
+class DiagnosticsTest(unittest.TestCase):
+    def test_connected(self):
+        conn = KissConnection(TncSettings(kind="serial", device=ICOM, baudrate=9600), lambda _f: None)
+        conn.connected, conn.connected_since = True, 1000.0
+        conn.bytes_in, conn.frames_in, conn.last_byte_at, conn.last_frame_at = 500, 0, 1095.0, None
+        text = "\n".join(conn.diagnostics("darwin", now=1100.0))
+        self.assertIn(f"Connection: serial {ICOM}, 9600 Bd, Bluetooth", text)
+        self.assertIn("State: connected for 100 s", text)
+        self.assertIn("500 bytes, 0 KISS frames", text)
+        self.assertIn("Last byte: 5 s ago, last frame: never", text)
+        self.assertIn("macOS Bluetooth serial port: yes", text)
+        self.assertIn("Port lock: exclusive", text)
+
+    def test_not_connected(self):
+        conn = KissConnection(TncSettings(kind="tcp", host="localhost", port=8001), lambda _f: None)
+        conn.last_error, conn.next_try_at = "Connection refused", 1016.0
+        text = "\n".join(conn.diagnostics("linux", now=1000.0))
+        self.assertIn("State: not connected (Connection refused), next try in 16 s", text)
+        self.assertNotIn("Port lock", text)
+
+
 if __name__ == "__main__":
     unittest.main()

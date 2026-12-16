@@ -182,6 +182,11 @@ On our side the files are:
 
 ### P3: nice to have
 
+*All implemented:*
+
+- *14 and 15 are the **Link details** dialog in Settings › TNC (`KissConnection.diagnostics`, `android_bt.device_info`, `android_bt.scan_channels`). The scan is receive-only and never opens the output stream.*
+- *16 is a Troubleshooting entry in both help files.*
+
 14. **A Bluetooth diagnostic for the "Copy diagnostics" or log path:**
     - macOS/Linux: device, baud, whether the port is open exclusively, bytes and frames since connect, seconds since the last byte.
     - Android: bond state, device type and SDP UUIDs (APRS++ shows these in `D1/U0`).

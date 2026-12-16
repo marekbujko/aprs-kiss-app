@@ -27,6 +27,11 @@ CONNECT_PERMISSION = "android.permission.BLUETOOTH_CONNECT"  # Android 12 and la
 PERMISSION_WAIT = 60.0
 READ_SIZE = 1024
 FALLBACK_CHANNEL = 1  # RFCOMM channel tried directly when neither SPP socket connects (a missing or wrong SDP record)
+SCAN_CHANNELS = range(1, 31)  # every RFCOMM channel there is
+SCAN_CONNECT_WAIT = 8.0  # per channel; a socket still connecting after this is closed
+SCAN_LISTEN = 3.0  # per open channel: how long to listen for bytes (nothing is ever sent)
+BOND_STATES = {10: "not bonded", 11: "bonding", 12: "bonded"}
+DEVICE_TYPES = {0: "unknown", 1: "classic", 2: "LE", 3: "dual (classic and LE)"}
 
 
 def available() -> bool:
@@ -156,6 +161,100 @@ class BtSerial:
         if sock is not None:
             with contextlib.suppress(Exception):
                 sock.close()
+
+
+def _find(settings_device: str):
+    """The paired device the settings name, or None."""
+    want = address_of(settings_device)
+    return next((d for d in _paired(_adapter()) if want and want.upper() in (d.getAddress().upper(),
+                                                                         (d.getName() or "").upper())), None)
+
+
+def device_info(settings_device: str) -> list[str]:
+    """What Android knows about the chosen device, for the link details: name, bond state, type, the services its
+    last SDP query showed. Plain English lines, like app.log."""
+    if not available():
+        return []
+    lines = []
+    try:
+        device = _find(settings_device)
+        if device is None:
+            return [f"Bluetooth device: {settings_device or '?'} is not paired"]
+        lines.append(f"Bluetooth device: {_describe(device)}")
+        with contextlib.suppress(Exception):
+            lines.append(f"Bond: {BOND_STATES.get(int(device.getBondState()), device.getBondState())}")
+        with contextlib.suppress(Exception):
+            lines.append(f"Type: {DEVICE_TYPES.get(int(device.getType()), device.getType())}")
+        with contextlib.suppress(Exception):
+            uuids = device.getUuids()
+            lines.append("Services (SDP): " + (", ".join(str(u.toString()) for u in uuids) if uuids else "none known"))
+    except Exception as err:  # noqa: BLE001 - details, never worth an error of their own
+        lines.append(f"Bluetooth device: not readable ({err})")
+    return lines
+
+
+def _probe_channel(device, channel: int, stop: threading.Event) -> str:
+    """Connect to one RFCOMM channel and listen for SCAN_LISTEN seconds. Receive only: nothing is written, so a
+    radio's TNC never gets a frame to transmit."""
+    try:
+        sock = _channel_socket(device, channel)
+    except Exception as err:  # noqa: BLE001
+        return f"ch {channel}: no socket ({err})"
+    done = threading.Event()
+    failure: list[BaseException] = []
+
+    def connect() -> None:
+        try:
+            sock.connect()
+        except Exception as err:  # noqa: BLE001
+            failure.append(err)
+        finally:
+            done.set()
+
+    threading.Thread(target=connect, daemon=True).start()
+    try:
+        if not done.wait(SCAN_CONNECT_WAIT):
+            return f"ch {channel}: no answer in {SCAN_CONNECT_WAIT:.0f} s"
+        if failure:
+            return f"ch {channel}: closed"
+        stream, got = sock.getInputStream(), 0
+        deadline = time.monotonic() + SCAN_LISTEN
+        while time.monotonic() < deadline and not stop.is_set():
+            n = int(stream.available() or 0)
+            if n > 0:
+                got += len(bytes(_read(stream, n)))
+            time.sleep(0.1)
+        return f"ch {channel}: OPEN, {got} bytes in {SCAN_LISTEN:.0f} s"
+    finally:
+        with contextlib.suppress(Exception):
+            sock.close()  # also ends a connect still waiting
+
+
+def _read(stream, n: int) -> bytes:
+    buf = bytearray(min(n, READ_SIZE))
+    got = stream.read(buf, 0, len(buf))
+    return bytes(buf[:got]) if got and got > 0 else b""
+
+
+def scan_channels(settings_device: str, progress, stop: threading.Event) -> list[str]:
+    """Try every RFCOMM channel of the chosen device, receive only: which ones open, and which bring bytes (the KISS
+    TNC's channel). Blocking – run it in a thread, with the TNC connection stopped (one link at a time)."""
+    device = _find(settings_device)
+    if device is None:
+        raise OSError(f"The Bluetooth device {settings_device or '?'} is not paired")
+    with contextlib.suppress(Exception):
+        _adapter().cancelDiscovery()
+    results = []
+    for channel in SCAN_CHANNELS:
+        if stop.is_set():
+            results.append("stopped")
+            break
+        progress(channel)
+        results.append(_probe_channel(device, channel, stop))
+        _LOGGER.info("Bluetooth channel scan %s: %s", _describe(device), results[-1])
+    with contextlib.suppress(Exception):
+        _jnius().detach()
+    return results
 
 
 def _channel_socket(device, channel: int):

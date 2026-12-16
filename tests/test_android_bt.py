@@ -156,6 +156,79 @@ class AndroidBtTest(unittest.TestCase):
         with self.assertRaisesRegex(ConnectionError, "Bluetooth TNC gone: bt socket closed"):
             port.read()
 
+    def test_channel_scan_only_listens(self):
+        class ScanSocket:
+            def __init__(self, channel):
+                self.channel, self.closed, self.written = channel, False, False
+                self.data = b"\xc0\x00hi\xc0" if channel == 2 else b""
+
+            def connect(self):
+                if self.channel not in (2, 5):
+                    raise RuntimeError("read failed, socket might closed")
+
+            def getInputStream(self):
+                sock = self
+
+                class In:
+                    def available(self):
+                        return len(sock.data)
+
+                    def read(self, buf, off, length):
+                        chunk, sock.data = sock.data[:length], sock.data[length:]
+                        buf[off:off + len(chunk)] = chunk
+                        return len(chunk)
+                return In()
+
+            def getOutputStream(self):
+                self.written = True  # a scan must never get here
+                raise AssertionError("the scan wrote to the radio")
+
+            def close(self):
+                self.closed = True
+
+        sockets = {}
+
+        def make(_device, channel):
+            sockets[channel] = ScanSocket(channel)
+            return sockets[channel]
+
+        seen = []
+        with mock.patch.object(bt, "available", return_value=True), \
+                mock.patch.object(bt, "_find", return_value=Device()), \
+                mock.patch.object(bt, "_adapter", return_value=Adapter()), \
+                mock.patch.object(bt, "_jnius", return_value=mock.Mock()), \
+                mock.patch.object(bt, "_channel_socket", make), \
+                mock.patch.object(bt, "SCAN_CHANNELS", range(1, 7)), \
+                mock.patch.object(bt, "SCAN_LISTEN", 0.15):
+            found = bt.scan_channels("TNC3", seen.append, bt.threading.Event())
+        self.assertEqual(seen, [1, 2, 3, 4, 5, 6])
+        self.assertEqual(found[1], "ch 2: OPEN, 5 bytes in 0 s")
+        self.assertEqual(found[4], "ch 5: OPEN, 0 bytes in 0 s")
+        self.assertEqual(found[0], "ch 1: closed")
+        self.assertTrue(all(sock.closed and not sock.written for sock in sockets.values()))
+
+    def test_device_info(self):
+        class Uuid:
+            def toString(self):
+                return "00001101-0000-1000-8000-00805f9b34fb"
+
+        class Dev(Device):
+            def getBondState(self):
+                return 12
+
+            def getType(self):
+                return 3
+
+            def getUuids(self):
+                return [Uuid()]
+
+        with mock.patch.object(bt, "available", return_value=True), mock.patch.object(bt, "_find", return_value=Dev()):
+            lines = bt.device_info("TNC3")
+        self.assertEqual(lines, ["Bluetooth device: TNC3 (00:11:22:33:44:55)", "Bond: bonded",
+                                 "Type: dual (classic and LE)", "Services (SDP): 00001101-0000-1000-8000-00805f9b34fb"])
+        with mock.patch.object(bt, "available", return_value=True), mock.patch.object(bt, "_find", return_value=None):
+            self.assertEqual(bt.device_info("X"), ["Bluetooth device: X is not paired"])
+
     def test_stream_error_in_init_closes_socket_and_close_is_idempotent(self):
         closes = []
 

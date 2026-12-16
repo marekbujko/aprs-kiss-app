@@ -24,6 +24,11 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - **Bluetooth LE**: every step (finding the services, the MTU, notifications, each write) has its own time limit, so
   a radio that stops answering fails fast; a device without the KISS service lists the services it has; a dropped
   link logs the platform's reason with its code (Android's GATT status, Apple's CBError).
+- **Link details** in *Settings › TNC*: the connection in plain lines to copy into a bug report (what it is, how long
+  it has been up, bytes and KISS frames, the last error and the next try), also written to app.log. On Android with a
+  classic Bluetooth TNC also the phone's view of the device and **Scan channels**, which tries every Bluetooth serial
+  channel of the radio and only listens – nothing is ever sent.
+- Help: why the radio may not transmit although packets go out (the radio's own KISS or data settings).
 - app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
   how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
 

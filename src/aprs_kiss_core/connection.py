@@ -224,6 +224,7 @@ class KissConnection:
         self.connected = False
         self.connected_since: float | None = None
         self.last_frame_at: float | None = None  # the last frame from the TNC: a port that opens but stays silent
+        self.last_byte_at: float | None = None  # the last byte of any kind
         self.reconnects = 0
         self.last_error: str | None = None
         self.bytes_in = 0  # bytes from the TNC since this connection came up
@@ -302,6 +303,7 @@ class KissConnection:
                     if not data:
                         raise ConnectionResetError("TNC closed the connection")
                     self.bytes_in += len(data)
+                    self.last_byte_at = time.time()
                     for frame in decoder.feed(data):
                         self.last_frame_at = time.time()
                         self.frames_in += 1
@@ -342,6 +344,34 @@ class KissConnection:
             self.next_try_at = None
             stop.cancel()
             wake.cancel()
+
+    def diagnostics(self, platform: str = sys.platform, now: float | None = None) -> list[str]:
+        """The link as it is now, in plain lines to copy into a bug report (English, like app.log)."""
+        now = time.time() if now is None else now
+        s = self._settings
+
+        def ago(at: float | None) -> str:
+            return "never" if at is None else f"{now - at:.0f} s ago"
+
+        lines = [f"Connection: {describe_link(s, platform)}"]
+        if self.connected:
+            lines.append(f"State: connected for {now - (self.connected_since or now):.0f} s")
+            lines.append(f"Received since then: {self.bytes_in} bytes, {self.frames_in} KISS frames")
+            lines.append(f"Last byte: {ago(self.last_byte_at)}, last frame: {ago(self.last_frame_at)}")
+        else:
+            again = self.retry_in(now)
+            lines.append("State: not connected" + (f" ({self.last_error})" if self.last_error else "")
+                         + (f", next try in {again} s" if again is not None else ""))
+            if self.last_byte_at:
+                lines.append(f"Last byte: {ago(self.last_byte_at)}, last frame: {ago(self.last_frame_at)}")
+        lines.append(f"Reconnects since the start: {self.reconnects}")
+        if s.kind in BAUD_KINDS:
+            lines.append("Port lock: " + ("Windows ports are exclusive" if platform.startswith("win")
+                                         else "exclusive (another program that locks it is refused)"))
+        if mac_bluetooth_port(s.kind, s.device, platform):
+            lines.append("macOS Bluetooth serial port: yes (opening it pages the radio; backs off up to 60 s)")
+        lines.append(f"Platform: {platform}, Python {sys.version.split()[0]}")
+        return lines
 
     def retry_in(self, now: float | None = None) -> int | None:
         """Whole seconds to the next attempt while waiting to retry, else None (connected, or trying now)."""

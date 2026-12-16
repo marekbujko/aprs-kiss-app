@@ -8,6 +8,7 @@ import inspect
 import logging
 import os
 import sys
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -361,9 +362,11 @@ class SettingsView(View):
         self.tnc_connect_btn = ft.FilledButton(t("tnc_connect"), icon=ft.Icons.LINK, on_click=self._tnc_connect)
         self.tnc_disconnect_btn = ft.OutlinedButton(t("tnc_disconnect"), icon=ft.Icons.LINK_OFF,
                                                     on_click=self._tnc_disconnect)
+        self.tnc_details_btn = ft.TextButton(t("tnc_details"), icon=ft.Icons.INFO_OUTLINE, on_click=self._tnc_details)
         self.tnc_box = ft.Column([
             ft.Row([self.tnc_state_icon, self.tnc_state], spacing=8, vertical_alignment=ft.CrossAxisAlignment.START),
-            ft.Row([self.tnc_connect_btn, self.tnc_disconnect_btn], wrap=True, spacing=8, run_spacing=6),
+            ft.Row([self.tnc_connect_btn, self.tnc_disconnect_btn, self.tnc_details_btn], wrap=True, spacing=8,
+                   run_spacing=6),
         ], spacing=6, tight=True)
         self.tune_btn = ft.FilledTonalButton(t("radio_freq_set"), icon=ft.Icons.TUNE, on_click=self._radio_freq_set)
         self.radio_freq_row = ft.Column([
@@ -1192,6 +1195,64 @@ class SettingsView(View):
             control.disabled = not on  # kept, not lost: greyed while no TNC is wanted
         if update:
             self.app.update_shown()
+
+    def _tnc_details(self, _e=None) -> None:
+        """The link in plain lines to copy into a bug report; on Android with a classic Bluetooth TNC also what the
+        phone knows about the device, and a receive-only scan of its RFCOMM channels."""
+        conf = self.engine.config
+        bt = self.app.android and conf.connection == "bt"
+
+        def lines() -> list[str]:
+            out = self.engine.connection.diagnostics()
+            if bt:
+                out += android_bt.device_info(conf.device)
+            return out
+
+        text = ft.Text("\n".join(lines()), selectable=True, size=12, font_family="monospace")
+        logging.getLogger(__name__).info("TNC link details:\n%s", text.value)  # in app.log too (About › Copy log)
+        stop = threading.Event()
+        scan_btn = ft.TextButton(self.t("bt_scan"), icon=ft.Icons.RADAR, visible=bt)
+
+        async def copy(_e) -> None:
+            await ft.Clipboard().set(text.value or "")
+            self.app.toast(self.t("copied"))
+
+        def close(_e) -> None:
+            stop.set()
+            self.app.pop_dialog()
+
+        async def scan(_e) -> None:
+            scan_btn.disabled = True
+            text.value += "\n\n" + self.t("bt_scan_running")
+            self.app.update_shown()
+            conn = self.engine.connection
+            await conn.stop()  # one RFCOMM link at a time: the TNC's gives way to the scan
+            loop = asyncio.get_running_loop()
+
+            def progress(channel: int) -> None:
+                def show() -> None:
+                    text.value += f"\nch {channel}…"
+                    self.app.update_shown()
+                loop.call_soon_threadsafe(show)
+
+            try:
+                found = await asyncio.to_thread(android_bt.scan_channels, conf.device, progress, stop)
+                text.value += "\n" + "\n".join(found)
+            except Exception as err:  # noqa: BLE001 - said in the dialog
+                text.value += f"\nScan failed: {err}"
+            finally:
+                if conf.tnc_enabled:
+                    await conn.start()  # the TNC connects again by itself
+                scan_btn.disabled = False
+                self.app.update_shown()
+
+        scan_btn.on_click = scan
+        self.app.show_dialog(ft.AlertDialog(
+            title=ft.Text(self.t("tnc_details")),
+            content=ft.Column([text, ft.Text(self.t("bt_scan_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT,
+                                             visible=bt)], tight=True, scroll=ft.ScrollMode.AUTO, width=520),
+            actions=[scan_btn, ft.TextButton(self.t("copy_text"), icon=ft.Icons.COPY, on_click=copy),
+                     ft.TextButton(self.t("close"), on_click=close)]))
 
     async def _tnc_connect(self, _e=None) -> None:
         """Save (the whole form, as Save does) with the TNC on, and connect at once."""
