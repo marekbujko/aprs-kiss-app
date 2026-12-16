@@ -1099,7 +1099,6 @@ TEXTS = {
     'tnc_state': "TNC",
     'tnc_connect': "保存并连接",
     'tnc_reconnect': "保存并重新连接",
-    'tnc_disconnect': "断开",
     'tnc_connecting': "正在连接…",
     'tnc_off_state': "TNC 关闭",
     'radio_freq_need_tnc': "请先连接 TNC（保存并连接）",

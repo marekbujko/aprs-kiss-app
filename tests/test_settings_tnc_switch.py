@@ -53,5 +53,15 @@ class TncSwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls["toast"], [("invalid", True)])  # no text left by the form: the general one
 
 
+    def test_the_switch_applies_at_once(self):
+        v, _calls = view(saves=True)
+        ran = []
+        v.app.page = types.SimpleNamespace(run_task=lambda fn, *args: ran.append((fn, args)))
+        v._tnc_switch = "switch"
+        v.tnc_enabled.value = False
+        SettingsView._tnc_toggled(v)
+        self.assertEqual(ran, [("switch", (False,))])  # saved and disconnected, no extra button needed
+
+
 if __name__ == "__main__":
     unittest.main()

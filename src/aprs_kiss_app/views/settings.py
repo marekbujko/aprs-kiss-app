@@ -364,17 +364,15 @@ class SettingsView(View):
         self.radio_freq = ft.TextField(label=t("radio_freq"), value="144.800", width=150, dense=True,
                                        keyboard_type=ft.KeyboardType.NUMBER, suffix=ft.Text("MHz"),
                                        input_filter=ft.InputFilter(r"^[0-9]*[.,]?[0-9]*$"))
-        # Use a TNC (off: "None", issue #10), how the link is now, and connect / disconnect from here (issue #9)
-        self.tnc_enabled = ft.Switch(label=t("tnc_enabled"), value=c.tnc_enabled, on_change=self._tnc_enabled_changed)
+        # Use a TNC (off: "None", issue #10) connects or disconnects at once (issue #9); under it how the link is now
+        self.tnc_enabled = ft.Switch(label=t("tnc_enabled"), value=c.tnc_enabled, on_change=self._tnc_toggled)
         self.tnc_state = ft.Text(size=13, selectable=True, expand=True)  # an error in full, wrapped, to copy
         self.tnc_state_icon = ft.Icon(ft.Icons.CIRCLE, size=12)
         self.tnc_connect_btn = ft.FilledButton(t("tnc_connect"), icon=ft.Icons.LINK, on_click=self._tnc_connect)
-        self.tnc_disconnect_btn = ft.OutlinedButton(t("tnc_disconnect"), icon=ft.Icons.LINK_OFF,
-                                                    on_click=self._tnc_disconnect)
         self.tnc_details_btn = ft.TextButton(t("tnc_details"), icon=ft.Icons.INFO_OUTLINE, on_click=self._tnc_details)
         self.tnc_box = ft.Column([
             ft.Row([self.tnc_state_icon, self.tnc_state], spacing=8, vertical_alignment=ft.CrossAxisAlignment.START),
-            ft.Row([self.tnc_connect_btn, self.tnc_disconnect_btn, self.tnc_details_btn], wrap=True, spacing=8,
+            ft.Row([self.tnc_connect_btn, self.tnc_details_btn], wrap=True, spacing=8,
                    run_spacing=6),
         ], spacing=6, tight=True)
         self.tune_btn = ft.FilledTonalButton(t("radio_freq_set"), icon=ft.Icons.TUNE, on_click=self._radio_freq_set)
@@ -1217,8 +1215,9 @@ class SettingsView(View):
             color = ft.Colors.ORANGE
         self.tnc_state.value = f"{self.t('tnc_state')}: {text}"
         self.tnc_state_icon.color = color
-        self.tnc_disconnect_btn.visible = not off
-        self.tnc_connect_btn.content = self.t("tnc_connect" if off or not connected else "tnc_reconnect")
+        # the switch connects and disconnects; the button applies changed settings to a TNC that is on
+        self.tnc_connect_btn.visible = not off
+        self.tnc_connect_btn.content = self.t("tnc_reconnect" if connected else "tnc_connect")
         # tuning needs the radio there: only with the TNC connected (it failed with "not connected" before)
         self.tune_btn.disabled = not connected
         self.tune_btn.tooltip = None if connected else self.t("radio_freq_need_tnc")
@@ -1289,15 +1288,15 @@ class SettingsView(View):
                      ft.TextButton(self.t("close"), on_click=close)]))
 
     async def _tnc_connect(self, _e=None) -> None:
-        """Save (the whole form, as Save does) with the TNC on, and connect at once."""
+        """Save (the whole form, as Save does) with the TNC on, and connect again with the settings as they are."""
         await self._tnc_switch(True)
 
-    async def _tnc_disconnect(self, _e=None) -> None:
-        """No TNC from now on (until Connect), its settings kept."""
-        await self._tnc_switch(False)
+    def _tnc_toggled(self, _e=None) -> None:
+        """Use a TNC switched: saved and connected or disconnected at once (off keeps its settings, greyed)."""
+        self.app.page.run_task(self._tnc_switch, bool(self.tnc_enabled.value))
 
     async def _tnc_switch(self, on: bool) -> None:
-        """Connect / Disconnect: the switch set and the whole form saved. When the form cannot be saved (an
+        """Use a TNC on or off (or Save and connect): the switch set and the whole form saved. When the form cannot be saved (an
         invalid field elsewhere), the switch goes back to how it was and the reason is shown here – it is
         otherwise written only at the bottom of the settings, out of sight, and the TNC stayed as it was."""
         was = bool(self.tnc_enabled.value)

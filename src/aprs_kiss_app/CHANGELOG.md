@@ -32,6 +32,8 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
   came in.
 - The Bluetooth, Bluetooth LE and USB device lists can only be picked from, no longer typed into (a serial port can
   still be typed).
+- *Settings › TNC*: **Use a TNC** connects and disconnects at once, so the Disconnect button (which stayed even with
+  the TNC off) is gone. With the TNC on, *Save and connect* / *Save and reconnect* applies changed settings.
 - **Link details** in *Settings › TNC*: the connection in plain lines to copy into a bug report (what it is, how long
   it has been up, bytes and KISS frames, the last error and the next try), also written to app.log. On Android with a
   classic Bluetooth TNC also the phone's view of the device and **Scan channels**, which tries every Bluetooth serial

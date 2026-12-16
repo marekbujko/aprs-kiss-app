@@ -1099,7 +1099,6 @@ TEXTS = {
     'tnc_state': "TNC",
     'tnc_connect': "सहेजें और कनेक्ट करें",
     'tnc_reconnect': "सहेजें और फिर से कनेक्ट करें",
-    'tnc_disconnect': "डिस्कनेक्ट करें",
     'tnc_connecting': "जुड़ रहा है…",
     'tnc_off_state': "TNC बंद",
     'radio_freq_need_tnc': "पहले TNC कनेक्ट करें (सहेजें और कनेक्ट करें)",

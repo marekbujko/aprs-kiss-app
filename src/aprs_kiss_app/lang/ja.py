@@ -1099,7 +1099,6 @@ TEXTS = {
     'tnc_state': "TNC",
     'tnc_connect': "保存して接続",
     'tnc_reconnect': "保存して再接続",
-    'tnc_disconnect': "切断",
     'tnc_connecting': "接続中…",
     'tnc_off_state': "TNC オフ",
     'radio_freq_need_tnc': "先に TNC を接続してください（保存して接続）",

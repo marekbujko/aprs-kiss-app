@@ -1099,7 +1099,6 @@ TEXTS = {
     'tnc_state': "TNC",
     'tnc_connect': "Lưu và kết nối",
     'tnc_reconnect': "Lưu và kết nối lại",
-    'tnc_disconnect': "Ngắt kết nối",
     'tnc_connecting': "đang kết nối…",
     'tnc_off_state': "TNC tắt",
     'radio_freq_need_tnc': "Kết nối TNC trước (Lưu và kết nối)",
