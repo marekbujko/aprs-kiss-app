@@ -46,7 +46,7 @@ from .bbs import BbsConfigError, BbsServer
 from . import digipeater, diskguard, netrom, packetlog, pirecover, tak, uvcore, yapp
 from .tracker import Tracker, course_speed, distance_m
 from . import routes
-from .station import _track as station_track
+from .station import MY_TRACK_POINTS, _track as station_track
 from . import takgate
 from . import vara as vara_mod
 from .gps import GpsdReader, GpsFix, GpsReader, PushedGps
@@ -443,7 +443,7 @@ class Engine:
         # Announce it only when something visible changes (about 1 m, the satellites, the fix).
         shown = (fix.usable(), round(fix.latitude or 0, 5), round(fix.longitude or 0, 5), fix.satellites)
         if fix.usable():
-            station_track(self.my_track, time.time(), fix.latitude, fix.longitude)
+            station_track(self.my_track, time.time(), fix.latitude, fix.longitude, MY_TRACK_POINTS)
             self.way_recorder.add(time.time(), fix.latitude, fix.longitude)
         if shown != self._gps_shown:
             self._gps_shown = shown
