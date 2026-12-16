@@ -1175,7 +1175,9 @@ class SettingsView(View):
             text, color = self.t("connected"), ft.Colors.GREEN
         else:
             err = self.t.error(st.get("tnc_error")) if st.get("tnc_error") else ""
-            text, color = self.t("tnc_connecting") + (f" – {err}" if err else ""), ft.Colors.ORANGE
+            again = self.t("tnc_retry_in", s=st["tnc_retry_in"]) if st.get("tnc_retry_in") is not None else ""
+            text = self.t("tnc_connecting") + (f" – {err}" if err else "") + (f" · {again}" if again else "")
+            color = ft.Colors.ORANGE
         self.tnc_state.value = f"{self.t('tnc_state')}: {text}"
         self.tnc_state_icon.color = color
         self.tnc_disconnect_btn.visible = not off

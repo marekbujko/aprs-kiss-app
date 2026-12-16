@@ -43,6 +43,11 @@ const benshiCommand = "00001101-d102-11e1-9b23-00025b00a5a5";
 // GET_DEV_INFO (command group BASIC 2, command 4, argument 3): only asks the radio about itself
 final benshiDevInfo = Uint8List.fromList([0x00, 0x02, 0x00, 0x04, 0x03]);
 const pairingWait = Duration(seconds: 60); // for the user to answer the system's pairing prompt
+// each GATT step has its own limit: a radio that stops answering fails fast and the app tries again
+const discoverWait = Duration(seconds: 15);
+const mtuWait = Duration(seconds: 5);
+const subscribeWait = Duration(seconds: 10);
+const writeWait = Duration(seconds: 5); // per piece; the first write of a link may start pairing: pairingWait
 // Benshi radios by their advertised name, for when one hangs up before its services can be seen
 final benshiNames = RegExp(r"UV-?PRO|GMRS-?PRO|UV-?50 ?PRO|VR-?N7[56]|VR-?N7500|GA-?5WB", caseSensitive: false);
 
@@ -75,6 +80,17 @@ Exception explain(Object e, {required bool connecting, bool benshi = false}) {
   return e is Exception ? e : Exception(e.toString());
 }
 
+/// Why the link dropped, for the log: the platform's words, the error class and the raw code (Android's GATT status,
+/// Apple's CBError) – "Connection timeout (connectionTimeout, status 8)".
+String lostReason(BleConnectionChange change) {
+  final parts = <String>[
+    if (change.errorCode != null) change.errorCode!.name,
+    if (change.nativeErrorCode != null) "status ${change.nativeErrorCode}",
+  ];
+  final text = change.error ?? "Bluetooth LE link lost";
+  return parts.isEmpty ? text : "$text (${parts.join(", ")})";
+}
+
 class BleKissService extends FletService {
   BleKissService({required super.control});
 
@@ -85,6 +101,7 @@ class BleKissService extends FletService {
   String _out = kissWrite;
   String _in = kissNotify;
   Duration? _gap; // a pause after each piece (a BLE UART), none for KISS over BLE
+  bool _firstWrite = true; // the first KISS write of a link may make the system ask for pairing
   StreamSubscription<Uint8List>? _values;
   StreamSubscription<BleConnectionChange>? _connection;
   final Map<String, BleDevice> _seen = {};
@@ -199,7 +216,7 @@ class BleKissService extends FletService {
     await _find(id);
     await UniversalBle.connect(id, timeout: const Duration(seconds: 20));
     try {
-      final services = await UniversalBle.discoverServices(id);
+      final services = await UniversalBle.discoverServices(id, timeout: discoverWait);
       // KISS over BLE first; else a BLE UART module (Ferrite on the RT-950 Pro)
       BleService? service;
       for (final s in services) {
@@ -219,7 +236,10 @@ class BleKissService extends FletService {
         }
       }
       if (service == null) {
-        throw Exception("The device offers no KISS over Bluetooth LE: switch KISS on in its Bluetooth settings");
+        // which services it has tells "KISS is off on the radio" from "not a KISS device" in a log
+        final found = services.map((s) => s.uuid).join(", ");
+        throw Exception("The device offers no KISS over Bluetooth LE: switch KISS on in its Bluetooth settings "
+            "(services: ${found.isEmpty ? "none" : found})");
       }
       _service = nus ? nusService : uart ? uartService : kissService;
       _out = nus ? nusWrite : uart ? uartChar : kissWrite;
@@ -242,7 +262,7 @@ class BleKissService extends FletService {
       } else if (nus) {
         _withResponse = !out.properties.contains(CharacteristicProperty.writeWithoutResponse);
         try {
-          mtu = await UniversalBle.requestMtu(id, 247);
+          mtu = await UniversalBle.requestMtu(id, 247, timeout: mtuWait);
         } catch (e) {
           debugPrint("BleKiss: MTU $e");
         }
@@ -251,7 +271,7 @@ class BleKissService extends FletService {
       } else {
         _withResponse = out.properties.contains(CharacteristicProperty.write);
         try {
-          mtu = await UniversalBle.requestMtu(id, 517);
+          mtu = await UniversalBle.requestMtu(id, 517, timeout: mtuWait);
         } catch (e) {
           debugPrint("BleKiss: MTU $e");
         }
@@ -269,10 +289,11 @@ class BleKissService extends FletService {
         if (!change.isConnected && _device == id) {
           _device = null;
           _values?.cancel();
-          control.triggerEvent("lost", change.error ?? "Bluetooth LE link lost");
+          control.triggerEvent("lost", lostReason(change));
         }
       });
-      await UniversalBle.subscribeNotifications(id, _service, _in);
+      await UniversalBle.subscribeNotifications(id, _service, _in, timeout: subscribeWait);
+      _firstWrite = true;
       return {"mtu": mtu, "name": _seen[id]?.name ?? "", "uart": uart};
     } catch (e) {
       _device = null;
@@ -313,11 +334,16 @@ class BleKissService extends FletService {
     if (id == null) throw Exception("Bluetooth LE TNC not connected");
     for (var i = 0; i < data.length; i += _chunk) {
       final part = data.sublist(i, min(i + _chunk, data.length));
+      final wait = _firstWrite ? pairingWait : writeWait;
       try {
-        await UniversalBle.write(id, _service, _out, part, withoutResponse: !_withResponse);
+        await UniversalBle.write(id, _service, _out, part, withoutResponse: !_withResponse, timeout: wait)
+            .timeout(wait + const Duration(seconds: 1));
+      } on TimeoutException {
+        throw Exception("The Bluetooth LE TNC did not take a write within ${wait.inSeconds} s");
       } catch (e) {
         throw explain(e, connecting: false);
       }
+      _firstWrite = false;
       final gap = _gap;
       if (gap != null && i + _chunk < data.length) await Future.delayed(gap);
     }

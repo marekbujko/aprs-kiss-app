@@ -39,6 +39,16 @@ STABLE_SECONDS = 30.0
 SERIAL_OPEN_TIMEOUT = 20.0  # opening a Bluetooth serial port pages the radio; a stuck page must not stall forever
 SERIAL_LOCK_TRIES = 3  # the port we just closed may still be closing: a moment before saying "in use"
 SERIAL_LOCK_PAUSE = 0.5
+BLUETOOTH_OFF_POLL = 5.0  # Bluetooth switched off: looked at this often, without backing off, to connect soon after
+
+
+class BluetoothOff(OSError):
+    """The phone's or computer's Bluetooth is switched off: a state to wait in, not a failure to back off from."""
+
+
+def bluetooth_off(err: BaseException) -> bool:
+    """Also the Bluetooth LE backend's words, which come over as a plain OSError ("Exception: Bluetooth is off…")."""
+    return isinstance(err, BluetoothOff) or "Bluetooth is off" in str(err)
 
 
 @dataclass
@@ -219,6 +229,7 @@ class KissConnection:
         self.bytes_in = 0  # bytes from the TNC since this connection came up
         self.frames_in = 0  # KISS frames among them: bytes and no frames is a wrong speed, or no KISS at all
         self._said_error: str | None = None  # the last "not reachable" put in the log, not repeated at every retry
+        self.next_try_at: float | None = None  # time.time() of the next attempt while waiting to retry
 
     async def start(self) -> None:
         self._stop.clear()
@@ -269,6 +280,9 @@ class KissConnection:
                     _LOGGER.info("KISS TNC not reachable (%s), retrying in %.0f s", self.last_error, delay)
                 else:
                     _LOGGER.debug("KISS TNC not reachable (%s), retrying in %.0f s", self.last_error, delay)
+                if bluetooth_off(err):  # nothing to back off from: look again soon, connect when it is back on
+                    await self._sleep(BLUETOOTH_OFF_POLL)
+                    continue
                 await self._sleep(delay)
                 delay = self._next_delay(delay)
                 continue
@@ -321,11 +335,19 @@ class KissConnection:
         """Wait before trying again; stop() or retry_now() end the wait early."""
         self._wake = asyncio.Event()
         stop, wake = asyncio.ensure_future(self._stop.wait()), asyncio.ensure_future(self._wake.wait())
+        self.next_try_at = time.time() + seconds
         try:
             await asyncio.wait({stop, wake}, timeout=seconds, return_when=asyncio.FIRST_COMPLETED)
         finally:
+            self.next_try_at = None
             stop.cancel()
             wake.cancel()
+
+    def retry_in(self, now: float | None = None) -> int | None:
+        """Whole seconds to the next attempt while waiting to retry, else None (connected, or trying now)."""
+        if self.connected or self.next_try_at is None:
+            return None
+        return max(0, round(self.next_try_at - (time.time() if now is None else now)))
 
     _wake: asyncio.Event | None = None
 

@@ -101,6 +101,61 @@ class AndroidBtTest(unittest.TestCase):
         self.assertIs(port.socket, dev.insecure)
         self.assertTrue(dev.secure.closed)
 
+    def test_rfcomm_channel_fallback_when_both_spp_sockets_fail(self):
+        channel = Socket(True)
+        made = []
+
+        class Method:
+            def invoke(self, device, args):
+                made.append(args[0])
+                return channel
+
+        class Cls:
+            def getMethod(self, name, types):
+                assert name == "createRfcommSocket"
+                return Method()
+
+        class Dev(Device):
+            def __init__(self):
+                super().__init__(secure_ok=False)
+                self.insecure = Socket(False)
+
+            def getClass(self):
+                return Cls()
+
+        class Integer:
+            TYPE = int
+
+            def __new__(cls, value):
+                return value
+
+        class J:
+            @staticmethod
+            def autoclass(name):
+                return Integer if name == "java.lang.Integer" else UUID
+
+            @staticmethod
+            def cast(_name, obj):
+                return obj
+
+        with mock.patch.object(bt, "_jnius", return_value=J):
+            port = bt.BtSerial(Adapter(), Dev())
+        self.assertIs(port.socket, channel)
+        self.assertEqual(made, [bt.FALLBACK_CHANNEL])
+        self.assertEqual(port.how, "RFCOMM channel 1")
+
+    def test_a_dropped_link_keeps_androids_words(self):
+        class Broken(Stream):
+            def read(self, buf, off, length):
+                raise RuntimeError("bt socket closed, read return: -1")
+
+        dev = Device()
+        dev.secure.inp = Broken()
+        with mock.patch.object(bt, "_jnius", return_value=Jnius):
+            port = bt.BtSerial(Adapter(), dev)
+        with self.assertRaisesRegex(ConnectionError, "Bluetooth TNC gone: bt socket closed"):
+            port.read()
+
     def test_stream_error_in_init_closes_socket_and_close_is_idempotent(self):
         closes = []
 

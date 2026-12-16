@@ -18,7 +18,7 @@ import threading
 import time
 
 from . import android_usb
-from .connection import Streams, TncSettings, register_transport
+from .connection import BluetoothOff, Streams, TncSettings, register_transport
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +26,7 @@ SPP_UUID = "00001101-0000-1000-8000-00805F9B34FB"  # the serial port profile
 CONNECT_PERMISSION = "android.permission.BLUETOOTH_CONNECT"  # Android 12 and later ask the user for it
 PERMISSION_WAIT = 60.0
 READ_SIZE = 1024
+FALLBACK_CHANNEL = 1  # RFCOMM channel tried directly when neither SPP socket connects (a missing or wrong SDP record)
 
 
 def available() -> bool:
@@ -108,17 +109,25 @@ class BtSerial:
             adapter.cancelDiscovery()  # a running discovery slows a connection down a lot
         last = None
         self.socket = None
-        # the secure socket first; some TNCs (no PIN, older modules) only take the insecure one
-        for make in (device.createRfcommSocketToServiceRecord, device.createInsecureRfcommSocketToServiceRecord):
-            sock = make(uuid)
+        self.how = ""  # which of the ways below connected, for the log
+        # the secure socket first; some TNCs (no PIN, older modules) only take the insecure one; last, RFCOMM
+        # channel 1 directly, for a radio whose service record (SDP) is missing or wrong
+        ways = (("SPP", lambda: device.createRfcommSocketToServiceRecord(uuid)),
+                ("SPP, insecure", lambda: device.createInsecureRfcommSocketToServiceRecord(uuid)),
+                (f"RFCOMM channel {FALLBACK_CHANNEL}", lambda: _channel_socket(device, FALLBACK_CHANNEL)))
+        for how, make in ways:
+            sock = None
             try:
+                sock = make()
                 sock.connect()
-                self.socket = sock
+                self.socket, self.how = sock, how
                 break
-            except Exception as err:  # noqa: BLE001 - JavaException: try the other kind
-                last = err
-                with contextlib.suppress(Exception):
-                    sock.close()
+            except Exception as err:  # noqa: BLE001 - JavaException: try the next way
+                if last is None or sock is not None:  # the first reason, or one from a socket that was made
+                    last = err
+                if sock is not None:
+                    with contextlib.suppress(Exception):
+                        sock.close()
         if self.socket is None:
             raise OSError(f"Could not connect to {_describe(device)}: {last}")
         try:
@@ -129,12 +138,13 @@ class BtSerial:
             raise
 
     def read(self) -> bytes | None:
-        """Bytes received (blocks until some come); None when the connection is gone."""
+        """Bytes received (blocks until some come); None when the stream ended. A dropped link raises
+        ConnectionError with Android's own words ("Software caused connection abort", "bt socket closed …")."""
         buf = bytearray(READ_SIZE)
         try:
             n = self.input.read(buf, 0, READ_SIZE)
-        except Exception:  # noqa: BLE001 - JavaException (IOException): the link dropped
-            return None
+        except Exception as err:  # noqa: BLE001 - JavaException (IOException): the link dropped
+            raise ConnectionError(f"Bluetooth TNC gone: {err}") from err
         return bytes(buf[:n]) if n and n > 0 else None
 
     def write(self, data: bytes) -> None:
@@ -146,6 +156,14 @@ class BtSerial:
         if sock is not None:
             with contextlib.suppress(Exception):
                 sock.close()
+
+
+def _channel_socket(device, channel: int):
+    """BluetoothDevice.createRfcommSocket(channel): not public API, reached by reflection as other APRS apps do."""
+    jnius = _jnius()
+    integer = jnius.autoclass("java.lang.Integer")
+    method = device.getClass().getMethod("createRfcommSocket", [integer.TYPE])
+    return jnius.cast("android.bluetooth.BluetoothSocket", method.invoke(device, [integer(channel)]))
 
 
 class _Writer:
@@ -172,7 +190,7 @@ async def open_bt(settings: TncSettings) -> Streams:
     await _permission()
     adapter = _adapter()
     if not adapter.isEnabled():
-        raise OSError("Bluetooth is off: switch it on")
+        raise BluetoothOff("Bluetooth is off: switch it on")
     devices = _paired(adapter)
     if not devices:
         raise OSError("No paired Bluetooth device: pair the TNC in Android's Bluetooth settings first")
@@ -182,7 +200,7 @@ async def open_bt(settings: TncSettings) -> Streams:
     if device is None:
         raise OSError(f"The Bluetooth device {settings.device or '?'} is not paired")
     port = await asyncio.to_thread(BtSerial, adapter, device)
-    _LOGGER.info("Bluetooth TNC connected: %s", _describe(device))
+    _LOGGER.info("Bluetooth TNC connected: %s (%s)", _describe(device), getattr(port, "how", "SPP"))
 
     loop = asyncio.get_running_loop()
     reader = asyncio.StreamReader()
@@ -199,7 +217,7 @@ async def open_bt(settings: TncSettings) -> Streams:
                 chunk = port.read()
                 if chunk is None:
                     if not stop.is_set():
-                        post(reader.set_exception, ConnectionResetError("Bluetooth TNC gone"))
+                        post(reader.set_exception, ConnectionResetError("Bluetooth TNC gone: the stream ended"))
                     return
                 post(reader.feed_data, chunk)
         except Exception as err:  # noqa: BLE001 - reported to the connection, which reconnects

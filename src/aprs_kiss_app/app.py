@@ -591,7 +591,7 @@ class App:
         if st.get("tnc_off"):
             self.toast(self.t("tnc_off_state"))
             return
-        self.toast(self.tnc_text.value if st["tnc_connected"] else (self.t.error(st.get("tnc_error")) or self.tnc_text.value or ""),
+        self.toast(self.tnc_text.value if st["tnc_connected"] else (self._tnc_why(st) or self.tnc_text.value or ""),
                    error=not st["tnc_connected"])
 
     @staticmethod
@@ -1482,6 +1482,12 @@ class App:
             except Exception:  # noqa: BLE001 - a warning is not worth stopping the app's clock
                 logging.getLogger(__name__).exception("Road alerts")
 
+    def _tnc_why(self, st: dict) -> str:
+        """Why the TNC is not connected, and when the next try comes: "The serial port … is not there · again in 16 s"."""
+        why = self.t.error(st.get("tnc_error"))
+        again = self.t("tnc_retry_in", s=st["tnc_retry_in"]) if st.get("tnc_retry_in") is not None else ""
+        return " · ".join(x for x in (why, again) if x)
+
     def _bt_silent_check(self) -> None:
         """A TNC port open for 30 s that brings nothing useful – say what usually helps (#6). Once per connection:
         a macOS Bluetooth serial port without a single byte; a serial port with bytes but no KISS frame (its speed,
@@ -1593,7 +1599,7 @@ class App:
         self.tnc_dot.color = ft.Colors.GREEN if st["tnc_connected"] else ft.Colors.OUTLINE if off else ft.Colors.RED
         self.tnc_text.value = (self.t("connected") if st["tnc_connected"] else self.t("tnc_off_state") if off
                                else self.t("disconnected"))
-        self.tnc_text.tooltip = None if st["tnc_connected"] or off else self.t.error(st.get("tnc_error")) or None
+        self.tnc_text.tooltip = None if st["tnc_connected"] or off else self._tnc_why(st) or None
         aprsis = st.get("aprsis")
         self.is_box.visible = aprsis is not None
         if aprsis:

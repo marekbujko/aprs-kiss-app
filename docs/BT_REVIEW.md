@@ -88,7 +88,7 @@ On our side the files are:
 | Growth and cap | ×2, capped at 60 s (`@01d6-01dc`) | ×2, capped at 60 s, but **only for kinds outside `LOCAL_KINDS`**. `serial`, which includes **macOS Bluetooth `/dev/cu.*` ports**, retries **every 3 s forever** (`:185`, `:31-32`), even though the comment at `:29-30` says Bluetooth backs off. |
 | After a session ends | Delay reset to 5 s (`@017c`) | A fixed 2 s sleep and the backoff reset to 2 s (`:189`, `:218`). A link that opens and drops at once therefore cycles every 2 s with no backoff. |
 | Bluetooth off | Checked before each try (`BluetoothAdapter.isEnabled`, `@00c2`); shown as status "Bluetooth is off"; checked again every 5 s and not counted as a failure (`@025c-0279`) | Android classic: "Bluetooth is off: switch it on" is an `OSError` and goes through the normal backoff (`android_bt.py:174`). BLE: the same, from `_ready()` (`ble_kiss.dart:129`). |
-| Status shown | A live status chip: "Connecting…", "Connected · KISS TNC", or "Reconnecting · <last error, 40 chars> · in N s" (`@01b2`, `@01f4-022e`) | `KissConnection.last_error` and `reconnects` are kept (`:141-142`) but **not shown anywhere in the app** (no use of them under `src/aprs_kiss_app`) |
+| Status shown | A live status chip: "Connecting…", "Connected · KISS TNC", or "Reconnecting · <last error, 40 chars> · in N s" (`@01b2`, `@01f4-022e`) | `last_error` reaches the UI as the engine status `tnc_error` (`engine.py:1053`): the tooltip, a tap on a phone, and *Settings › TNC* show it, translated. Before P2 there was no countdown to the next try. *(Corrected: the first version of this review said the error was not shown.)* |
 | Retry now | — | `retry_now()` when the app comes to the foreground (`:232`) ✔ |
 
 ### 7. Edge cases
@@ -128,6 +128,7 @@ On our side the files are:
 - BLE UART and NUS support;
 - friendly pairing errors;
 - macOS serial-port support at all, and the silent-port hint;
+- the last error shown, translated, in the TNC status;
 - de-duplicated error logging;
 - `retry_now` on foreground;
 - `cancelDiscovery` before an RFCOMM connect.
@@ -157,7 +158,13 @@ On our side the files are:
 
 ### P2: robustness and diagnosis on all platforms
 
-7. **Show the connection state in the UI.** Use `KissConnection.last_error`, `reconnects` and the next retry time in the TNC status, e.g. "Reconnecting · The serial port … is not there · in 16 s", as APRS++ does. Today a user only sees "not connected".
+*All implemented. Where it differs from the text below:*
+
+- *7 adds only the countdown, because the error was already shown.*
+- *9 adds the channel-1 fallback but no RFCOMM channel setting.*
+- *13 is done on the Dart side: the reason, with `errorCode` and `nativeErrorCode`, ends up in the existing "KISS TNC connection lost" line.*
+
+7. **Show the connection state in the UI.** Add the next retry time to the TNC status, e.g. "The serial port … is not there · again in 16 s", as APRS++ does. The error itself is already shown.
 8. **Android classic: keep the error text.** At `android_bt.py:136-138`, keep the Java exception's message ("Software caused connection abort", "bt socket closed, read return: -1") instead of the bare "Bluetooth TNC gone".
 9. **Android classic: add a third socket fallback.** Try `createRfcommSocket(1)` by reflection after secure and insecure SPP (`android_bt.py:112`), and optionally a "RFCOMM channel" advanced setting.
    - APRS++ does both (`D1/F`, `D1/H1`). This helps radios whose SDP record is missing or wrong.

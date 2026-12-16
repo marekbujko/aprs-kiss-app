@@ -1051,6 +1051,7 @@ class Engine:
             "tnc_connected": self.connection.connected,
             "tnc_off": not self.config.tnc_enabled,
             "tnc_error": self.connection.last_error,
+            "tnc_retry_in": getattr(self.connection, "retry_in", lambda: None)(),  # seconds to the next attempt, None while trying or up
             "tx_enabled": self.station.tx_enabled,
             "aprsis": {
                 "connected": self.aprsis.connected,

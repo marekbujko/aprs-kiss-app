@@ -214,5 +214,36 @@ class SerialOpenTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(error, "The serial port /dev/ttyUSB9 is not there")
 
 
+class BluetoothOffTest(unittest.IsolatedAsyncioTestCase):
+    async def test_waits_without_backing_off_and_counts_down(self):
+        tries = []
+
+        async def off(_settings):
+            tries.append(time.monotonic())
+            raise connection.BluetoothOff("Bluetooth is off: switch it on")
+
+        conn = KissConnection(TncSettings(kind="bt", device="TNC3"), lambda _f: None)
+        with mock.patch.dict(connection.TRANSPORTS, {"bt": off}), \
+                mock.patch.object(connection, "RECONNECT_MIN", 0.05), \
+                mock.patch.object(connection, "BLUETOOTH_OFF_POLL", 0.05):
+            await conn.start()
+            await asyncio.sleep(0.4)
+            self.assertIsNotNone(conn.retry_in())
+            await conn.stop()
+        self.assertGreaterEqual(len(tries), 6)  # every 0.05 s, not 0.05, 0.1, 0.2 …
+        self.assertIsNone(conn.retry_in())
+
+    def test_the_ble_backends_words_count(self):
+        self.assertTrue(connection.bluetooth_off(OSError("Exception: Bluetooth is off: switch it on")))
+        self.assertFalse(connection.bluetooth_off(OSError("Could not connect")))
+
+    def test_retry_in(self):
+        conn = KissConnection(TncSettings(kind="tcp"), lambda _f: None)
+        self.assertIsNone(conn.retry_in())
+        conn.next_try_at = 100.0
+        self.assertEqual(conn.retry_in(now=84.4), 16)
+        self.assertEqual(conn.retry_in(now=200.0), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,16 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - **Serial ports open exclusively** on macOS and Linux: a second program on the same port is reported ("in use by
   another program") instead of the two silently stealing each other's bytes. A port that does not open within
   20 s is given up and tried again later.
+- **Not connected: why, and when the next try comes**: the TNC status (its tooltip, a tap on a phone, *Settings ›
+  TNC*) adds "again in 16 s" to the reason; "in use by another program" and "did not open within 20 s" are
+  translated.
+- **Bluetooth switched off** is waited out: the app looks every 5 seconds and connects soon after Bluetooth is back,
+  instead of backing off to a minute.
+- **Android, classic Bluetooth**: when neither serial-port socket connects, RFCOMM channel 1 is tried directly (for
+  radios with a missing or wrong service record); a dropped link keeps Android's reason in app.log.
+- **Bluetooth LE**: every step (finding the services, the MTU, notifications, each write) has its own time limit, so
+  a radio that stops answering fails fast; a device without the KISS service lists the services it has; a dropped
+  link logs the platform's reason with its code (Android's GATT status, Apple's CBError).
 - app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
   how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
 
