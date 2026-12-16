@@ -1045,6 +1045,14 @@ class Engine:
         self.station.tx_enabled = bool(enabled) and self.config.configured
         self._on_update()
 
+    def my_way(self, seconds: float = 24 * 3600) -> list:
+        """Where we went in the last `seconds`, for a GPX file: every point recorded in my_way.csv (one per
+        15 m), not the map's trail, which is thinned to its shape; that only when nothing was recorded."""
+        way = self.way_recorder.read(time.time() - seconds)
+        if len(way) >= 2:
+            return [list(p) for p in way]
+        return [list(p) for p in self.my_track.get("track") or ()]
+
     def status(self) -> dict[str, Any]:
         return {
             "callsign": str(self.me) if self.config.configured else "",

@@ -3,6 +3,7 @@ the last hour or day, and our last packets each with who passed it on (aprs_kiss
 
 from __future__ import annotations
 
+import asyncio
 import time
 
 import flet as ft
@@ -86,13 +87,21 @@ def open_hearing(app, seconds: int = PERIODS[0]) -> None:
         *(packet_rows or [ft.Text(t("hear_empty"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)]),
         ft.Text(t("hear_about"), size=11, color=ft.Colors.ON_SURFACE_VARIANT),
     ], tight=True, spacing=8, width=520, scroll=ft.ScrollMode.AUTO)
+    async def save_mine() -> None:
+        """The last day of where we went, every recorded point (my_way.csv), not the map's thinned trail."""
+        way = await asyncio.to_thread(app.engine.my_way)
+        if len(way) < 2:
+            app.toast(t("routes_export_none"), error=True)
+            return
+        await app.save_track(str(app.engine.me), way, "gpx")
+
     app.show_dialog(ft.AlertDialog(
         title=ft.Row([ft.Icon(ft.Icons.HEARING), ft.Text(t("hear_title"))], spacing=10),
         content=content,
         actions=[*([ft.TextButton(t("trail_mine"), icon=ft.Icons.FILE_DOWNLOAD_OUTLINED,
-                                  on_click=lambda _e: app.page.run_task(
-                                      app.save_track, str(app.engine.me), app.engine.my_track.get("track"), "gpx"))]
-                   if len(app.engine.my_track.get("track") or ()) >= 2 else []),
+                                  on_click=lambda _e: app.page.run_task(save_mine))]
+                   if len(app.engine.my_track.get("track") or ()) >= 2 or app.engine.way_recorder.path.exists()
+                   else []),
                  ft.TextButton(t("hear_refresh"), icon=ft.Icons.REFRESH,
                                on_click=lambda _e: (app.pop_dialog(), open_hearing(app, seconds))),
                  ft.TextButton(t("close"), on_click=lambda _e: app.pop_dialog())],

@@ -99,7 +99,7 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
   the ISS* (radio only, TX on) and *Tune 145.825 MHz* (radios with the KISS frequency command). The orbit from
   CelesTrak, once a day.
 - **A trail to a file**: on a station's card *More › Save the trail as GPX / KML*; your own GPS track in *Who hears me ›
-  My track (GPX)*.
+  My track (GPX)*: the last 24 hours, every point recorded (one each 15 m), not the map's simplified trail.
 - **Where a moving station would be now** (dead reckoning, as Xastir draws it): from a station's last position that
   gave a course and speed, a **dotted line** runs to a **faded symbol** where it would be by now, and a **dashed arc**
   through that symbol, round the last position, shows how unsure that is – it widens as time goes (a quarter circle
