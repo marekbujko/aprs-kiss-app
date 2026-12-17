@@ -4,6 +4,11 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## Unreleased
+
+- **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
+  internet connections, saves everything and ends the app, its notification and its place in the recent apps.
+
 ## 2.13.0 – 2026-12-15
 
 Stable version with the betas 2.12.1 – 2.12.3 below, and:

@@ -50,8 +50,8 @@ Obrazovky jsou ve dvou podbarvených sekcích: **APRS** (Mapa, Zprávy, Stanice 
 *Kdo mě slyší*, *Analýza sítě* a *Moje APRS objekty*) a
 **Packet Radio** (Terminál, Chat, MesNet, Soubory, Monitor, BBS SERVER, TAK). Nastavení je vždy na konci. Na telefonu se menu
 vysouvá tlačítkem ☰; na počítači je to pruh vlevo (v *Nastavení › Vzhled* jde schovat za ☰ i na počítači). Na počítači
-aplikaci ukončí *Ukončit* dole v menu (nejdřív se zeptá, jako při zavření okna). Na iPhonu a iPadu je *Ukončit*
-také: zavře spojení s TNC, GPS a internetem, vše uloží a aplikaci ukončí – se zapnutým *Běžet na pozadí* by ji iOS
+aplikaci ukončí *Ukončit* dole v menu (nejdřív se zeptá, jako při zavření okna). Na telefonu a tabletu je *Ukončit*
+také: zavře spojení s TNC, GPS a internetem, vše uloží a aplikaci ukončí – se zapnutým *Běžet na pozadí* by ji telefon
 jinak nechal běžet i po odchodu z ní.
 
 ## Mapa
