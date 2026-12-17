@@ -2809,6 +2809,13 @@ class App:
         small.append(heard)
         if entry.get("object_of"):
             small.append(self.t("object_of", call=entry["object_of"]))
+        if isinstance(entry.get("area"), dict):  # an area object: its shape, colour and size
+            from aprs_kiss_core import area as area_mod  # noqa: PLC0415
+
+            from .views.objects import area_text  # noqa: PLC0415
+            shape = area_mod.Area.from_dict(entry["area"])
+            if shape and entry.get("latitude") is not None:
+                small.append(f"{self.t('area')}: {area_text(self.t, shape, entry['latitude'])}")
         if symbol_name:
             small.append(f"{self.t('symbol')}: {symbol_name} ({entry.get('symbol_table') or '/'}{entry.get('symbol') or ''})")
         if entry.get("device"):  # by its destination or Mic-E code, from the APRS device database

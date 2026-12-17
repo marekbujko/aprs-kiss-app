@@ -126,6 +126,10 @@ samostatně, ne jako tvoje stanice.
 
 - **Nový objekt**: podrž prst na mapě › *Umístit APRS objekt sem*. Jméno (nejvýš 9 znaků), ikona, komentář; u
   převaděče kmitočet, tón (CTCSS) a posun ve standardním zápisu `145.600MHz T088 -060`.
+- **Před odesláním**: *Jak ho uvidí ostatní* dole v dialogu ukazuje jeho symbol, jméno a štítek tak, jak je
+  ukážou ostatní mapy (přečtené zpátky z paketu, který se vyšle), i samotný paket. *Náhled na mapě* ho nakreslí na
+  mapu s oranžovým kroužkem – tvar oblasti čárkovaně – a nic se neodešle; *Zpět k objektu* vrátí do dialogu se
+  vším, jak jsi to nechal.
 - **Kudy a jak často**: rádiem, internetem nebo obojím; hned po vytvoření, znovu po 1 a 5 minutách, pak každých
   10 minut až 2 hodiny (objekt jen na internetu může jít i každých 5 minut).
 - **Platnost od – do**: objekt se může začít vysílat až v určitý den a sám skončit (kalendář se řídí zemí: týden
@@ -140,6 +144,17 @@ samostatně, ne jako tvoje stanice.
   meteostanice s větrem, teplotou, srážkami, vlhkostí a tlakem. Soubor neaktualizovaný 30 minut se neposílá
   (program stanice přestal běžet); dialog ukazuje, co v souboru právě je. Rádiem stačí jednou za 10 minut i méně
   často.
+- **Plošné objekty** (APRS 1.2, kapitola 11): zaškrtni v dialogu objektu *Plošný objekt* a místo bodu se pošle
+  tvar – kruh, elipsa, obdélník nebo trojúhelník, prázdný nebo vyplněný, případně čára (dolů a doprava nebo dolů
+  a doleva) s koridorem na každou stranu, v jedné z 8 barev, jasné nebo tmavé. Velikost zadáš ve svých jednotkách
+  vzdálenosti; poloha je střed kruhu či elipsy, pravý dolní roh obdélníku či trojúhelníku, dolní konec čáry.
+  *Náhled na mapě* ho nakreslí čárkovaně, ještě než se cokoli odešle. Velikost se posílá po krocích (malé jemné,
+  velké hrubé: 1 km odejde jako 1,19 km, 2 km jako 1,85 km), koridor v celých mílích; pod každou velikostí *odešle
+  se jako* ukazuje, co nakreslí ostatní.
+  Velikost se posílá zaokrouhlená (dvě číslice), nejpřesněji u malých oblastí; největší má asi 700 km. Vyplněné
+  tvary používej střídmě: zakryjí mapu pod sebou.
+- **Oblasti od ostatních** se na mapě kreslí v jejich barvách (vyplněné napůl průhledné); klepnutí dovnitř nebo na
+  čáru ukáže jméno, tvar, velikost a vlastníka. Z mapy zmizí jako ostatní objekty: po zrušení nebo když zestárnou.
 - Jiné programy mohou objekty spravovat přes **API** (*Nastavení › API pro jiné programy*).
 
 ## Zprávy
