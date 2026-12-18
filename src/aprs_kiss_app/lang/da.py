@@ -1,6 +1,7 @@
 NAME = "Dansk"
 
 TEXTS = {
+    "sym_pick": "Vælg et ikon", "sym_search": "Søg efter ikon (car, house, weather, digi…)", "sym_overlay": "Overlay", "sym_no_overlay": "Ingen", "sym_overlay_hint": "Et bogstav eller ciffer på ikonet (ikonerne i den alternative tabel).", "sym_overlay_none": "Dette ikon tager intet overlay (kun dem i den alternative tabel).", "sym_none_found": "Intet ikon passer.",
     "hide_unverified": "Skjul ikke-verificerede stationer (uden passcode, fx CWOP-vejr)", "hide_unverified_short": "ikke-verificerede", "hide_unverified_hint": "Stationer logget på APRS-IS uden passcode (sti TCPXX eller qAX): næsten alle er CWOP-vejrstationer (Citizen Weather Observer Program), ikke radioamatører. Serveren sender dem stadig, og de bliver i pakkeloggen; kortet og stationslisten udelader dem.",
     "routes_in_file": "I {file} – rute {i} af {n}", "routes_file_settings": "Indstillinger for denne fil", "routes_nearest": "nærmeste punkt {d} {dir}", "routes_hide": "Skjul", "routes_open_other": "Åbn denne rute", "routes_point_in": "I {file}",
     "routes_eye_some": "Delvist vist – tryk for at vise alt",

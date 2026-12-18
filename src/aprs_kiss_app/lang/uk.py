@@ -1,6 +1,7 @@
 NAME = "Українська"
 
 TEXTS = {
+    "sym_pick": "Вибрати значок", "sym_search": "Шукати значок (car, house, weather, digi…)", "sym_overlay": "Накладка", "sym_no_overlay": "Немає", "sym_overlay_hint": "Літера або цифра на значку (для значків альтернативної таблиці).", "sym_overlay_none": "Цей значок не має накладки (лише значки альтернативної таблиці).", "sym_none_found": "Жоден значок не підходить.",
     "hide_unverified": "Приховати неперевірені станції (без пароля, напр. метео CWOP)", "hide_unverified_short": "неперевірені", "hide_unverified_hint": "Станції, що входять в APRS-IS без пароля (шлях TCPXX або qAX): майже всі — метеостанції CWOP (Citizen Weather Observer Program), не радіоаматорські. Сервер і далі їх надсилає, і вони лишаються в журналі пакетів; карта і список станцій їх не показують.",
     "routes_in_file": "У {file} – маршрут {i} з {n}", "routes_file_settings": "Налаштування цього файлу", "routes_nearest": "найближча точка {d} {dir}", "routes_hide": "Сховати", "routes_open_other": "Відкрити цей маршрут", "routes_point_in": "У {file}",
     "routes_eye_some": "Показано частково – торкнися, щоб показати все",

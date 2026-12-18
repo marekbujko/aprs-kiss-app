@@ -130,7 +130,8 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
 An object is a place under a name of its own – a repeater, an event, a meeting point, a checkpoint. Other maps and
 aprs.fi show it on its own, not as your station.
 
-- **A new object**: long-press the map › *Place an APRS object here*. A name (up to 9 characters), an icon, a comment;
+- **A new object**: long-press the map › *Place an APRS object here*. A name (up to 9 characters), an icon (the same picker as for your
+  station, with the search and overlays), a comment;
   for a repeater the frequency, tone (CTCSS) and offset in the standard form `145.600MHz T088 -060`.
 - **How and how often**: by radio, over the internet or both; at once, again after 1 and 5 minutes, then every
   10 minutes to 2 hours (an internet-only object can go every 5 minutes).
@@ -490,7 +491,10 @@ Each profile has:
   callsign (e.g. OK1ABC-9), and that name follows a new SSID or callsign; profiles from older versions get theirs so.
 - **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…). Several profiles may share an SSID: only
   one is active at a time, so to others you stay the same station and only the icon, comment and beacons change.
-- **Icon (APRS symbol)** shown on the maps of others.
+- **Icon (APRS symbol)** shown on the maps of others. A tap opens the whole APRS symbol set (primary and alternate
+  tables) with a search: type *car*, *house*, *weather*, *digi* or a code such as `/>`. The alternate table's icons
+  can carry an **overlay** – a digit or letter drawn on the icon (a car with a 3, a digipeater with an L); it is sent
+  in place of the table character (`3>`), as the APRS 1.2 spec says.
 - **Comment** sent with the position (up to 43 characters).
 - **Sends my position**: *Only when I send it* (nothing by itself; the position button still sends it once);
   *Beacon* – every N minutes (at least 10), the typed-in position or the GPS's, for a station that stays put (Home);

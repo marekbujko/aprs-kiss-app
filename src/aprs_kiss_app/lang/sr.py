@@ -1,6 +1,7 @@
 NAME = "Српски"
 
 TEXTS = {
+    "sym_pick": "Izaberi ikonu", "sym_search": "Traži ikonu (car, house, weather, digi…)", "sym_overlay": "Preklop", "sym_no_overlay": "Bez", "sym_overlay_hint": "Slovo ili cifra preko ikone (za ikone alternativne tabele).", "sym_overlay_none": "Ova ikona nema preklop (samo ikone alternativne tabele).", "sym_none_found": "Nijedna ikona ne odgovara.",
     "hide_unverified": "Сакриј непроверене станице (без лозинке, нпр. метео CWOP)", "hide_unverified_short": "непроверене", "hide_unverified_hint": "Станице пријављене на APRS-IS без лозинке (путања TCPXX или qAX): скоро све су метеоролошке станице CWOP (Citizen Weather Observer Program), не радио-аматерске. Сервер их и даље шаље и остају у дневнику пакета; мапа и списак станица их изостављају.",
     "routes_in_file": "У {file} – рута {i} од {n}", "routes_file_settings": "Подешавања ове датотеке", "routes_nearest": "најближа тачка {d} {dir}", "routes_hide": "Сакриј", "routes_open_other": "Отвори ову руту", "routes_point_in": "У {file}",
     "routes_eye_some": "Делимично приказано – додирни да прикажеш све",

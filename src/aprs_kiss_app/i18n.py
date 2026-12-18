@@ -9,6 +9,7 @@ import os
 
 TEXTS: dict[str, dict[str, str]] = {
     "en": {
+        "sym_pick": "Choose an icon", "sym_search": "Search icons (car, house, weather, digi…)", "sym_overlay": "Overlay", "sym_no_overlay": "None", "sym_overlay_hint": "A letter or digit drawn on the icon (the alternate table's icons take one).", "sym_overlay_none": "This icon takes no overlay (only the alternate table's do).", "sym_none_found": "No icon matches.",
         "hide_unverified": "Hide unverified stations (no passcode, e.g. CWOP weather)", "hide_unverified_short": "unverified", "hide_unverified_hint": "Stations logged in to APRS-IS without a passcode (path TCPXX or qAX): nearly all are CWOP (Citizen Weather Observer Program) weather stations, not hams'. The server still sends them and they stay in the packet log; the map and the station list leave them out.",
         "routes_in_file": "In {file} – route {i} of {n}", "routes_file_settings": "Settings for this file", "routes_nearest": "nearest point {d} {dir}", "routes_hide": "Hide", "routes_open_other": "Open this route", "routes_point_in": "In {file}",
         "routes_eye_some": "Partly shown – tap to show all",
@@ -265,6 +266,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about_data": "Settings and history",
     },
     "cs": {
+        "sym_pick": "Vybrat ikonu", "sym_search": "Hledat ikonu (auto, dům, počasí, digi…)", "sym_overlay": "Překryv", "sym_no_overlay": "Žádný", "sym_overlay_hint": "Písmeno nebo číslice přes ikonu (mají ho ikony alternativní tabulky).", "sym_overlay_none": "Tato ikona překryv nemá (jen ikony alternativní tabulky).", "sym_none_found": "Žádná ikona neodpovídá.",
         "hide_unverified": "Skrýt neověřené stanice (bez hesla, např. meteostanice CWOP)", "hide_unverified_short": "neověřené", "hide_unverified_hint": "Stanice přihlášené k APRS-IS bez hesla (cesta TCPXX nebo qAX): skoro všechno jsou meteostanice CWOP (Citizen Weather Observer Program), ne radioamatérské. Server je posílá dál a zůstávají ve výpisu paketů; mapa a seznam stanic je vynechají.",
         "routes_in_file": "V souboru {file} – trasa {i} z {n}", "routes_file_settings": "Nastavení tohoto souboru", "routes_nearest": "nejbližší bod {d} {dir}", "routes_hide": "Skrýt", "routes_open_other": "Otevřít tuto trasu", "routes_point_in": "V souboru {file}",
         "routes_eye_some": "Zčásti zobrazeno – klepnutím zobrazíš vše",

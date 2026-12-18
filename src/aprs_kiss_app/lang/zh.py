@@ -1,6 +1,7 @@
 NAME = '中文（简体）'
 
 TEXTS = {
+    "sym_pick": "选择图标", "sym_search": "搜索图标 (car, house, weather, digi…)", "sym_overlay": "叠加字符", "sym_no_overlay": "无", "sym_overlay_hint": "图标上的字母或数字（备用表的图标可用）。", "sym_overlay_none": "此图标不能叠加字符（仅备用表的图标可以）。", "sym_none_found": "没有匹配的图标。",
     "hide_unverified": "隐藏未验证的站点 (无密码，例如 CWOP 气象站)", "hide_unverified_short": "未验证", "hide_unverified_hint": "未使用密码登录 APRS-IS 的站点（路径 TCPXX 或 qAX）：几乎都是 CWOP（Citizen Weather Observer Program）气象站，而非业余电台。服务器仍会发送它们，数据包日志中也会保留；地图和电台列表不显示它们。",
     "routes_in_file": "在 {file} 中 – 第 {i}/{n} 条路线", "routes_file_settings": "此文件的设置", "routes_nearest": "最近点 {d} {dir}", "routes_hide": "隐藏", "routes_open_other": "打开此路线", "routes_point_in": "在 {file} 中",
     "routes_eye_some": "部分显示 – 点按全部显示",

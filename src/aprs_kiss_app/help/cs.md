@@ -124,7 +124,8 @@ jinak nechal běžet i po odchodu z ní.
 Objekt je místo pod vlastním jménem – převaděč, akce, sraz, stanoviště. Na ostatních mapách i na aprs.fi se ukáže
 samostatně, ne jako tvoje stanice.
 
-- **Nový objekt**: podrž prst na mapě › *Umístit APRS objekt sem*. Jméno (nejvýš 9 znaků), ikona, komentář; u
+- **Nový objekt**: podrž prst na mapě › *Umístit APRS objekt sem*. Jméno (nejvýš 9 znaků), ikona (stejný výběr jako
+  pro tvoji stanici, s hledáním a překryvem), komentář; u
   převaděče kmitočet, tón (CTCSS) a posun ve standardním zápisu `145.600MHz T088 -060`.
 - **Kudy a jak často**: rádiem, internetem nebo obojím; hned po vytvoření, znovu po 1 a 5 minutách, pak každých
   10 minut až 2 hodiny (objekt jen na internetu může jít i každých 5 minut).
@@ -478,7 +479,10 @@ pořadí; v tom pořadí je ukazuje i seznam v horní liště (po **Uložit**). 
   dostanou stejně.
 - **SSID** (s tím, co obvykle znamená: -7 ručka, -9 auto, -10 internet…). Víc profilů může mít stejné SSID: aktivní
   je vždy jen jeden, takže pro ostatní zůstáváš stejnou stanicí a mění se jen ikona, komentář a majáky.
-- **Ikona (APRS symbol)**, kterou ostatní vidí na mapě.
+- **Ikona (APRS symbol)**, kterou ostatní vidí na mapě. Klepnutí otevře celou sadu APRS symbolů (primární
+  i alternativní tabulku) s hledáním: napiš *auto*, *dům*, *počasí*, *digi* nebo kód jako `/>`. Ikony alternativní
+  tabulky mohou nést **překryv** – číslici nebo písmeno přes ikonu (auto s trojkou, digipeater s L); posílá se místo
+  znaku tabulky (`3>`), jak říká specifikace APRS 1.2.
 - **Komentář** posílaný s polohou (nejvýš 43 znaků).
 - **Posílá moji polohu**: *Jen když ji pošlu* (sama nic; tlačítko polohy ji dál pošle jednou); *Maják* – každých
   N minut (nejméně 10), zadanou polohu nebo z GPS, pro stanici, která stojí (Doma); *Tracker – pevný interval* –

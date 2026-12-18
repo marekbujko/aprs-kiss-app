@@ -1,6 +1,7 @@
 NAME = "Deutsch"
 
 TEXTS = {
+    "sym_pick": "Symbol wählen", "sym_search": "Symbole suchen (car, house, weather, digi…)", "sym_overlay": "Overlay", "sym_no_overlay": "Keins", "sym_overlay_hint": "Ein Buchstabe oder eine Ziffer auf dem Symbol (Symbole der Alternativtabelle).", "sym_overlay_none": "Dieses Symbol hat kein Overlay (nur die der Alternativtabelle).", "sym_none_found": "Kein Symbol passt.",
     "hide_unverified": "Unbestätigte Stationen ausblenden (ohne Passcode, z. B. CWOP-Wetter)", "hide_unverified_short": "unbestätigt", "hide_unverified_hint": "Stationen, die sich ohne Passcode bei APRS-IS anmelden (Pfad TCPXX oder qAX): fast alle sind CWOP-Wetterstationen (Citizen Weather Observer Program), keine Funkamateure. Der Server sendet sie weiterhin und sie bleiben im Paketprotokoll; Karte und Stationsliste lassen sie weg.",
     "routes_in_file": "In {file} – Route {i} von {n}", "routes_file_settings": "Einstellungen dieser Datei", "routes_nearest": "nächster Punkt {d} {dir}", "routes_hide": "Ausblenden", "routes_open_other": "Diese Route öffnen", "routes_point_in": "In {file}",
     "routes_eye_some": "Teilweise angezeigt – tippen, um alles zu zeigen",
