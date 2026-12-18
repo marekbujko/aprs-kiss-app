@@ -99,7 +99,7 @@ def _phone_gps_screen(app) -> None:
 
 
 EXIT_GRACE_SECONDS = 3  # the window closed: the process ends this much later (App.exit_soon)
-IOS_QUIT_BACKSTOP_SECONDS = 10  # iOS Quit: ended by then even if closing a link (BLE, a socket) hangs
+IOS_QUIT_BACKSTOP_SECONDS = 10  # Quit on a phone: ended by then even if closing a link (BLE, a socket) hangs
 
 
 
@@ -284,7 +284,7 @@ class App:
             content=ft.Column([ft.Text(self.t("quit_text")), *[ft.Text(f"• {w}") for w in what]],
                               tight=True, spacing=6, width=420),
             actions=[
-                *([] if self.mobile else  # iOS has no minimising: going home leaves it in the background anyway
+                *([] if self.mobile else  # a phone has no minimising: going home leaves it in the background anyway
                   [ft.TextButton(self.t("quit_minimize"), icon=ft.Icons.MINIMIZE, on_click=minimize)]),
                 ft.TextButton(self.t("quit_stay"), on_click=lambda _e: self.pop_dialog()),
                 ft.FilledButton(self.t("quit_yes"), icon=ft.Icons.POWER_SETTINGS_NEW, on_click=quit_now,
@@ -294,11 +294,13 @@ class App:
 
     async def quit(self) -> None:
         """Quit confirmed: the engine stopped (TNC, GPS, APRS-IS, sessions), everything saved, then the app ends."""
-        if self.ios:  # no window to close: the process ends as soon as everything is stopped and saved
+        if self.ios or self.android:  # a phone: no window to close, the process ends once everything is stopped and saved
             backstop = threading.Timer(IOS_QUIT_BACKSTOP_SECONDS, self.exit_now)  # a link that hangs in closing
             backstop.daemon = True
             backstop.start()
             await self.shutdown()
+            if self.android:  # off the screen and the recent apps first: Android would bring a dead app back
+                android_notify.finish_app()
             self.exit_now()
             return
         await self.shutdown()
@@ -312,9 +314,9 @@ class App:
     def exit_soon(self) -> None:
         """The desktop app: the process ends a few seconds after the window went, whatever still holds it (a
         thread blocked in a read of a port or a socket kept it running, on Windows only to be ended in the Task
-        Manager – #67). Called after shutdown: the engine stopped and everything is saved. Not on Android
-        (the system ends the app), on iOS (Quit ends it at once), nor for the station server (the engine goes on for the other browsers)."""
-        if not self.can_quit() or self.ios:
+        Manager – #67). Called after shutdown: the engine stopped and everything is saved. Not on a phone
+        (Quit ends it at once, closing nothing on its own), nor for the station server (the engine goes on for the other browsers)."""
+        if not self.can_quit() or self.ios or self.android:
             return
         timer = threading.Timer(EXIT_GRACE_SECONDS, self.exit_now)
         timer.daemon = True
@@ -328,11 +330,12 @@ class App:
         os._exit(0)
 
     def can_quit(self) -> bool:
-        """The app can be ended from inside: a program of its own on a computer, and on iOS (Quit in the menu: the
-        system would otherwise keep it running in the background with its radio and GPS). Not on Android (its
-        own notification stops it), in a browser or as the station server."""
+        """The app can be ended from inside: a program of its own on a computer, and on a phone (Quit in the menu:
+        the system would otherwise keep it running in the background with its radio and GPS). Not in a browser
+        or as the station server."""
         return not (shared.engine() or self.page.web) and self.page.platform in (
-            ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX, ft.PagePlatform.MACOS, ft.PagePlatform.IOS)
+            ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX, ft.PagePlatform.MACOS, ft.PagePlatform.IOS,
+            ft.PagePlatform.ANDROID)
 
     async def _menu_quit(self) -> None:
         await self._close_menu()
@@ -895,7 +898,7 @@ class App:
         if settings:
             self.rail_items["settings"] = drawer.RailItem(settings.icon, settings.selected_icon, self.t("settings"),
                                                           lambda _e: self.select("settings"), drawer.color("settings"))
-        # a computer (and iOS): Quit at the very bottom, for whoever looks for it in the app and not on the window (#67)
+        # a computer (and a phone): Quit at the very bottom, for whoever looks for it in the app and not on the window (#67)
         quit_item = drawer.RailItem(ft.Icons.POWER_SETTINGS_NEW, None, self.t("quit_yes"),
                                     lambda _e: self._confirm_quit(), ft.Colors.ERROR) if self.can_quit() else None
         self.rail_box = ft.Container(ft.Column(
@@ -912,7 +915,7 @@ class App:
                                   lambda _e: self.page.run_task(self._menu_help), drawer.color("about"))
         self.about_item = ft.Column([help_row.control, about.control,
                                      ft.Container(self.about_note, padding=ft.Padding.only(left=58))], spacing=0)
-        if self.can_quit():  # a computer with the menu behind ☰, or iOS
+        if self.can_quit():  # a computer with the menu behind ☰, or a phone
             quit_row = drawer.MenuRow(ft.Icons.POWER_SETTINGS_NEW, None, self.t("quit_yes"),
                                       lambda _e: self.page.run_task(self._menu_quit), ft.Colors.ERROR)
             self.about_item.controls.insert(-1, quit_row.control)

@@ -51,9 +51,9 @@ The screens are in two tinted sections: **APRS** (Map, Messages, Stations and **
 *Who hears me*, *Network analysis* and *My APRS objects*) and **Packet
 Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is always last. On a phone the menu slides in with
 ☰; on a computer it is the bar on the left (it can hide behind ☰ there too: *Settings › Appearance*). On a computer
-*Quit* at the bottom of the menu ends the app (it asks first, as closing the window does). On an iPhone or iPad
+*Quit* at the bottom of the menu ends the app (it asks first, as closing the window does). On a phone or tablet
 *Quit* is there too: it closes the TNC, GPS and internet connections, saves everything and ends the app – with
-*Keep running in the background* on, iOS would otherwise keep it going after you leave it.
+*Keep running in the background* on, the phone would otherwise keep it going after you leave it.
 
 ## The map
 
