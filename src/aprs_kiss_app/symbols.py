@@ -118,10 +118,22 @@ ALL: dict[str, tuple[str, str, str]] = {
     "/w": ("💧", "Water station", "Vodárna"),
     "/x": ("🐧", "Unix (xAPRS)", "Unix (xAPRS)"),
     "/y": ("📡", "House with yagi", "Dům s anténou"),
+    "/0": ("0️⃣", "Numbered circle 0", "Kroužek s číslem 0"),
+    "/1": ("1️⃣", "Numbered circle 1", "Kroužek s číslem 1"),
+    "/2": ("2️⃣", "Numbered circle 2", "Kroužek s číslem 2"),
+    "/3": ("3️⃣", "Numbered circle 3", "Kroužek s číslem 3"),
+    "/4": ("4️⃣", "Numbered circle 4", "Kroužek s číslem 4"),
+    "/5": ("5️⃣", "Numbered circle 5", "Kroužek s číslem 5"),
+    "/6": ("6️⃣", "Numbered circle 6", "Kroužek s číslem 6"),
+    "/7": ("7️⃣", "Numbered circle 7", "Kroužek s číslem 7"),
+    "/8": ("8️⃣", "Numbered circle 8", "Kroužek s číslem 8"),
+    "/9": ("9️⃣", "Numbered circle 9", "Kroužek s číslem 9"),
     # alternate table
     "\\!": ("🆘", "Emergency", "Nouze"),
     "\\#": ("🔁", "Digipeater (overlay)", "Digipeater"),
     "\\$": ("🏧", "Bank, ATM", "Banka, bankomat"),
+    "\\%": ("🏭", "Power plant", "Elektrárna"),
+    "\\)": ("🛰️", "Firenet (MEO, MODIS)", "Firenet (MEO, MODIS)"),
     "\\&": ("🌐", "Gateway", "Brána"),
     "\\'": ("💥", "Crash site", "Místo nehody"),
     "\\(": ("☁️", "Cloudy", "Oblačno"),
@@ -137,6 +149,7 @@ ALL: dict[str, tuple[str, str, str]] = {
     "\\:": ("🌨️", "Hail", "Kroupy"),
     "\\;": ("🌳", "Park, picnic", "Park, piknik"),
     "\\<": ("🚩", "Advisory", "Výstraha"),
+    "\\=": ("☎️", "APRStt (DTMF users)", "APRStt (uživatelé DTMF)"),
     "\\>": ("🚗", "Car (overlay)", "Auto"),
     "\\?": ("ℹ️", "Info kiosk", "Informace"),
     "\\@": ("🌀", "Hurricane", "Hurikán"),
@@ -166,6 +179,7 @@ ALL: dict[str, tuple[str, str, str]] = {
     "\\X": ("💊", "Pharmacy", "Lékárna"),
     "\\Y": ("📻", "Radios and devices", "Rádia a zařízení"),
     "\\[": ("🌪️", "Wall cloud", "Bouřkový oblak"),
+    "\\\\": ("📍", "GPS symbol (overlay)", "Symbol GPS (s překryvem)"),
     "\\^": ("✈️", "Aircraft (overlay)", "Letadlo"),
     "\\_": ("🌦️", "Weather site", "Meteostanice"),
     "\\`": ("🌧️", "Rain", "Déšť"),
@@ -191,6 +205,7 @@ ALL: dict[str, tuple[str, str, str]] = {
     "\\u": ("🚚", "Truck (overlay)", "Nákladní auto"),
     "\\v": ("🚐", "Van (overlay)", "Dodávka"),
     "\\w": ("🌊", "Flooding", "Povodeň"),
+    "\\x": ("⚠️", "Wreck or obstruction", "Vrak, překážka"),
     "\\y": ("🌩️", "Skywarn", "Skywarn"),
     "\\z": ("🏚️", "Shelter", "Úkryt"),
     "\\{": ("🌫️", "Fog", "Mlha"),
@@ -223,7 +238,9 @@ def symbol_info(table: str | None, code: str | None, language: str = "en") -> tu
     if found is None and table not in "/\\":
         base = ALL.get("\\" + code)
         if base:
-            name = f"{base[2] if cs else base[1]} ({'overlay' if not cs else 'překryv'} {table})"
+            name = base[2] if cs else base[1]
+            name = name.removesuffix(" (overlay)").removesuffix(" (s překryvem)")  # 'Car (overlay 3)'
+            name = f"{name} ({'overlay' if not cs else 'překryv'} {table})"
             return base[0], name, True
     if found is None:
         return UNKNOWN, f"{table}{code}", False
@@ -271,3 +288,54 @@ def picture(table: str | None, code: str | None) -> tuple[bytes, bytes | None] |
     if not base:
         return None
     return base, (_png("o", table) if table in OVERLAYS else None)
+
+
+# Choosing a symbol (the icon picker): an overlay character (0-9, A-Z) takes the place of the alternate table's
+# "\" (APRS12c ch. 20 and Appendix 2: since 2007 every alternate symbol may take one of 36 overlays), so "3>" is
+# the alternate car with a 3 on it. Primary-table symbols take none.
+
+def takes_overlay(symbol: str) -> bool:
+    """Whether the symbol ('\\>', '3>', '/>') can carry an overlay character: the alternate table's can."""
+    return len(symbol or "") == 2 and (symbol[0] == "\\" or symbol[0] in OVERLAYS)
+
+
+def split_symbol(symbol: str) -> tuple[str, str]:
+    """'3>' → ('\\>', '3'); '/>' → ('/>', ''); '\\>' → ('\\>', ''). Anything else as it is, without an overlay."""
+    if len(symbol or "") == 2 and symbol[0] in OVERLAYS:
+        return "\\" + symbol[1], symbol[0]
+    return symbol or "", ""
+
+
+def join_symbol(base: str, overlay: str = "") -> str:
+    """The symbol as it is sent: ('\\>', '3') → '3>'. An overlay on a primary-table symbol is dropped."""
+    overlay = (overlay or "").strip().upper()
+    if overlay and len(overlay) == 1 and overlay in OVERLAYS and len(base or "") == 2 and base[0] == "\\":
+        return overlay + base[1]
+    return base
+
+
+def _fold(text: str) -> str:
+    """Lower case without accents: 'Dům' → 'dum', so a search finds Czech names typed without them."""
+    import unicodedata  # noqa: PLC0415
+
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c))
+
+
+def search(query: str, language: str = "en") -> list[str]:
+    """The symbols (keys of ALL) whose name, in English or Czech, or code matches every word of `query`; the
+    common ones (SYMBOLS) first, then the rest in table order. Names starting with the query come first."""
+    words = _fold(query or "").split()
+    common = [s[0] for s in SYMBOLS]
+    order = common + [k for k in ALL if k not in common]
+    if not words:
+        return order
+    cs = language == "cs"
+    hits: list[tuple[int, int, str]] = []
+    for i, key in enumerate(order):
+        _pic, en, czech = ALL[key]
+        names = _fold(f"{en} {czech}")
+        if not all(w in names or w == _fold(key) for w in words):
+            continue
+        shown = _fold(czech if cs else en)
+        hits.append((0 if shown.startswith(words[0]) else 1, i, key))
+    return [key for *_rank, key in sorted(hits)]

@@ -24,7 +24,8 @@ from aprs_kiss_core.startmode import MODES as START_MODES
 from .. import distribution, i18n, keep_screen, manual, nav_ui, offline_map, tak_iconset, theme, wizard
 from ..backup_ui import BackupSection
 from ..i18n import LANGUAGES, TEXTS, ssid_labels
-from ..symbols import SYMBOLS, symbol_info
+from ..symbol_picker import SymbolPicker
+from ..symbols import symbol_info
 from .base import View, edit_templates, short_path, walkie_talkie
 
 _LOGGER = logging.getLogger(__name__)
@@ -425,10 +426,8 @@ class SettingsView(View):
         default = takgate.targets("", self.app.mobile)[0]
         self.tak_net_targets = ft.TextField(label=t("tak_net_targets"), value=c.tak_net_targets, width=440,
                                             hint_text=f"{default[0]}:{default[1]}")
-        lang_index = 3 if t.language == "cs" else 2
         # profiles: as many as wanted, each folded in a block of its own (the active one open, the others show
         # their name); "Add a profile" adds one, each can be made the active one or removed (on Save)
-        self._sym_col = lang_index
         self._prof_base = profiles.split_call(c.callsign)[0]
         self.prof_rows: list[dict] = []
         self.prof_active = c.profile
@@ -531,6 +530,10 @@ class SettingsView(View):
         self.trk_still = ft.Dropdown(label=t("trk_still"), value=str(c.tracker_still_minutes), width=200,
                                      options=mins(sorted({*tracker.STILL_MINUTES, c.tracker_still_minutes})))
         self.trk_hint = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        # iOS: the phone's GPS all the time the tracker runs, or only around beacons and while moving
+        self.trk_accurate = ft.Checkbox(label=t("trk_accurate"), value=c.tracker_accurate, visible=self.app.ios)
+        self.trk_accurate_hint = ft.Text(t("trk_accurate_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT,
+                                         visible=self.app.ios)
         self.road_alerts = ft.Checkbox(label=t("road_alerts"), value=c.road_alerts)
         self.offer_tracker = ft.Checkbox(label=t("offer_tracker"), value=c.offer_tracker,
                                          visible=self.app.mobile)  # a phone in a car; not a computer
@@ -722,6 +725,7 @@ class SettingsView(View):
                          self.ambiguity, self.send_motion, self.send_altitude,
                          ft.Text(t("priv_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)),
                 trk := _section(t("trk_section"), ft.Icons.ROUTE, self.trk_still, self.trk_hint,
+                                self.trk_accurate, self.trk_accurate_hint,
                                 self.offer_tracker, self.offer_tracker_off),
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
                 tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
@@ -1310,16 +1314,13 @@ class SettingsView(View):
         # the callsign it had: a name that is just that callsign follows a new SSID or callsign (on Save)
         row: dict = {"call": profiles.full_call(self._prof_base, p["ssid"])}
         sym = p.get("symbol") or c.symbol
-        sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[self._sym_col]} ({s[0]})") for s in SYMBOLS]
-        if not any(s[0] == sym for s in SYMBOLS):
-            sym_opts.insert(0, ft.DropdownOption(key=sym, text=sym))
         changed = lambda _e: self._prof_refresh()  # noqa: E731
         row["name"] = ft.TextField(label=t("profile_name"), value=p.get("name", ""), width=330,
                                    max_length=profiles.NAME_MAX, on_change=changed)
         row["ssid"] = ft.Dropdown(label=t("ssid"), value=str(p["ssid"]), width=330, on_select=changed,
                                   options=[ft.DropdownOption(key=str(n), text=label)
                                            for n, label in enumerate(ssid_labels(t.language))])
-        row["symbol"] = ft.Dropdown(label=t("symbol"), value=sym, width=330, options=sym_opts, on_select=changed)
+        row["symbol"] = SymbolPicker(self.app, sym, on_change=changed, width=330)
         own = p.get("comment")
         row["comment"] = ft.TextField(label=t("comment"), max_length=43, width=670,
                                       value=own if isinstance(own, str) else c.comment)
@@ -1377,7 +1378,7 @@ class SettingsView(View):
                                       style=ft.ButtonStyle(color=ft.Colors.ERROR),
                                       on_click=lambda _e: self._prof_remove(row))
         body = ft.Column([row["name"],
-                          ft.Row([row["ssid"], row["symbol"]], wrap=True,
+                          ft.Row([row["ssid"], row["symbol"].control], wrap=True,
                                  vertical_alignment=ft.CrossAxisAlignment.CENTER),
                           row["comment"],
                           ft.Row([row["send"], row["beacon_min"], row["trk_min"], row["trk_move"]], wrap=True),
@@ -1849,6 +1850,7 @@ class SettingsView(View):
             **{key: box.value for key, box in self.sound_boxes.items()},
             "tracker_mode": item["tracker_mode"], "tracker_minutes": item["tracker_minutes"],
             "tracker_profile": item["tracker_profile"], "tracker_still_minutes": self.trk_still.value or "60",
+            "tracker_accurate": bool(self.trk_accurate.value),
             "offer_tracker": bool(self.offer_tracker.value), "offer_tracker_off": bool(self.offer_tracker_off.value), "road_alerts": bool(self.road_alerts.value), "meet_alerts": bool(self.meet_alerts.value),
             "road_alert_km": self.road_km.value or "5",
             "digi_mode": self.digi_mode.value or "off", "digi_viscous": bool(self.digi_viscous.value), "digi_max_hops": self.digi_hops.value or "2",

@@ -19,6 +19,8 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - The object dialog fits its fields: no empty band under them on a tall window, the frequency, tone and offset
   labels on one line, the templates' button inside the dialog. *My APRS objects* is only as tall as its list.
 - **Items** (`)NAME!…`) are read too: aprslib skipped them, so they never reached the map.
+- **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
+  internet connections, saves everything and ends the app, its notification and its place in the recent apps.
 
 ## 2.13.0 – 2026-12-15
 

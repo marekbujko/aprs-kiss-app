@@ -50,8 +50,8 @@ Obrazovky jsou ve dvou podbarvených sekcích: **APRS** (Mapa, Zprávy, Stanice 
 *Kdo mě slyší*, *Analýza sítě* a *Moje APRS objekty*) a
 **Packet Radio** (Terminál, Chat, MesNet, Soubory, Monitor, BBS SERVER, TAK). Nastavení je vždy na konci. Na telefonu se menu
 vysouvá tlačítkem ☰; na počítači je to pruh vlevo (v *Nastavení › Vzhled* jde schovat za ☰ i na počítači). Na počítači
-aplikaci ukončí *Ukončit* dole v menu (nejdřív se zeptá, jako při zavření okna). Na iPhonu a iPadu je *Ukončit*
-také: zavře spojení s TNC, GPS a internetem, vše uloží a aplikaci ukončí – se zapnutým *Běžet na pozadí* by ji iOS
+aplikaci ukončí *Ukončit* dole v menu (nejdřív se zeptá, jako při zavření okna). Na telefonu a tabletu je *Ukončit*
+také: zavře spojení s TNC, GPS a internetem, vše uloží a aplikaci ukončí – se zapnutým *Běžet na pozadí* by ji telefon
 jinak nechal běžet i po odchodu z ní.
 
 ## Mapa
@@ -95,7 +95,7 @@ jinak nechal běžet i po odchodu z ní.
   jestli je právě nad obzorem. ISS opakuje APRS na **145,825 MHz s cestou ARISS**: *Poslat polohu přes ISS* (jen
   rádiem, se zapnutým TX) a *Naladit 145,825 MHz* (rádia s KISS příkazem pro kmitočet). Dráha z CelesTrak, jednou denně.
 - **Trasa do souboru**: v kartě stanice *Další › Uložit trasu jako GPX / KML*; vlastní trasu z GPS v okně *Kdo mě
-  slyší › Moje trasa (GPX)*.
+  slyší › Moje trasa (GPX)*: posledních 24 hodin, každý zaznamenaný bod (jeden na 15 m), ne zjednodušená trasa z mapy.
 - **Kde by pohybující se stanice teď byla** (odhad podle kurzu a rychlosti, jak ho kreslí Xastir): z poslední polohy
   stanice, která udala kurz a rychlost, vede **tečkovaná čára** k **vybledlému symbolu** tam, kde by teď měla být, a
   **čárkovaný oblouk** přes ten symbol, kolem poslední polohy, ukazuje, jak nejistý odhad je – s časem se rozšiřuje
@@ -124,7 +124,8 @@ jinak nechal běžet i po odchodu z ní.
 Objekt je místo pod vlastním jménem – převaděč, akce, sraz, stanoviště. Na ostatních mapách i na aprs.fi se ukáže
 samostatně, ne jako tvoje stanice.
 
-- **Nový objekt**: podrž prst na mapě › *Umístit APRS objekt sem*. Jméno (nejvýš 9 znaků), ikona, komentář; u
+- **Nový objekt**: podrž prst na mapě › *Umístit APRS objekt sem*. Jméno (nejvýš 9 znaků), ikona (stejný výběr jako
+  pro tvoji stanici, s hledáním a překryvem), komentář; u
   převaděče kmitočet, tón (CTCSS) a posun ve standardním zápisu `145.600MHz T088 -060`.
 - **Před odesláním**: *Jak ho uvidí ostatní* dole v dialogu ukazuje jeho symbol, jméno a štítek tak, jak je
   ukážou ostatní mapy (přečtené zpátky z paketu, který se vyšle), i samotný paket. *Náhled na mapě* ho nakreslí na
@@ -493,7 +494,10 @@ pořadí; v tom pořadí je ukazuje i seznam v horní liště (po **Uložit**). 
   dostanou stejně.
 - **SSID** (s tím, co obvykle znamená: -7 ručka, -9 auto, -10 internet…). Víc profilů může mít stejné SSID: aktivní
   je vždy jen jeden, takže pro ostatní zůstáváš stejnou stanicí a mění se jen ikona, komentář a majáky.
-- **Ikona (APRS symbol)**, kterou ostatní vidí na mapě.
+- **Ikona (APRS symbol)**, kterou ostatní vidí na mapě. Klepnutí otevře celou sadu APRS symbolů (primární
+  i alternativní tabulku) s hledáním: napiš *auto*, *dům*, *počasí*, *digi* nebo kód jako `/>`. Ikony alternativní
+  tabulky mohou nést **překryv** – číslici nebo písmeno přes ikonu (auto s trojkou, digipeater s L); posílá se místo
+  znaku tabulky (`3>`), jak říká specifikace APRS 1.2.
 - **Komentář** posílaný s polohou (nejvýš 43 znaků).
 - **Posílá moji polohu**: *Jen když ji pošlu* (sama nic; tlačítko polohy ji dál pošle jednou); *Maják* – každých
   N minut (nejméně 10), zadanou polohu nebo z GPS, pro stanici, která stojí (Doma); *Tracker – pevný interval* –
@@ -539,6 +543,13 @@ výšku).
 Vlastní nastavení trackeru (jak často a jak posílá, má každý profil v Nastavení › Stanice):
 
 - **Když stojím, jednou za**: jak často jde poloha, když se nehýbeš.
+- **Přesnější (GPS pořád)** (iPhone, iPad): vypnuto, GPS telefonu odpočívá, když stojíš a mezi majáky v pevném
+  intervalu – poloha je pak z Wi-Fi a mobilní sítě, asi na 100 m – a zapne se krátce před každým majákem a se
+  SmartBeaconingem hned, jak se rozjedeš. Odpočívá také, když nejde nic odeslat (vysílání vypnuté a žádný maják
+  na APRS-IS). Odpočívá jen, dokud je aplikace na obrazovce: mimo obrazovku iOS nedovolí GPS znovu zapnout, takže
+  když aplikace z obrazovky odejde, převezme to GPS až do jejího otevření. Ušetří velkou část baterie; zapnuto,
+  GPS běží celou dobu, co tracker. V obou případech první poloha
+  po spuštění trackeru čeká až 30 sekund na polohu z GPS (asi na 50 m).
 - **Nabídnout tracker, když to vypadá, že jedu** (telefon; potřebuje běh na pozadí).
 - **Nabídnout vypnutí trackeru, když hodinu a půl stojím**.
 

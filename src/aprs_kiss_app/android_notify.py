@@ -83,6 +83,16 @@ def restyle_service_notification() -> bool:
     return False  # not posted yet
 
 
+def finish_app() -> None:
+    """Quit: the app's screen closed and taken out of the recent apps, before the process ends (ended with the
+    screen still up, Android starts the app again). Anywhere else this does nothing."""
+    try:
+        _jnius, activity = _activity()
+        activity.finishAndRemoveTask()
+    except Exception as err:  # noqa: BLE001 - not Android: the process ends anyway
+        _LOGGER.debug("Finishing the activity: %s", err)
+
+
 MESSAGES_CHANNEL = "aprs_kiss_messages"  # a message or a chat line came in (the app beeps itself: silent channel)
 MESSAGE_ID = 4250
 CHAT_ID = 4251

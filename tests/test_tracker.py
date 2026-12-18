@@ -86,6 +86,62 @@ class EngineTrackerTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await eng.tracker_tick(5000))
         self.assertEqual(len(sent), 2)
 
+    async def test_first_beacon_waits_a_moment_for_a_good_phone_fix(self):
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from aprs_kiss_core.config import Config
+        from aprs_kiss_core.engine import Engine
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        eng = Engine(Config(callsign="OK1SIM-7", gps_source="phone", tracker_minutes=10).validate(),
+                     pathlib.Path(tmp.name))
+        sent = []
+        eng.station.send_position = mock.AsyncMock(side_effect=lambda *a, **k: sent.append(a))
+        eng.station.tx_enabled = True
+        eng.set_tracking(True)
+        eng.gps.push(49.75, 13.38, accuracy_m=150.0)  # a Wi-Fi fix while the GPS starts
+        with mock.patch("aprs_kiss_core.gps.time.time", return_value=1000.0):
+            self.assertIsNone(await eng.tracker_tick(1000))
+            self.assertIsNone(await eng.tracker_tick(1020))
+            eng.gps.push(49.7512, 13.3811, accuracy_m=8.0)  # the GPS
+            self.assertEqual(await eng.tracker_tick(1022), "start")
+        self.assertEqual(sent[-1][:2], (49.7512, 13.3811))
+
+        eng.set_tracking(False)
+        eng.set_tracking(True)
+        eng.gps.push(49.75, 13.38, accuracy_m=150.0)  # no better fix comes: after the wait the rough one goes out
+        with mock.patch("aprs_kiss_core.gps.time.time", return_value=2000.0):
+            self.assertIsNone(await eng.tracker_tick(2000))
+            self.assertIsNone(await eng.tracker_tick(2029))
+            self.assertEqual(await eng.tracker_tick(2030), "start")
+            self.assertIsNone(await eng.tracker_tick(2040))  # later beacons never wait
+        self.assertEqual(len(sent), 2)
+
+    async def test_the_wait_starts_once_the_beacon_could_go_out(self):
+        import pathlib
+        import tempfile
+        from unittest import mock
+
+        from aprs_kiss_core.config import Config
+        from aprs_kiss_core.engine import Engine
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        eng = Engine(Config(callsign="OK1SIM-7", gps_source="phone").validate(), pathlib.Path(tmp.name))
+        eng.station.send_position = mock.AsyncMock()
+        eng.set_tracking(True)
+        eng.gps.push(49.75, 13.38, accuracy_m=150.0)
+        with mock.patch("aprs_kiss_core.gps.time.time", return_value=1000.0):
+            self.assertIsNone(await eng.tracker_tick(1000))  # transmitting off: no wait counted
+            self.assertFalse(eng.can_send_position())
+            eng.station.tx_enabled = True
+            self.assertTrue(eng.can_send_position())
+            self.assertIsNone(await eng.tracker_tick(1100))  # just switched on: the GPS gets its moment
+            self.assertEqual(await eng.tracker_tick(1130), "start")
+
 
 class SendNowTest(unittest.IsolatedAsyncioTestCase):
     async def test_position_now_follows_the_aprsis_switch(self):

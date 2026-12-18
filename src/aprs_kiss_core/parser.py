@@ -117,6 +117,10 @@ def _keep(packet: dict[str, Any]) -> dict[str, Any]:
             if isinstance(value, bytes):
                 value = value.decode("latin-1")
             out[key] = value
+    table = out.get("symbol_table")
+    if isinstance(table, str) and len(table) == 1 and "a" <= table <= "j":
+        # a compressed position's numeric overlay: a-j stand for 0-9 (APRS12c ch. 9), which aprslib leaves as is
+        out["symbol_table"] = str(ord(table) - ord("a"))
     _object_wind(out)
     return out
 
