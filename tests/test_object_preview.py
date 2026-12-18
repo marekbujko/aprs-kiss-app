@@ -18,7 +18,7 @@ APP = types.SimpleNamespace(engine=types.SimpleNamespace(me="N0CALL", config=typ
 
 
 def draft(**kw):
-    v = {"name": "N0RPT", "lat": 49.0, "lon": -72.0, "symbol": "/r", "comment": "Club repeater", "mhz": 146.94,
+    v = {"name": "N1CALL", "lat": 49.0, "lon": -72.0, "symbol": "/r", "comment": "Club repeater", "mhz": 146.94,
          "tone": 100.0, "offset_khz": -600.0, "minutes": 30, "start": None, "until": None, "wx_file": None,
          "area": None}
     v.update(kw)
@@ -28,7 +28,7 @@ def draft(**kw):
 class AsHeardTest(unittest.TestCase):
     def test_repeater(self):
         e = objects_ui.as_heard(APP, draft())
-        self.assertEqual((e["call"], e["object_of"], e["symbol_table"], e["symbol"]), ("N0RPT", "N0CALL", "/", "r"))
+        self.assertEqual((e["call"], e["object_of"], e["symbol_table"], e["symbol"]), ("N1CALL", "N0CALL", "/", "r"))
         self.assertEqual(e["comment"], "146.940MHz T100 -060 Club repeater")
         self.assertEqual(objects_ui.tag_line(APP, e), "146.940 · 2 m")
 
