@@ -42,6 +42,8 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - Help: why the radio may not transmit although packets go out (the radio's own KISS or data settings).
 - app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
   how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
+- **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
+  internet connections, saves everything and ends the app, its notification and its place in the recent apps.
 
 ## 2.13.0 – 2026-12-15
 

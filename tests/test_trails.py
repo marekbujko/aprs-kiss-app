@@ -47,6 +47,47 @@ class TrailTest(unittest.TestCase):
         recent = [p for p in track if track[-1][0] - p[0] <= 1800]
         self.assertGreaterEqual(len(recent), 1800 // 24)  # the last half hour: every point of it
 
+    def test_a_long_drive_keeps_its_turns(self):
+        """Out and back along a U-shaped road, a point every ~110 m: the corners at the start of the day are
+        still on the trail at its end. Halving the older part again and again once left one point of the
+        morning, and a straight line across the map."""
+        corners = [(50.0, 14.0), (50.3, 14.0), (50.3, 14.4), (50.0, 14.4)]
+        legs = corners + corners[-2::-1]  # there and back the same way
+        route = []
+        for (a_lat, a_lon), (b_lat, b_lon) in zip(legs, legs[1:]):
+            n = round(max(abs(b_lat - a_lat), abs(b_lon - a_lon) * 0.64) / 0.001)
+            route += [(a_lat + (b_lat - a_lat) * k / n, a_lon + (b_lon - a_lon) * k / n) for k in range(n)]
+        route.append(legs[-1])
+        for limit in (st.TRACK_POINTS, st.MY_TRACK_POINTS):
+            with self.subTest(limit=limit):
+                e = {}
+                for i, (lat, lon) in enumerate(route):
+                    st._track(e, i * 5, lat, lon, limit)
+                track = e["track"]
+                self.assertLessEqual(len(track), limit)
+                self.assertEqual((track[0][1], track[0][2]), route[0])  # it starts where it started
+                for lat, lon in corners:  # each corner, out there in the morning, is still a point
+                    self.assertTrue(any(abs(p[1] - lat) < 0.0005 and abs(p[2] - lon) < 0.0008 for p in track),
+                                    (lat, lon))
+
+    def test_thin_drops_the_flattest_points_first(self):
+        track = [[0, 50.0, 14.0], [1, 50.0, 14.001], [2, 50.0, 14.002], [3, 50.01, 14.003],  # a bend at 3
+                 [4, 50.0, 14.004], [5, 50.0, 14.005], [6, 50.0, 14.006]]
+        st._thin(track, 5, 1)
+        self.assertEqual([p[0] for p in track], [0, 2, 3, 4, 6])  # 1 and 5 lay on a straight line: they go
+
+    def test_thin_keeps_the_newest(self):
+        track = [[i, 50.0 + i * 0.001, 14.0] for i in range(100)]  # all on one straight line
+        st._thin(track, 30, 25)
+        self.assertEqual(len(track), 30)
+        self.assertEqual(track[0][0], 0)
+        self.assertEqual([p[0] for p in track[-25:]], list(range(75, 100)))
+
+    def test_our_own_trail_keeps_more(self):
+        self.assertGreater(st.MY_TRACK_POINTS, st.TRACK_POINTS)
+        from aprs_kiss_core import engine
+        self.assertIn("MY_TRACK_POINTS", engine.__dict__)  # the GPS fixes go in with the bigger limit
+
     def test_trail_length_setting(self):
         from aprs_kiss_core.config import Config
         conf = Config()

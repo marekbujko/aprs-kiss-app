@@ -1,6 +1,7 @@
 NAME = '中文（简体）'
 
 TEXTS = {
+    "sym_pick": "选择图标", "sym_search": "搜索图标 (car, house, weather, digi…)", "sym_overlay": "叠加字符", "sym_no_overlay": "无", "sym_overlay_hint": "图标上的字母或数字（备用表的图标可用）。", "sym_overlay_none": "此图标不能叠加字符（仅备用表的图标可以）。", "sym_none_found": "没有匹配的图标。",
     "hide_unverified": "隐藏未验证的站点 (无密码，例如 CWOP 气象站)", "hide_unverified_short": "未验证", "hide_unverified_hint": "未使用密码登录 APRS-IS 的站点（路径 TCPXX 或 qAX）：几乎都是 CWOP（Citizen Weather Observer Program）气象站，而非业余电台。服务器仍会发送它们，数据包日志中也会保留；地图和电台列表不显示它们。",
     "routes_in_file": "在 {file} 中 – 第 {i}/{n} 条路线", "routes_file_settings": "此文件的设置", "routes_nearest": "最近点 {d} {dir}", "routes_hide": "隐藏", "routes_open_other": "打开此路线", "routes_point_in": "在 {file} 中",
     "routes_eye_some": "部分显示 – 点按全部显示",
@@ -9,6 +10,7 @@ TEXTS = {
     "routes_drag": "拖动以更改顺序",
     "routes_section": "路线和标记 (GPX, KML)", "routes_section_hint": "在 地图 › 路线 或此处导入的文件。拖动文件的手柄可更改顺序（“路线”窗口顺序相同）。更改立即生效。","routes_none": "尚未导入路线或标记。", "routes_waypoints": "航点 ({n})", "routes_line": "线路 {n}", "routes_more_points": "另有 {n} 个，用“航点”的眼睛图标显示或隐藏", "routes_arrange": "在设置中排列",
     "wiz_again": "重新运行设置向导", "reset_title": "全部清除并重新开始", "reset_hint": "清除所有设置、配置文件、消息和历史；应用随后像新安装一样启动（语言、警告、设置向导）。离线地图会保留。", "reset_warn": "你将失去所有已设置的内容——呼号、配置文件、TNC、APRS-IS 及其他所有设置——以及所有消息、收听到的电台和历史。此操作无法撤销。如果之后可能想恢复，请先保存备份（见上方）。", "reset_type": "请输入 {word} 以确认", "reset_word": "清除", "reset_go": "全部清除",
+    "trk_accurate": "更精确（始终使用 GPS）", "trk_accurate_hint": "关闭：静止时以及以固定间隔发送的信标之间，手机通过 Wi-Fi 和移动网络定位（约 100 米），可节省大量电量。每次发信标前不久 GPS 会重新开启；使用 SmartBeaconing 时，一开始移动就会开启。开启：追踪器运行期间始终使用 GPS，地图紧密跟随你。",
     "tnc_init": "进入 KISS 的命令（每行一条）", "tnc_init_preset": "旧型 TNC", "tnc_init_none": "无（始终处于 KISS）", "tnc_exit_kiss": "断开时退出 KISS 模式", "tnc_init_hint": "适用于以命令模式启动的硬件 TNC（MFJ、AEA、Kantronics）：每次连接时，在 KISS 之前以文本发送这些命令。已处于 KISS 的 TNC 会忽略它们。对于始终处于 KISS 的 TNC 和电台请留空。",
     "tnc_usb_recover": "USB 掉线后恢复 TNC", "tnc_usb_recover_hint": "Raspberry Pi：当 TNC 从 USB 上消失（常在发射之后，电缆中有射频），30 秒后重置 USB 控制器；如果一分钟后仍未恢复，Pi 将重启——每 30 分钟最多一次，且仅在应用启动后 TNC 曾正常工作时。", "pi_reboot": "立即重启 Raspberry Pi", "pi_reboot_text": "Raspberry Pi 正在重启：电台、网页和显示屏大约一分钟后恢复。", "pi_reboot_yes": "重启", "pi_rebooting": "正在重启 Raspberry Pi…", "pi_reboot_failed": "无法重启：{err}。请重新运行 Raspberry Pi 安装程序（它允许重启）。",
     "about_mesnet": "MesNet 协议规范（IA5KRO）",

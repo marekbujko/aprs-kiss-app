@@ -11,7 +11,8 @@ import flet as ft
 from aprs_kiss_core import objects as obj
 from aprs_kiss_core import units, wxnow
 
-from ..symbols import SYMBOLS, emoji
+from ..symbol_picker import SymbolPicker
+from ..symbols import emoji
 from .base import ViaPicker, field_label, insert_text, template_menu
 
 DEFAULT_SYMBOL = "/r"  # a repeater: what objects are most often
@@ -38,14 +39,10 @@ def open_editor(app, lat: float, lon: float, entry: dict | None = None) -> None:
     too. Sending it puts it on the air at once; then it repeats by itself."""
     t, engine = app.t, app.engine
     e = entry or {}
-    lang_index = 3 if t.language == "cs" else 2
     sym = e.get("symbol") or DEFAULT_SYMBOL
-    sym_opts = [ft.DropdownOption(key=s[0], text=f"{s[1]}  {s[lang_index]} ({s[0]})") for s in SYMBOLS]
-    if not any(s[0] == sym for s in SYMBOLS):
-        sym_opts.insert(0, ft.DropdownOption(key=sym, text=f"{emoji(sym[:1], sym[1:])}  {sym}"))
     name = ft.TextField(label=t("obj_name"), value=e.get("name", ""), max_length=obj.NAME_MAX, width=200,
                         capitalization=ft.TextCapitalization.CHARACTERS, autofocus=not entry, hint_text="OK0XYZ")
-    symbol = ft.Dropdown(label=t("symbol"), value=sym, width=300, options=sym_opts)
+    symbol = SymbolPicker(app, sym, width=300)
     mhz = ft.TextField(label=t("obj_mhz"), value=_plain(e.get("mhz")), width=170, hint_text="145.600",
                        keyboard_type=ft.KeyboardType.NUMBER)
     tone = ft.TextField(label=t("obj_tone"), value=_plain(e.get("tone")), width=110, hint_text="88.5",
@@ -150,8 +147,8 @@ def open_editor(app, lat: float, lon: float, entry: dict | None = None) -> None:
 
     for c in (name, mhz, tone, offset, comment, wx_file, lat_f, lon_f, start_f, until_f):
         c.on_change = update_preview
-    for c in (symbol, every):
-        c.on_select = update_preview
+    every.on_select = update_preview
+    symbol.on_change = update_preview
 
     async def send(_e) -> None:
         try:
@@ -191,7 +188,7 @@ def open_editor(app, lat: float, lon: float, entry: dict | None = None) -> None:
         title=ft.Text(t("obj_edit") if entry else t("obj_new")),
         content=ft.Column([
             ft.Text(t("obj_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
-            ft.Row([name, symbol], wrap=True, vertical_alignment=ft.CrossAxisAlignment.START),
+            ft.Row([name, symbol.control], wrap=True, vertical_alignment=ft.CrossAxisAlignment.START),
             ft.Row([mhz, tone, offset], wrap=True),
             ft.Row([comment, template_menu(app, lambda s: (insert_text(app, comment, s), update_preview()))],
                    spacing=0, vertical_alignment=ft.CrossAxisAlignment.START),

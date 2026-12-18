@@ -1,5 +1,5 @@
 """App.exit_soon: the desktop app's process ends a little after its window closed (#67), never on a phone or
-for the station server. Quit on iOS: everything stopped, then the process ends at once."""
+for the station server. Quit on a phone (iOS, Android): everything stopped, then the process ends at once."""
 
 import asyncio
 import pathlib
@@ -21,7 +21,8 @@ except ImportError:
 class ExitSoonTest(unittest.TestCase):
     def timers(self, platform, web=False, station=None):
         fake = types.SimpleNamespace(page=types.SimpleNamespace(platform=platform, web=web),
-                                     ios=platform == ft.PagePlatform.IOS, exit_now=lambda: None)
+                                     ios=platform == ft.PagePlatform.IOS, android=platform == ft.PagePlatform.ANDROID,
+                                     exit_now=lambda: None)
         fake.can_quit = lambda: app_mod.App.can_quit(fake)  # the same rule as for the Quit button
         with mock.patch.object(app_mod.threading, "Timer") as timer, \
                 mock.patch.object(app_mod.shared, "engine", return_value=station):
@@ -49,12 +50,13 @@ class CanQuitTest(unittest.TestCase):
         with mock.patch.object(app_mod.shared, "engine", return_value=station):
             return app_mod.App.can_quit(fake)
 
-    def test_computers_and_ios(self):
-        for platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX, ft.PagePlatform.MACOS, ft.PagePlatform.IOS):
+    def test_computers_and_phones(self):
+        for platform in (ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX, ft.PagePlatform.MACOS, ft.PagePlatform.IOS,
+                         ft.PagePlatform.ANDROID):
             self.assertTrue(self.can(platform), platform)
 
-    def test_not_android_web_or_the_station_server(self):
-        self.assertFalse(self.can(ft.PagePlatform.ANDROID))
+    def test_not_web_or_the_station_server(self):
+        self.assertFalse(self.can(ft.PagePlatform.ANDROID, web=True))
         self.assertFalse(self.can(ft.PagePlatform.IOS, web=True))
         self.assertFalse(self.can(ft.PagePlatform.IOS, station=object()))
 
@@ -69,10 +71,12 @@ class QuitTest(unittest.TestCase):
         async def destroy():
             order.append("destroy")
 
-        fake = types.SimpleNamespace(ios=platform == ft.PagePlatform.IOS, shutdown=shutdown,
+        fake = types.SimpleNamespace(ios=platform == ft.PagePlatform.IOS, android=platform == ft.PagePlatform.ANDROID,
+                                     shutdown=shutdown,
                                      exit_now=lambda: order.append("exit"), exit_soon=lambda: order.append("exit_soon"),
                                      page=types.SimpleNamespace(window=types.SimpleNamespace(destroy=destroy)))
-        with mock.patch.object(app_mod.threading, "Timer") as timer:
+        with mock.patch.object(app_mod.threading, "Timer") as timer, \
+                mock.patch.object(app_mod.android_notify, "finish_app", lambda: order.append("finish")):
             asyncio.run(app_mod.App.quit(fake))
         return order, timer
 
@@ -82,6 +86,13 @@ class QuitTest(unittest.TestCase):
         timer.assert_called_once()  # a backstop in case closing a link hangs
         self.assertEqual(timer.call_args[0][0], app_mod.IOS_QUIT_BACKSTOP_SECONDS)
         self.assertTrue(timer.return_value.daemon)
+        timer.return_value.start.assert_called_once()
+
+    def test_android_stops_everything_closes_the_screen_then_ends(self):
+        order, timer = self.run_quit(ft.PagePlatform.ANDROID)
+        self.assertEqual(order, ["shutdown", "finish", "exit"])  # off the recent apps before the process ends
+        timer.assert_called_once()
+        self.assertEqual(timer.call_args[0][0], app_mod.IOS_QUIT_BACKSTOP_SECONDS)
         timer.return_value.start.assert_called_once()
 
     def test_desktop_unchanged(self):

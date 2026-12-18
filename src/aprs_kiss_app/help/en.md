@@ -51,9 +51,9 @@ The screens are in two tinted sections: **APRS** (Map, Messages, Stations and **
 *Who hears me*, *Network analysis* and *My APRS objects*) and **Packet
 Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is always last. On a phone the menu slides in with
 ☰; on a computer it is the bar on the left (it can hide behind ☰ there too: *Settings › Appearance*). On a computer
-*Quit* at the bottom of the menu ends the app (it asks first, as closing the window does). On an iPhone or iPad
+*Quit* at the bottom of the menu ends the app (it asks first, as closing the window does). On a phone or tablet
 *Quit* is there too: it closes the TNC, GPS and internet connections, saves everything and ends the app – with
-*Keep running in the background* on, iOS would otherwise keep it going after you leave it.
+*Keep running in the background* on, the phone would otherwise keep it going after you leave it.
 
 ## The map
 
@@ -99,7 +99,7 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
   the ISS* (radio only, TX on) and *Tune 145.825 MHz* (radios with the KISS frequency command). The orbit from
   CelesTrak, once a day.
 - **A trail to a file**: on a station's card *More › Save the trail as GPX / KML*; your own GPS track in *Who hears me ›
-  My track (GPX)*.
+  My track (GPX)*: the last 24 hours, every point recorded (one each 15 m), not the map's simplified trail.
 - **Where a moving station would be now** (dead reckoning, as Xastir draws it): from a station's last position that
   gave a course and speed, a **dotted line** runs to a **faded symbol** where it would be by now, and a **dashed arc**
   through that symbol, round the last position, shows how unsure that is – it widens as time goes (a quarter circle
@@ -130,7 +130,8 @@ Radio** (Terminal, Chat, MesNet, Files, Monitor, BBS SERVER, TAK). Settings is a
 An object is a place under a name of its own – a repeater, an event, a meeting point, a checkpoint. Other maps and
 aprs.fi show it on its own, not as your station.
 
-- **A new object**: long-press the map › *Place an APRS object here*. A name (up to 9 characters), an icon, a comment;
+- **A new object**: long-press the map › *Place an APRS object here*. A name (up to 9 characters), an icon (the same picker as for your
+  station, with the search and overlays), a comment;
   for a repeater the frequency, tone (CTCSS) and offset in the standard form `145.600MHz T088 -060`.
 - **How and how often**: by radio, over the internet or both; at once, again after 1 and 5 minutes, then every
   10 minutes to 2 hours (an internet-only object can go every 5 minutes).
@@ -490,7 +491,10 @@ Each profile has:
   callsign (e.g. OK1ABC-9), and that name follows a new SSID or callsign; profiles from older versions get theirs so.
 - **SSID** (with what it usually means: -7 handheld, -9 car, -10 internet…). Several profiles may share an SSID: only
   one is active at a time, so to others you stay the same station and only the icon, comment and beacons change.
-- **Icon (APRS symbol)** shown on the maps of others.
+- **Icon (APRS symbol)** shown on the maps of others. A tap opens the whole APRS symbol set (primary and alternate
+  tables) with a search: type *car*, *house*, *weather*, *digi* or a code such as `/>`. The alternate table's icons
+  can carry an **overlay** – a digit or letter drawn on the icon (a car with a 3, a digipeater with an L); it is sent
+  in place of the table character (`3>`), as the APRS 1.2 spec says.
 - **Comment** sent with the position (up to 43 characters).
 - **Sends my position**: *Only when I send it* (nothing by itself; the position button still sends it once);
   *Beacon* – every N minutes (at least 10), the typed-in position or the GPS's, for a station that stays put (Home);
@@ -536,6 +540,12 @@ a square). **Send speed and course**, **Send altitude**. An EMERGENCY always goe
 The tracker's own settings (how often and how it sends is per profile, in Settings › Station):
 
 - **Standing still, once in**: how often the position goes while you do not move.
+- **More accurate (the GPS all the time)** (iPhone, iPad): off, the phone's GPS rests while you stand still and between
+  fixed-interval beacons – the position then comes from Wi-Fi and the mobile network, to about 100 m – and comes back
+  shortly before each beacon and, with SmartBeaconing, as soon as you move. It also rests while nothing can be sent
+  (transmitting off and no APRS-IS beacon). It rests only while the app is on screen: iOS does not let the app
+  switch the GPS back on once it is off screen, so as the app leaves the screen the GPS takes over until you open it
+  again. It saves much of the battery; on, the GPS runs all the time the tracker does. Either way, the first position after the tracker starts waits up to 30 seconds for a GPS fix (to about 50 m).
 - **Offer the tracker when I seem to be driving** (a phone; needs running in the background).
 - **Offer to switch the tracker off when I have stood still for 1.5 hours**.
 

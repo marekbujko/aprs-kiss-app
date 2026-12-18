@@ -221,3 +221,33 @@ class OwnTrailTest(unittest.TestCase):
         eng.gps.push(49.7478, 13.3776)  # a few metres: the same point
         eng.gps.push(49.7600, 13.3900)
         self.assertEqual([(p[1], p[2]) for p in eng.my_track["track"]], [(49.7477, 13.3776), (49.76, 13.39)])
+
+    def engine(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return Engine(Config(callsign="OK1SIM-7", gps_source="phone").validate(), pathlib.Path(tmp.name))
+
+    def test_my_way_for_gpx_is_every_recorded_point(self):
+        """The GPX of our own track comes from my_way.csv (a point each 15 m), not the map's thinned trail."""
+        eng = self.engine()
+        for i in range(400):  # 400 points 110 m apart, straight north
+            eng.gps.push(49.0 + i * 0.001, 13.0)
+        eng.my_track["track"] = [[1.0, 49.0, 13.0], [2.0, 49.399, 13.0]]  # the map's trail, thinned to its ends
+        way = eng.my_way()
+        self.assertEqual(len(way), 400)
+        self.assertEqual((way[0][1], way[-1][1]), (49.0, 49.399))
+
+    def test_my_way_keeps_the_last_day(self):
+        eng = self.engine()
+        now = time.time()
+        eng.way_recorder.add(now - 30 * 3600, 49.0, 13.0)  # yesterday morning: not in the day's file
+        eng.way_recorder.add(now - 3600, 49.1, 13.0)
+        eng.way_recorder.add(now - 60, 49.2, 13.0)
+        self.assertEqual([p[1] for p in eng.my_way()], [49.1, 49.2])
+        self.assertEqual([p[1] for p in eng.my_way(48 * 3600)], [49.0, 49.1, 49.2])
+
+    def test_my_way_falls_back_to_the_trail(self):
+        """Nothing recorded (the disk was full): the map's trail is better than nothing."""
+        eng = self.engine()
+        eng.my_track["track"] = [[1.0, 49.0, 13.0], [2.0, 49.1, 13.0]]
+        self.assertEqual(eng.my_way(), [[1.0, 49.0, 13.0], [2.0, 49.1, 13.0]])
