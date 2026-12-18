@@ -588,6 +588,11 @@ Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozorněn
   spustí. *Log Direwolfu* ukáže jeho výstup.
 - **Starší TNC** (sériový port): TNC od MFJ, AEA nebo Kantronics, které se zapne v příkazovém režimu, aplikace při každém připojení přepne do KISS – vyber ho, nebo napiš jeho příkazy; *Při odpojení ukončit režim KISS* ho vrátí do příkazového režimu.
 - **TX delay** pro TNC; **Po každém startu zapnout vysílání** (digipeater nebo iGate bez obsluhy).
+- **Persistence** a **Slot time**: jak TNC sdílí obsazený kanál (často 63 a 100 ms); 0 nechá hodnoty TNC.
+  TNC vestavěná v některých rádiích je ignorují.
+- **Čekání před odpovědí ve spojení (T2)**: uzel často pošle několik rámců za sebou; terminál odpoví (a pošle, co jsi
+  napsal) až tehdy, když tak dlouho žádný nepřijde, takže nevysílá do série rámců uzlu. Automaticky (0) čeká tak
+  dlouho, jak trvá další rámec stejné délky při 1200 Bd, 1–3 s.
 - **Cesta přes digipeatery**, se kterou pakety odcházejí (např. WIDE1-1,WIDE2-1): vyber obvyklou ze seznamu v poli
   (tlačítko na jeho konci; jsou tam i cesty, které jsi napsal dřív), nebo napiš vlastní.
 - **Frekvence rádia**: rádia VR-N76, UV-PRO, GA-5WB se naladí z aplikace (*Naladit*, *Původní*). Jiná rádia (Kenwood TH-D74/D75, Yaesu…) příkaz v režimu KISS ignorují, i když aplikace hlásí, že ho odeslala.

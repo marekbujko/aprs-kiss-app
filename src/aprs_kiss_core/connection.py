@@ -21,7 +21,7 @@ import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from .ax25 import CMD_HARDWARE, CMD_PERSISTENCE, CMD_TXDELAY, FEND, KissDecoder, kiss_frame
+from .ax25 import CMD_HARDWARE, CMD_PERSISTENCE, CMD_SLOTTIME, CMD_TXDELAY, FEND, KissDecoder, kiss_frame
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -61,7 +61,8 @@ class TncSettings:
     device: str = ""
     baudrate: int = 9600
     txdelay_ms: int | None = None  # sent to the TNC after connecting, if set
-    persistence: int | None = None
+    persistence: int | None = None  # p-persistence 0–255 (p = (P+1)/256), sent after connecting, if set
+    slottime_ms: int | None = None  # how often the TNC tries a busy channel again, sent after connecting, if set
     init_commands: tuple[str, ...] = ()  # an older TNC's text commands into KISS ("KISS ON", "RESTART"), sent first
     exit_kiss: bool = False  # on disconnecting, take the TNC out of KISS (back to its command mode)
 
@@ -404,6 +405,8 @@ class KissConnection:
             await self._write(kiss_frame(bytes((max(0, min(255, s.txdelay_ms // 10)),)), CMD_TXDELAY))
         if s.persistence is not None:
             await self._write(kiss_frame(bytes((max(0, min(255, s.persistence)),)), CMD_PERSISTENCE))
+        if s.slottime_ms is not None:
+            await self._write(kiss_frame(bytes((max(0, min(255, s.slottime_ms // 10)),)), CMD_SLOTTIME))
 
     async def _write(self, data: bytes) -> None:
         async with self._write_lock:

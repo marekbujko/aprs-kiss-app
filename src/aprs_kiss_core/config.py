@@ -46,6 +46,9 @@ class Config:
     device: str = ""
     baudrate: int = 9600
     txdelay_ms: int = 0  # 0 = leave the TNC's own
+    kiss_persistence: int = 0  # KISS p-persistence 1–255 sent to the TNC; 0 = leave the TNC's own
+    kiss_slottime_ms: int = 0  # KISS slot time sent to the TNC (10–2550 ms); 0 = leave the TNC's own
+    ax25_t2_ms: int = 0  # connected mode: wait this long after the peer's frame before answering; 0 = automatic
     tnc_init: str = ""  # a serial TNC's commands into KISS, one per line (or ";" between): "KISS ON\nRESTART"
     tnc_exit_kiss: bool = False  # disconnecting takes the serial TNC out of KISS again
     kiss_server: str = "off"  # network KISS TNC server: off, rx (frames heard to programs), full (only the server)
@@ -292,6 +295,12 @@ class Config:
         self.aprsis_filter = " ".join(str(self.aprsis_filter or "").split())[:512]  # one line, single spaces
         if self.last_heard_box not in ("off", "rf", "all"):
             self.last_heard_box = "off"
+        for name, top in (("txdelay_ms", 2550), ("kiss_persistence", 255), ("kiss_slottime_ms", 2550),
+                          ("ax25_t2_ms", 10000)):
+            try:
+                setattr(self, name, max(0, min(top, int(getattr(self, name) or 0))))
+            except (TypeError, ValueError):
+                setattr(self, name, 0)
         if self.kiss_server not in ("off", "rx", "full"):
             self.kiss_server = "off"
         try:

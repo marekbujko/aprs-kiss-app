@@ -600,6 +600,11 @@ Alerts for warnings and stations ahead are in Settings › Notifications.
   Direwolf up and starts it. *Direwolf log* shows its output.
 - **Older TNC** (serial): an MFJ, AEA or Kantronics TNC that wakes up in its command mode is typed into KISS on every connect – pick it, or type its commands; *Leave KISS mode when disconnecting* gives it back to its command mode.
 - **TX delay** for the TNC; **Switch transmitting on after every start** (an unattended digipeater or iGate).
+- **Persistence** and **Slot time**: how the TNC shares a busy channel (often 63 and 100 ms); 0 leaves the TNC's own.
+  Some radios' built-in TNCs ignore them.
+- **Wait before answering in a connection (T2)**: a node often sends several frames in a row; the terminal answers
+  (and sends what you typed) only once none has come for this long, so it does not transmit into the node's burst.
+  Automatic (0) waits as long as another frame of the same length takes at 1200 Bd, 1–3 s.
 - The **path via digipeaters** your packets go out with (e.g. WIDE1-1,WIDE2-1): pick a usual one from the list in the
   field (the button at its end; paths you typed before are there too), or type your own.
 - **Radio frequency**: VR-N76, UV-PRO and GA-5WB radios are tuned from the app (*Tune*, *Original*). Other radios (Kenwood TH-D74/D75, Yaesu…) ignore the command in KISS mode, even though the app says it was sent.

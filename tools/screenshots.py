@@ -464,6 +464,13 @@ async def desktop(lang, theme, only):
                 await b.click(500, 250, 3)  # the newest, unread
                 await b.shot(out("winlink-message", lang, theme))
                 await b.key("Escape", 2)
+        if want("settings-tnc-timing"):  # TX delay, persistence, slot time and T2: found by the settings' search
+            await open_settings(b)
+            await b.click(680, 90, 1)
+            await b.type("T2", 2)
+            await b.shot(out("settings-tnc-timing", lang, theme))
+            await b.click(680, 90, 1)
+            await b.key("Escape", 1)
         if want("settings-data2g"):  # TCP: the Data2G button by the address; the VARA · Data2G section
             await open_settings(b)
             await b.click(700, SECTION["tnc"], 2)

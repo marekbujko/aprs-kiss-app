@@ -6,6 +6,11 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 
 ## Unreleased
 
+- **Packet terminal: no reply into a node's burst of frames** (#115): each frame that comes starts the wait before
+  answering (T2) again, and it is long enough for another frame of the same length at 1200 Bd (1–3 s), so the
+  acknowledgement goes once the node has stopped, not after its first frame. What you type waits for it too and
+  carries the acknowledgement. *Settings › TNC* sets the wait by hand (0 = automatic).
+- **Persistence and slot time** for the TNC (*Settings › TNC*), sent with the TX delay; 0 leaves the TNC's own.
 - **Bluetooth serial ports on a Mac** (`/dev/cu.ICOMBTID-5200` and the like, #6): when the radio isn't there the
   app now waits longer and longer between tries (up to a minute) instead of paging it every 3 seconds. A link that
   drops right after opening backs off the same way instead of being reopened every 2 seconds.
@@ -55,6 +60,22 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - The object dialog fits its fields: no empty band under them on a tall window, the frequency, tone and offset
   labels on one line, the templates' button inside the dialog. *My APRS objects* is only as tall as its list.
 - **Items** (`)NAME!…`) are read too: aprslib skipped them, so they never reached the map.
+- **An icon picker** for my station (*Settings › Station*, each profile) and for objects, instead of the short lists:
+  search by name (English or Czech) or by code, the whole primary and alternate tables, and **overlays** (0–9, A–Z)
+  on the alternate table's symbols, sent in plain and compressed positions and in objects and shown on the map.
+- **The window comes back where it was** on a computer: its place, size and whether it was maximized. A place on a
+  screen that is gone is not used.
+- **Map trails keep their shape on a long drive**: past the limit, the points nearest a straight line go first (the
+  start and the newest quarter stay); our own trail keeps up to 1,000 points. Before, a long drive kept almost
+  nothing of its first hours.
+- *Who hears me › My track (GPX)* saves every recorded point of the last 24 hours, not the map's thinned trail.
+- **Tracker on an iPhone or iPad**: with *More accurate (the GPS all the time)* off (the new default), the GPS rests
+  between beacons while the app is on screen and comes back before each beacon or as soon as you move. Off screen
+  the trail no longer has holes. The first beacon waits up to 30 s for a good fix.
+- **Transmitting on without a TNC**: a beacon that went out over APRS-IS counts as sent, instead of being tried again
+  at every tick.
+- app.log says each position sent (where to, and the fix's accuracy and age) or refused and why, and what the tracker
+  waits for.
 - **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
   internet connections, saves everything and ends the app, its notification and its place in the recent apps.
 

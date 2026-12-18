@@ -328,6 +328,21 @@ class SettingsView(View):
         self.ble_show_all = ft.Switch(label=t("ble_show_all"), value=ble.show_all, visible=False,
                                       on_change=self._ble_show_all_changed)
         self.txdelay = ft.TextField(label=t("txdelay"), value=str(c.txdelay_ms or 0), width=320, input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
+        # channel access (the TNC's p-persistence and slot time) and, in connected mode, how long to wait before
+        # answering the peer's frames (T2), so a node's burst of frames is not cut by our acknowledgement (#115)
+        self.persistence = ft.TextField(label=t("kiss_persistence"), value=str(c.kiss_persistence or 0), width=200,
+                                        input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
+        self.slottime = ft.TextField(label=t("kiss_slottime"), value=str(c.kiss_slottime_ms or 0), width=200,
+                                     input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
+        self.t2 = ft.TextField(label=t("ax25_t2"), value=str(c.ax25_t2_ms or 0), width=320, input_filter=num,
+                               keyboard_type=ft.KeyboardType.NUMBER)
+        self.timing_box = ft.Column([
+            self.txdelay,
+            ft.Row([self.persistence, self.slottime], wrap=True),
+            ft.Text(t("kiss_access_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+            self.t2,
+            ft.Text(t("ax25_t2_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT),
+        ], spacing=8)
         # An older hardware TNC (MFJ, AEA, Kantronics) wakes up in its command mode: its commands into KISS
         self.tnc_init = ft.TextField(label=t("tnc_init"), value=c.tnc_init, multiline=True, min_lines=1, max_lines=4,
                                      width=320, hint_text="KISS ON\nRESTART")
@@ -739,7 +754,7 @@ class SettingsView(View):
                                 self.trk_accurate, self.trk_accurate_hint,
                                 self.offer_tracker, self.offer_tracker_off),
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
-                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.ble_show_all, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
+                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.ble_show_all, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.timing_box, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
                 _section(t("aprsis"), ft.Icons.PUBLIC, self.aprsis, self.licence_box, self.is_fields, self.is_state),
                 _section(t("digi"), ft.Icons.REPEAT, self.digi_mode, self.digi_hops, self.digi_viscous, self.digi_aliases,
                          self.digi_hint,
@@ -1229,7 +1244,7 @@ class SettingsView(View):
 
     def _tnc_enabled_changed(self, _e=None, update: bool = True) -> None:
         on = bool(self.tnc_enabled.value)
-        for control in (self.connection, self.tcp_row, self.serial_row, self.init_box, self.dw_box, self.txdelay):
+        for control in (self.connection, self.tcp_row, self.serial_row, self.init_box, self.dw_box, self.timing_box):
             control.disabled = not on  # kept, not lost: greyed while no TNC is wanted
         if update:
             self.app.update_shown()
@@ -1903,7 +1918,8 @@ class SettingsView(View):
             "connection": self.connection.value, "host": (self.host.value or "").strip(), "port": self.port.value,
             "device": (self.device.value or "").strip(), "baudrate": self.baudrate.value,
             "direwolf_adevice": (self.dw_card.value or "").strip(), "direwolf_ptt": self.dw_ptt.value or "",
-            "txdelay_ms": self.txdelay.value, "tx_on_start": bool(self.tx_on_start.value),
+            "txdelay_ms": self.txdelay.value, "kiss_persistence": self.persistence.value or 0,
+            "kiss_slottime_ms": self.slottime.value or 0, "ax25_t2_ms": self.t2.value or 0, "tx_on_start": bool(self.tx_on_start.value),
             "tnc_init": (self.tnc_init.value or "").strip(), "tnc_exit_kiss": bool(self.tnc_exit_kiss.value),
             "tnc_usb_recover": bool(self.tnc_usb_recover.value),
             "kiss_server": self.kiss_server.value or "off", "kiss_server_port": self.kiss_port.value or 8001,

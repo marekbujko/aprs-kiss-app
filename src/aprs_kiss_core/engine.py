@@ -307,6 +307,7 @@ class Engine:
             TncSettings(kind=conf.connection, host=conf.host,
                         port=int(conf.direwolf_port if conf.connection == "direwolf" else conf.port), device=conf.device,
                         baudrate=int(conf.baudrate), txdelay_ms=conf.txdelay_ms or None,
+                        persistence=conf.kiss_persistence or None, slottime_ms=conf.kiss_slottime_ms or None,
                         init_commands=conf.tnc_init_commands() if conf.connection in ("serial", "usb") else (),
                         exit_kiss=conf.tnc_exit_kiss and conf.connection in ("serial", "usb")),
             self._on_frame,
@@ -729,9 +730,15 @@ class Engine:
                 return
         sess.handle(frame)
 
+    def link_t2(self) -> float | None:
+        """Connected mode: seconds to wait after the peer's frame before answering (None = by the frame's length)."""
+        ms = int(self.config.ax25_t2_ms or 0)
+        return ms / 1000 if ms > 0 else None
+
     def _busy_session(self, remote: Address, path: list[Address]) -> None:
         """Every BBS line is taken: connect, say so, and part (the caller learns why, a DM would not tell)."""
         sess = Session(self.bbs_call, remote, path, self.send_frame, lambda _t: None, lambda _s, _r: None)
+        sess.t2 = self.link_t2()
 
         def on_state(state: str, _reason: str) -> None:
             if state == CONNECTED:
@@ -763,6 +770,7 @@ class Engine:
             self._emit("bbs")
 
         sess = Session(self.bbs_call, remote, path, self.send_frame, on_text, on_state)
+        sess.t2 = self.link_t2()
         self.bbs_sessions[key] = sess
         return sess
 
@@ -2581,6 +2589,7 @@ class Engine:
 
         sess = Session(self.me, remote, path, self.send_frame, on_text, on_state)
         sess.on_data = on_data
+        sess.t2 = self.link_t2()
         self.sessions[key] = sess
         return sess
 
