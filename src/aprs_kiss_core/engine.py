@@ -1938,7 +1938,7 @@ class Engine:
                           via: str = "both", minutes: int = objects_mod.DEFAULT_MINUTES,
                           replaces: str | None = None, start: float | None = None,
                           until: float | None = None, enabled: bool = True,
-                          wx_file: str | None = None) -> dict[str, Any]:
+                          wx_file: str | None = None, area: dict[str, Any] | None = None) -> dict[str, Any]:
         """Our object (new, changed or moved): sent now – or from `start` – then repeated until it is deleted,
         switched off or `until` comes. Not sent (transmitting off and no internet): nothing changes and the error
         goes up."""
@@ -1949,7 +1949,7 @@ class Engine:
         now = time.time()
         entry = self.objects.put(name, lat, lon, symbol, comment, mhz=mhz, tone=tone, offset_khz=offset_khz,
                                  via=via, minutes=minutes, now=now, replaces=replaces, start=start, until=until,
-                                 off=not enabled, wx_file=wx_file)
+                                 off=not enabled, wx_file=wx_file, area=area)
         if entry["next"] is None or entry["next"] > now:  # it starts later (or is kept off): nothing on the air now
             if replaces and replaces.strip() != entry["name"]:
                 await self.object_tick(now)

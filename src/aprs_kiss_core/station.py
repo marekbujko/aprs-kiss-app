@@ -229,7 +229,7 @@ class Station:
         country). A killed object goes away."""
         call = packet["from"]
         owner = None
-        if packet.get("format") == "object" and (packet.get("object_name") or "").strip():
+        if packet.get("format") in ("object", "item") and (packet.get("object_name") or "").strip():
             owner, call = call, packet["object_name"].strip()
             if packet.get("alive") is False:
                 self.heard.pop(call, None)
@@ -279,6 +279,13 @@ class Station:
                 entry["comment"] = shape.text
             else:
                 entry.pop("shape", None)
+            # an area object (APRS12c ch. 11: a circle, box, line… drawn by its owner, symbol \l)
+            if isinstance(packet.get("area"), dict):
+                entry["area"] = dict(packet["area"])
+                if not packet.get("comment"):
+                    entry.pop("comment", None)
+            else:
+                entry.pop("area", None)
         if packet.get("latitude") is not None and packet.get("longitude") is not None:
             _track(entry, now, packet["latitude"], packet["longitude"])
             # where it would be now (the map's dead reckoning): only from a position that says it moves

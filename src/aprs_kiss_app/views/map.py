@@ -13,6 +13,7 @@ import flet_map as fm
 from aprs_kiss_core import deadreckon, localwx, mapfilter, maptags, multiline, navigate, pktroute, radar, repeater, rfpaths, units
 from aprs_kiss_core import bulletins as bln
 from aprs_kiss_core import nwsalert
+from aprs_kiss_core import area as area_mod
 from aprs_kiss_core.config import VERSION
 from aprs_kiss_core import locgrid
 from .. import iss_ui, theme
@@ -79,11 +80,15 @@ MEASURE_COLOR = "#6A1B9A"  # the measured line: a colour no station label uses
 GRID_LINE = "#80D32F2F"  # the locator grid: faint red lines (ARGB)…
 FLASH_PX = 64  # "Show on map": a red ring this wide…
 FLASH_COLOR = "#E53935"
+PREVIEW_COLOR = "#FFB300"  # an object being made, not sent yet (amber)
 FLASH_TIMES, FLASH_ON, FLASH_OFF = 5, 0.45, 0.3  # …blinking five times, some four seconds
 NAV_STALE_SECONDS = 15 * 60  # a station navigated to, heard longer ago: its place shown in orange
 GRID_LABEL_PX = (64, 18)  # a locator name's room on screen (JN69qr, 11 pt bold)
 GRID_TEXT = "#CCC62828"  # …and the squares' names
 SHAPE_COLORS = {"red": "#E53935", "yellow": "#FDD835", "blue": "#1E88E5", "green": "#43A047"}  # warning areas
+DARK_AREA = {c[2] for c in area_mod.COLORS if c[0] in ("black", "blue") or not c[1]}  # a light edge round them
+
+
 ALERT_COLORS = {"warn": SHAPE_COLORS["red"], "watch": SHAPE_COLORS["yellow"], "advisory": SHAPE_COLORS["blue"]}
 PATH_COLOR = "#00897B"  # the way a packet came: station → digipeaters → iGate → us
 NAV_COLOR = "#0D47A1"  # the line to where the navigation goes, a followed station's way
@@ -195,6 +200,7 @@ class MapView(View):
         self.path_line = fm.PolylineLayer(polylines=[])
         self.path_pins = fm.MarkerLayer(markers=[], rotate=True)
         self.flash = fm.MarkerLayer(markers=[], rotate=True)  # a red ring blinking where "Show on map" points
+        self.preview_marks = fm.MarkerLayer(markers=[], rotate=True)  # one of ours being made, not sent yet
         self.tak_net = fm.MarkerLayer(markers=[], rotate=True)  # ATAK / WinTAK users heard on the network
         self._tak_key: tuple | None = None
         self._flash_run = 0  # a position from a message or the chat, shown on request
@@ -218,10 +224,17 @@ class MapView(View):
         self._wx_shapes: list[dict] = []  # the entries drawn, for a tap into one
         self._wx_key: tuple | None = None
         self._wx_alerts: list[dict] = []
+        # area objects (APRS12c ch. 11: circles, boxes, lines… in the owner's colour), over the warnings' areas
+        self.area_fill = fm.PolygonLayer(polygons=[], polygon_labels=False)
+        self.area_lines = fm.PolylineLayer(polylines=[])
+        self._areas: list[dict] = []  # the entries drawn, for a tap onto one
+        self._area_key: tuple | None = None
+        self._area_preview: tuple[dict, float, float] | None = None  # one being made (My objects), not sent yet
         self.base = BaseMap(self.markers, center, self._zoom, MUTED_OPACITY if conf.map_muted else 1.0, self.trails,
                             overlays=(self.tak_net, self.packet_ways, self.path_line, self.measure_line, self.measure_pins,
-                                      self.path_pins, self.points, self.flash),
-                            under=(self.grid_lines, self.grid_labels, self.wx_fill, self.wx_lines, self.rf_layer,
+                                      self.path_pins, self.points, self.flash, self.preview_marks),
+                            under=(self.grid_lines, self.grid_labels, self.wx_fill, self.wx_lines, self.area_fill,
+                                   self.area_lines, self.rf_layer,
                                    self.routes_layer, self.nav_line,
                                    self.route_points, self.dr_lines, self.dr_ghosts))
         self.tiles = self.base.tiles
@@ -1493,6 +1506,7 @@ class MapView(View):
         trails = []
         trail_s = self._trail_min() * 60  # how far back the trails go (the trails button)
         shapes = []
+        areas: list[dict] = []
         everywhere: list[tuple[float, float, str]] = []
         colors = self.app.trail_colors()  # chosen by hand; the others their own (trails.auto_color)
         always = self.app.trail_calls()  # tracked (their details: Track): their trails even with the trails off
@@ -1517,6 +1531,8 @@ class MapView(View):
                 continue  # searching: only the stations whose callsign (or object name) has the text
             if e.get("shape") and conf.map_wx_shapes:
                 shapes.append(e)
+            if e.get("area"):
+                areas.append(e)
             # the counter and the overview: everything the filters let onto the map, wherever the map looks
             everywhere.append((lat, lon, e["call"]))
             if len(wanted) >= limit or not area.contains(lat, lon):
@@ -1538,6 +1554,7 @@ class MapView(View):
                 trails.append(trail)
         wanted.sort()  # a steady order: the list changes only where stations come, go or move
         self._draw_shapes(shapes, self.engine.alerts_on_map(now) if conf.map_wx_shapes else [])
+        self._draw_areas(areas)
         self._count_points = everywhere
         self._me_point = (*here, self.engine.status()["callsign"] or "") if here else None
         self._show_count()
@@ -1702,7 +1719,7 @@ class MapView(View):
             o = self.engine.objects.get(e.item.data[1])
             if o and await self.app.guard(self.engine.send_object(
                     o["name"], lat, lon, o["symbol"], o["comment"], mhz=o["mhz"], tone=o["tone"],
-                    offset_khz=o["offset_khz"], via=o["via"], minutes=o["minutes"])):
+                    offset_khz=o["offset_khz"], via=o["via"], minutes=o["minutes"], area=o.get("area"))):
                 self.app.toast(self.t("obj_moved", name=o["name"]))
         elif e.item.data == "nav_app":
             self.app.nav.place(lat, lon)
@@ -1774,6 +1791,117 @@ class MapView(View):
         self.wx_fill.polygons = fills
         self.wx_lines.polylines = lines
 
+    def _draw_areas(self, entries: list[dict]) -> None:
+        """Area objects in their colours: a filled one half see-through (it covers the map, APRS12c ch. 11), an open
+        one its outline; a line's corridor faint either side. The one being made (a preview) dashed."""
+        key = (tuple((e["call"], e["latitude"], e["longitude"], tuple(sorted(e["area"].items()))) for e in entries),
+               repr(self._area_preview))
+        if key == self._area_key:
+            return
+        self._area_key = key
+        self._areas = entries
+        fills, lines = [], []
+        drawn = [(e["area"], e["latitude"], e["longitude"], False) for e in entries]
+        if self._area_preview:
+            drawn.append((*self._area_preview, True))
+        for d, lat, lon, preview in drawn:
+            a = area_mod.Area.from_dict(d)
+            if a is None:
+                continue
+            g = area_mod.geometry(a, lat, lon)
+            points = [fm.MapLatitudeLongitude(p[0], p[1]) for p in g["points"]]
+            if g["corridor"]:
+                fills.append(fm.PolygonMarker(
+                    coordinates=[fm.MapLatitudeLongitude(p[0], p[1]) for p in g["corridor"]],
+                    color=ft.Colors.with_opacity(0.2, g["color"]), border_stroke_width=1,
+                    border_color=ft.Colors.with_opacity(0.5, g["color"])))
+            if g["closed"]:
+                if g["filled"]:
+                    fills.append(fm.PolygonMarker(coordinates=points, color=ft.Colors.with_opacity(0.45, g["color"]),
+                                                  border_stroke_width=0))
+                points = points + points[:1]
+            lines.append(fm.PolylineMarker(
+                coordinates=points, color=g["color"], stroke_width=3,
+                border_color=ft.Colors.with_opacity(0.5, "#ffffff" if g["color"] in DARK_AREA else "#000000"),
+                border_stroke_width=1,
+                stroke_pattern=fm.DashedStrokePattern(segments=[12, 6]) if preview else fm.SolidStrokePattern()))
+        self.area_fill.polygons = fills
+        self.area_lines.polylines = lines
+
+    async def preview_object(self, e: dict) -> None:
+        """One of ours before it is sent (My APRS objects › Preview on map): drawn as others will see it – its
+        symbol and tag, with an amber ring round it, and an area's shape dashed – and the map moved round it."""
+        lat, lon = e["latitude"], e["longitude"]
+        ring = fm.Marker(coordinates=fm.MapLatitudeLongitude(lat, lon), width=FLASH_PX,
+                         height=FLASH_PX + 2 * DISC_ABOVE_PX,
+                         content=ft.Column([ft.Container(width=FLASH_PX, height=FLASH_PX, border_radius=FLASH_PX / 2,
+                                                         border=ft.Border.all(3, PREVIEW_COLOR),
+                                                         bgcolor=ft.Colors.with_opacity(0.15, PREVIEW_COLOR))],
+                                           alignment=ft.MainAxisAlignment.START, spacing=0))
+        icon = self._icon(e.get("symbol_table"), e.get("symbol"))
+        self.preview_marks.markers = [ring, self._marker(lat, lon, e["call"], icon, station_color(self.app, e),
+                                                         bold=True, freq=objects_ui.tag_line(self.app, e))]
+        self.preview_area(e.get("area"), lat, lon)
+        if e.get("area"):
+            await self.fit_area(e["area"], lat, lon)
+        else:
+            await self.centre(lat, lon, max(self.base.zoom, 13))
+        self.app.update_shown()
+
+    def preview_object_off(self) -> None:
+        if self.preview_marks.markers or self._area_preview:
+            self.preview_marks.markers = []
+            self.preview_area(None)
+
+    def preview_area(self, area: dict | None, lat: float = 0.0, lon: float = 0.0) -> None:
+        """An area object being made, drawn dashed until it is sent (None: no more)."""
+        self._area_preview = (dict(area), lat, lon) if area else None
+        self._draw_areas(self._areas)
+        with contextlib.suppress(Exception):
+            self.map.update()
+
+    async def fit_area(self, area: dict, lat: float, lon: float) -> None:
+        """The map round an area (its preview)."""
+        a = area_mod.Area.from_dict(area)
+        if a is None:
+            return
+        g = area_mod.geometry(a, lat, lon)
+        await self._fit_points(list(g["corridor"] or []) + list(g["points"]) + [(lat, lon)])
+
+    def _area_at(self, lat: float, lon: float) -> list[tuple[float, dict]]:
+        """The area objects the place is in (or a tap near a line): (their size, the entry)."""
+        zoom = self._view_at[2] if getattr(self, "_view_at", None) else self._zoom
+        tolerance = 14 * 360 / (256 * 2 ** zoom)  # some 14 pixels
+        hits = []
+        for e in self._areas:
+            a = area_mod.Area.from_dict(e.get("area"))
+            if a and area_mod.contains(a, e["latitude"], e["longitude"], lat, lon, tolerance):
+                hits.append((a.dlat * a.dlon or 1e-9, {"area_of": e}))
+        return hits
+
+    def _show_area(self, e: dict) -> None:
+        """An area object: its name, shape, colour and size, whose it is, its comment."""
+        t = self.t
+        a = area_mod.Area.from_dict(e["area"])
+        if a is None:
+            return
+        lines = [ft.Text(objects_ui.area_text(t, a, e["latitude"]), weight=ft.FontWeight.BOLD)]
+        if e.get("comment"):
+            lines.append(ft.Text(e["comment"], selectable=True))
+        if e.get("object_of"):
+            lines.append(ft.Text(t("wx_shape_from", call=e["object_of"], ago=clock(e["last_heard"])), size=12,
+                                 color=ft.Colors.ON_SURFACE_VARIANT))
+
+        def station(_e) -> None:
+            self.app.pop_dialog()
+            self.app.show_station(e["call"])
+        self.app.show_dialog(ft.AlertDialog(
+            title=ft.Row([ft.Icon(objects_ui.AREA_ICONS.get(a.shape, ft.Icons.CROP_SQUARE), color=a.hex),
+                          ft.Text(e["call"])], spacing=8),
+            content=ft.Column(lines, tight=True, spacing=6, width=420),
+            actions=[ft.TextButton(t("wx_shape_station"), on_click=station),
+                     ft.TextButton(t("close"), on_click=lambda _e: self.app.pop_dialog())]))
+
     def _shape_at(self, lat: float, lon: float) -> dict | None:
         """The smallest drawn area the place is in (warnings overlap: the most local one). An object's entry, or
         a weather service alert as {"alert": its board entry}."""
@@ -1787,6 +1915,7 @@ class MapView(View):
             for code in a["alert"]["areas"]:
                 hits += [(size(ring), {"alert": a}) for ring in self.engine.nws_areas.rings(code)
                          if multiline.contains(ring, lat, lon)]
+        hits += self._area_at(lat, lon)
         return min(hits, key=lambda hit: hit[0])[1] if hits else None
 
     def _show_alert(self, e: dict) -> None:
@@ -1855,7 +1984,12 @@ class MapView(View):
                 return
             hit = self._shape_at(e.coordinates.latitude, (e.coordinates.longitude + 180) % 360 - 180)
             if hit:
-                self._show_alert(hit["alert"]) if "alert" in hit else self._show_shape(hit)
+                if "alert" in hit:
+                    self._show_alert(hit["alert"])
+                elif "area_of" in hit:
+                    self._show_area(hit["area_of"])
+                else:
+                    self._show_shape(hit)
             return
         lon = (e.coordinates.longitude + 180) % 360 - 180
         self._measure = [self._measure[0], (e.coordinates.latitude, lon)]

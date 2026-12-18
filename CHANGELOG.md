@@ -42,6 +42,19 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 - Help: why the radio may not transmit although packets go out (the radio's own KISS or data settings).
 - app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
   how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
+- **Area objects** (APRS 1.2, chapter 11): circles, ellipses, boxes, triangles (open or filled) and lines with a
+  corridor, in the 16 colours of the specification. Received ones are drawn on the map and a tap shows what they
+  are; they go when killed or too old. *My APRS objects* can make one: pick the shape, colour, fill and size, and
+  see it on the map before sending.
+- **A preview of a new object**, any object: *How others will see it* in the dialog shows its symbol, name and
+  tag as other maps will, and *Preview on map* draws it there (an amber ring) before anything is sent. The
+  button is never greyed out: with something missing, a tap says what.
+- Under an area's sizes, *sent as*: the spec sends a size in steps (0.5 mi goes as 0.41 mi), a corridor in whole
+  miles.
+- The object dialog scrolls on a phone and with the keyboard up; it no longer runs under Cancel and Send.
+- The object dialog fits its fields: no empty band under them on a tall window, the frequency, tone and offset
+  labels on one line, the templates' button inside the dialog. *My APRS objects* is only as tall as its list.
+- **Items** (`)NAME!…`) are read too: aprslib skipped them, so they never reached the map.
 - **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
   internet connections, saves everything and ends the app, its notification and its place in the recent apps.
 

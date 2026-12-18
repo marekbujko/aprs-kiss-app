@@ -133,6 +133,10 @@ aprs.fi show it on its own, not as your station.
 - **A new object**: long-press the map › *Place an APRS object here*. A name (up to 9 characters), an icon (the same picker as for your
   station, with the search and overlays), a comment;
   for a repeater the frequency, tone (CTCSS) and offset in the standard form `145.600MHz T088 -060`.
+- **Before sending**: *How others will see it* at the bottom of the dialog shows its symbol, name and tag as
+  other maps will (read back from the very packet that goes out), and the packet itself. *Preview on map* draws it
+  on the map with an amber ring – an area's shape dashed – without sending anything; *Back to the object* returns
+  to the dialog with everything as you left it.
 - **How and how often**: by radio, over the internet or both; at once, again after 1 and 5 minutes, then every
   10 minutes to 2 hours (an internet-only object can go every 5 minutes).
 - **Valid from – until**: an object can start on a given day and end by itself (the calendar follows your country:
@@ -147,6 +151,17 @@ aprs.fi show it on its own, not as your station.
   weather station with its wind, temperature, rain, humidity and pressure. A file not updated for 30 minutes is not
   sent (the station program has stopped); the dialog shows what the file says now. Every 10 minutes or more by
   radio is plenty.
+- **Area objects** (APRS 1.2, chapter 11): tick *Area object* in the object's dialog to send a shape instead of a
+  point – a circle, ellipse, box or triangle, open or filled, or a line (drawn down and right or down and left) with
+  an optional corridor either side, in one of 8 colours, bright or dark. Give its size in your distance unit; the
+  position is the centre of a circle or ellipse, the lower right corner of a box or triangle, the lower end of a
+  line. *Preview on map* draws it dashed before anything is sent. A size goes out in steps (small ones fine, large
+  ones coarse: 0.5 mi goes as 0.41 mi, 1 mi as 1.15 mi), a corridor in whole miles; under each size, *sent as* is
+  what others will draw.
+  The size is sent rounded (two digits), most closely for small areas; the largest is some 700 km. Use filled shapes
+  sparingly: they cover the map under them.
+- **Areas from others** are drawn on the map in their colours (a filled one half see-through); a tap inside one, or
+  on a line, shows its name, shape, size and owner. They leave the map like other objects: when killed or too old.
 - Other programs can manage the objects through the **API** (*Settings › API for other programs*).
 
 ## Messages
