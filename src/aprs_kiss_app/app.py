@@ -28,7 +28,7 @@ from . import android_notify, ble_flet, charts, desktop_notify, nav_ui
 from aprs_kiss_core import connection, diskguard, startmode, trails
 from aprs_kiss_core.config import SESSION_ONLY, VERSION, VERSION_LABEL, Config, data_dir, load_config, save_config
 
-from . import theme, titlebar
+from . import theme, titlebar, window_place
 from aprs_kiss_core.engine import Engine, TransmitRefused
 
 from .about import show_about
@@ -81,6 +81,7 @@ THEME_EVERY = 6  # ticks: the desktop theme is looked at every 30 s
 
 _LIVE_APPS: "weakref.WeakSet[App]" = weakref.WeakSet()
 _STARTED: list[bool] = []
+_WINDOW_RESTORED: list[bool] = []  # the window put back where it was: once per run (not again after a restore)
 _DISK_LOW: list[float] = []  # when writing by itself paused for a nearly full disk (diskguard.on_low)
 diskguard.on_low = lambda _path: _DISK_LOW.append(time.time())  # the start mode is applied once per run (not again for a new window or after a restore)
 _LAST_SCREEN: list[str] = []  # the screen on show, for a new session in the same process (Android restarts)  # the app's sessions still running (normally one)
@@ -164,6 +165,7 @@ class App:
         page.on_close = self._on_page_close  # web and mobile: the session ended
         page.window.min_width = 640
         page.window.min_height = 480
+        self._restore_window()
         page.on_resize = self._on_resize
         page.on_app_lifecycle_state_change = self._lifecycle  # phones: in the background or back
 
@@ -248,7 +250,70 @@ class App:
         if not self.mobile:
             page.run_task(backup_ui.daily, self)
 
+    # ─── the window's place (a computer): saved on moves, set again at the next start ─────
+
+    _win_saved: dict | None = None  # what window.json holds (None: nothing yet, or not a computer's window)
+    _win_save_handle: asyncio.TimerHandle | None = None
+    _win_max = False  # from the window's events: its own values say so only a moment later
+    _win_min = False
+    _win_full = False
+
+    def _desktop_window(self) -> bool:
+        """A window of its own on a computer (not a phone, a browser or the station server's sessions)."""
+        return (not self.page.web and not shared.engine()
+                and self.page.platform in (ft.PagePlatform.MACOS, ft.PagePlatform.WINDOWS, ft.PagePlatform.LINUX))
+
+    def _restore_window(self) -> None:
+        """At the start, before the screens are built: the window where it was the last time (once per run)."""
+        if not self._desktop_window():
+            return
+        self._win_saved = window_place.load(self.folder) or {}
+        if _WINDOW_RESTORED:
+            return
+        _WINDOW_RESTORED.append(True)
+        place = window_place.restore(self._win_saved, window_place.screens())
+        win = self.page.window
+        for key in ("width", "height", "left", "top"):
+            if key in place:
+                setattr(win, key, place[key])
+        if place:
+            self.page.update()
+        if place.get("maximized"):  # after the normal size is set: un-maximizing goes back to it
+            win.maximized = self._win_max = True
+            self.page.update()
+
+    def _window_changed(self, kind: ft.WindowEventType) -> None:
+        if self._win_saved is None:
+            return
+        E = ft.WindowEventType
+        if kind in (E.MAXIMIZE, E.UNMAXIMIZE):
+            self._win_max = kind == E.MAXIMIZE
+        elif kind in (E.MINIMIZE, E.RESTORE):
+            self._win_min = kind == E.MINIMIZE
+        elif kind in (E.ENTER_FULL_SCREEN, E.LEAVE_FULL_SCREEN):
+            self._win_full = kind == E.ENTER_FULL_SCREEN
+        elif kind not in (E.MOVED, E.RESIZED):
+            return
+        if self._win_save_handle:
+            self._win_save_handle.cancel()
+        self._win_save_handle = asyncio.get_running_loop().call_later(window_place.SAVE_DELAY, self._save_window)
+
+    def _save_window(self) -> None:
+        """The window's place written (moves and resizes come in bursts: a moment after the last one)."""
+        self._win_save_handle = None
+        if self._win_saved is None:
+            return
+        win = self.page.window
+        data = window_place.snapshot(self._win_saved or None, left=win.left, top=win.top, width=win.width,
+                                     height=win.height, maximized=self._win_max,
+                                     minimized=self._win_min or bool(win.minimized),
+                                     full_screen=self._win_full or bool(win.full_screen))
+        if data is not None and data != self._win_saved:
+            self._win_saved = data
+            window_place.save(self.folder, data)
+
     async def _on_window_event(self, e: ft.WindowEvent) -> None:
+        self._window_changed(e.type)
         if e.type == ft.WindowEventType.CLOSE:
             self._confirm_quit()
         elif e.type in (ft.WindowEventType.BLUR, ft.WindowEventType.MINIMIZE, ft.WindowEventType.HIDE):
@@ -303,6 +368,9 @@ class App:
                 android_notify.finish_app()
             self.exit_now()
             return
+        if getattr(self, "_win_save_handle", None):  # a move just before: written before the window goes
+            self._win_save_handle.cancel()
+            self._save_window()
         await self.shutdown()
         self.exit_soon()
         await self.page.window.destroy()
