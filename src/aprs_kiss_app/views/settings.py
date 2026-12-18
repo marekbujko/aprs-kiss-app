@@ -8,6 +8,7 @@ import inspect
 import logging
 import os
 import sys
+import threading
 import time
 import unicodedata
 from pathlib import Path
@@ -315,8 +316,17 @@ class SettingsView(View):
                     ft.TextButton(t("dw_get"), icon=ft.Icons.OPEN_IN_NEW, url="https://github.com/wb2osz/direwolf")],
                    wrap=True),
         ], spacing=10, visible=False)
-        self.serial_row = ft.Row([self.device, ft.IconButton(ft.Icons.REFRESH, tooltip=t("refresh_ports"),
-                                                             on_click=self._refresh_ports), self.baudrate])
+        self.refresh_btn = ft.IconButton(ft.Icons.REFRESH, tooltip=t("refresh_ports"), on_click=self._refresh_ports)
+        # a Bluetooth LE scan takes seconds: a ring in the button's place and the list locked meanwhile, so a list
+        # opened during the scan isn't closed under the finger when the devices come in
+        self.scan_ring = ft.Container(ft.ProgressRing(width=20, height=20, stroke_width=2.5),
+                                      padding=ft.Padding.symmetric(horizontal=14), visible=False)
+        self._ble_scanning = False
+        self.serial_row = ft.Row([self.device, self.refresh_btn, self.scan_ring, self.baudrate],
+                                 vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        # Bluetooth LE: only what looks like a TNC is listed; the rest (a watch, earbuds, a phone) on request
+        self.ble_show_all = ft.Switch(label=t("ble_show_all"), value=ble.show_all, visible=False,
+                                      on_change=self._ble_show_all_changed)
         self.txdelay = ft.TextField(label=t("txdelay"), value=str(c.txdelay_ms or 0), width=320, input_filter=num, keyboard_type=ft.KeyboardType.NUMBER)
         # An older hardware TNC (MFJ, AEA, Kantronics) wakes up in its command mode: its commands into KISS
         self.tnc_init = ft.TextField(label=t("tnc_init"), value=c.tnc_init, multiline=True, min_lines=1, max_lines=4,
@@ -355,16 +365,17 @@ class SettingsView(View):
         self.radio_freq = ft.TextField(label=t("radio_freq"), value="144.800", width=150, dense=True,
                                        keyboard_type=ft.KeyboardType.NUMBER, suffix=ft.Text("MHz"),
                                        input_filter=ft.InputFilter(r"^[0-9]*[.,]?[0-9]*$"))
-        # Use a TNC (off: "None", issue #10), how the link is now, and connect / disconnect from here (issue #9)
-        self.tnc_enabled = ft.Switch(label=t("tnc_enabled"), value=c.tnc_enabled, on_change=self._tnc_enabled_changed)
+        # Use a TNC (off: "None", issue #10): on waits for Save (or Save and connect), off disconnects at once (issue #9);
+        # under it how the link is now
+        self.tnc_enabled = ft.Switch(label=t("tnc_enabled"), value=c.tnc_enabled, on_change=self._tnc_toggled)
         self.tnc_state = ft.Text(size=13, selectable=True, expand=True)  # an error in full, wrapped, to copy
         self.tnc_state_icon = ft.Icon(ft.Icons.CIRCLE, size=12)
         self.tnc_connect_btn = ft.FilledButton(t("tnc_connect"), icon=ft.Icons.LINK, on_click=self._tnc_connect)
-        self.tnc_disconnect_btn = ft.OutlinedButton(t("tnc_disconnect"), icon=ft.Icons.LINK_OFF,
-                                                    on_click=self._tnc_disconnect)
+        self.tnc_details_btn = ft.TextButton(t("tnc_details"), icon=ft.Icons.INFO_OUTLINE, on_click=self._tnc_details)
         self.tnc_box = ft.Column([
             ft.Row([self.tnc_state_icon, self.tnc_state], spacing=8, vertical_alignment=ft.CrossAxisAlignment.START),
-            ft.Row([self.tnc_connect_btn, self.tnc_disconnect_btn], wrap=True, spacing=8, run_spacing=6),
+            ft.Row([self.tnc_connect_btn, self.tnc_details_btn], wrap=True, spacing=8,
+                   run_spacing=6),
         ], spacing=6, tight=True)
         self.tune_btn = ft.FilledTonalButton(t("radio_freq_set"), icon=ft.Icons.TUNE, on_click=self._radio_freq_set)
         self.radio_freq_row = ft.Column([
@@ -728,7 +739,7 @@ class SettingsView(View):
                                 self.trk_accurate, self.trk_accurate_hint,
                                 self.offer_tracker, self.offer_tracker_off),
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
-                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
+                tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.ble_show_all, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
                 _section(t("aprsis"), ft.Icons.PUBLIC, self.aprsis, self.licence_box, self.is_fields, self.is_state),
                 _section(t("digi"), ft.Icons.REPEAT, self.digi_mode, self.digi_hops, self.digi_viscous, self.digi_aliases,
                          self.digi_hint,
@@ -1099,20 +1110,41 @@ class SettingsView(View):
             self.app.toast(self.t("bt_none" if self.connection.value == "bt" else "no_ports"))
         self.app.update_shown()
 
+    def _ble_scan_shown(self, scanning: bool) -> None:
+        self._ble_scanning = scanning
+        self.device.disabled = scanning
+        self.device.label = self.t("ble_scanning") if scanning else self.t("ble_device")
+        self.refresh_btn.visible = not scanning
+        self.scan_ring.visible = scanning
+
     async def _scan_ble(self) -> None:
         """Bluetooth LE devices around (a few seconds), those offering KISS first."""
-        self.app.toast(self.t("ble_scanning"))
+        if self._ble_scanning:  # the refresh button and switching to Bluetooth LE both scan: once is enough
+            return
+        self._ble_scan_shown(True)
+        self.app.update_shown()
         try:
             found = await ble.scan()
         except Exception as err:  # noqa: BLE001 - Bluetooth off, not allowed …
+            self._ble_scan_shown(False)
+            self.app.update_shown()
             self.app.toast(str(err) or type(err).__name__)
             return
+        self._ble_scan_shown(False)
         current = self.device.value or ""
         self.device.options = self._port_options(current)
-        if not found:
+        if not found and ble.hidden():  # devices around, none of them like a TNC
+            self.app.toast(self.t("ble_none_likely", n=ble.hidden()))
+        elif not found:
             self.app.toast(self.t("ble_none"))
         elif not current or current not in found:
             self.device.value = found[0]  # the nearest one offering KISS (or the first one seen)
+        self.app.update_shown()
+
+    def _ble_show_all_changed(self, _e=None) -> None:
+        """The last scan's list again, with or without the devices that look like no TNC (no new scan)."""
+        ble.set_show_all(bool(self.ble_show_all.value))
+        self.device.options = self._port_options(self.device.value or "")
         self.app.update_shown()
 
     async def _save_tak_iconset(self, _e=None) -> None:
@@ -1155,6 +1187,10 @@ class SettingsView(View):
         self.tcp_row.visible = not serial and kind != "direwolf"
         self.serial_row.visible = serial
         self.baudrate.visible = kind not in ("bt", "ble")  # a Bluetooth link has no line speed
+        self.ble_show_all.visible = kind == "ble"
+        # a serial port may be typed (/dev/ttyUSB0, a by-id path, COM12); Bluetooth and USB devices are only picked
+        # from the list, never edited
+        self.device.editable = kind == "serial"
         self.baud_note.visible = kind == "serial" and bool(suggested_baud(self.device.value or ""))
         self.init_box.visible = kind in ("serial", "usb")  # older hardware TNCs hang on a cable
         self.pi_box.visible = kind == "serial" and pirecover.is_raspberry()
@@ -1179,11 +1215,14 @@ class SettingsView(View):
             text, color = self.t("connected"), ft.Colors.GREEN
         else:
             err = self.t.error(st.get("tnc_error")) if st.get("tnc_error") else ""
-            text, color = self.t("tnc_connecting") + (f" – {err}" if err else ""), ft.Colors.ORANGE
+            again = self.t("tnc_retry_in", s=st["tnc_retry_in"]) if st.get("tnc_retry_in") is not None else ""
+            text = self.t("tnc_connecting") + (f" – {err}" if err else "") + (f" · {again}" if again else "")
+            color = ft.Colors.ORANGE
         self.tnc_state.value = f"{self.t('tnc_state')}: {text}"
         self.tnc_state_icon.color = color
-        self.tnc_disconnect_btn.visible = not off
-        self.tnc_connect_btn.content = self.t("tnc_connect" if off or not connected else "tnc_reconnect")
+        # with the switch on, the button saves and connects (or applies changed settings); off, only the switch shows
+        self.tnc_connect_btn.visible = bool(self.tnc_enabled.value)
+        self.tnc_connect_btn.content = self.t("tnc_reconnect" if connected else "tnc_connect")
         # tuning needs the radio there: only with the TNC connected (it failed with "not connected" before)
         self.tune_btn.disabled = not connected
         self.tune_btn.tooltip = None if connected else self.t("radio_freq_need_tnc")
@@ -1195,16 +1234,80 @@ class SettingsView(View):
         if update:
             self.app.update_shown()
 
+    def _tnc_details(self, _e=None) -> None:
+        """The link in plain lines to copy into a bug report; on Android with a classic Bluetooth TNC also what the
+        phone knows about the device, and a receive-only scan of its RFCOMM channels."""
+        conf = self.engine.config
+        bt = self.app.android and conf.connection == "bt"
+
+        def lines() -> list[str]:
+            out = self.engine.connection.diagnostics()
+            if bt:
+                out += android_bt.device_info(conf.device)
+            return out
+
+        text = ft.Text("\n".join(lines()), selectable=True, size=12, font_family="monospace")
+        logging.getLogger(__name__).info("TNC link details:\n%s", text.value)  # in app.log too (About › Copy log)
+        stop = threading.Event()
+        scan_btn = ft.TextButton(self.t("bt_scan"), icon=ft.Icons.RADAR, visible=bt)
+
+        async def copy(_e) -> None:
+            await ft.Clipboard().set(text.value or "")
+            self.app.toast(self.t("copied"))
+
+        def close(_e) -> None:
+            stop.set()
+            self.app.pop_dialog()
+
+        async def scan(_e) -> None:
+            scan_btn.disabled = True
+            text.value += "\n\n" + self.t("bt_scan_running")
+            self.app.update_shown()
+            conn = self.engine.connection
+            await conn.stop()  # one RFCOMM link at a time: the TNC's gives way to the scan
+            loop = asyncio.get_running_loop()
+
+            def progress(channel: int) -> None:
+                def show() -> None:
+                    text.value += f"\nch {channel}…"
+                    self.app.update_shown()
+                loop.call_soon_threadsafe(show)
+
+            try:
+                found = await asyncio.to_thread(android_bt.scan_channels, conf.device, progress, stop)
+                text.value += "\n" + "\n".join(found)
+            except Exception as err:  # noqa: BLE001 - said in the dialog
+                text.value += f"\nScan failed: {err}"
+            finally:
+                if conf.tnc_enabled:
+                    await conn.start()  # the TNC connects again by itself
+                scan_btn.disabled = False
+                self.app.update_shown()
+
+        scan_btn.on_click = scan
+        self.app.show_dialog(ft.AlertDialog(
+            title=ft.Text(self.t("tnc_details")),
+            content=ft.Column([text, ft.Text(self.t("bt_scan_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT,
+                                             visible=bt)], tight=True, scroll=ft.ScrollMode.AUTO, width=520),
+            actions=[scan_btn, ft.TextButton(self.t("copy_text"), icon=ft.Icons.COPY, on_click=copy),
+                     ft.TextButton(self.t("close"), on_click=close)]))
+
     async def _tnc_connect(self, _e=None) -> None:
-        """Save (the whole form, as Save does) with the TNC on, and connect at once."""
+        """Save (the whole form, as Save does) with the TNC on, and connect again with the settings as they are."""
         await self._tnc_switch(True)
 
-    async def _tnc_disconnect(self, _e=None) -> None:
-        """No TNC from now on (until Connect), its settings kept."""
-        await self._tnc_switch(False)
+    def _tnc_toggled(self, _e=None) -> None:
+        """Use a TNC switched. On: its settings ready to edit, connected only by Save (or Save and connect) – a
+        half-set port isn't opened. Off: saved and disconnected at once (its settings kept, greyed)."""
+        if self.tnc_enabled.value:
+            self._tnc_enabled_changed(update=False)
+            self.tnc_connect_btn.visible = True
+            self.app.update_shown()
+            return
+        self.app.page.run_task(self._tnc_switch, False)
 
     async def _tnc_switch(self, on: bool) -> None:
-        """Connect / Disconnect: the switch set and the whole form saved. When the form cannot be saved (an
+        """Use a TNC on or off (or Save and connect): the switch set and the whole form saved. When the form cannot be saved (an
         invalid field elsewhere), the switch goes back to how it was and the reason is shown here – it is
         otherwise written only at the bottom of the settings, out of sight, and the TNC stayed as it was."""
         was = bool(self.tnc_enabled.value)

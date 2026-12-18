@@ -53,5 +53,21 @@ class TncSwitchTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(calls["toast"], [("invalid", True)])  # no text left by the form: the general one
 
 
+    def test_off_disconnects_at_once_on_waits_for_save(self):
+        v, calls = view(saves=True)
+        ran = []
+        v.app.page = types.SimpleNamespace(run_task=lambda fn, *args: ran.append((fn, args)))
+        v._tnc_switch = "switch"
+        v.tnc_connect_btn = types.SimpleNamespace(visible=False)
+        v.tnc_enabled.value = False
+        SettingsView._tnc_toggled(v)
+        self.assertEqual(ran, [("switch", (False,))])  # saved and disconnected, no extra button needed
+        v.tnc_enabled.value = True
+        SettingsView._tnc_toggled(v)
+        self.assertEqual(len(ran), 1)  # nothing saved or connected yet
+        self.assertTrue(v.tnc_connect_btn.visible)  # Save and connect offered
+        self.assertEqual(calls["shown"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -542,9 +542,14 @@ Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozorněn
 
 ## Nastavení › Připojení k TNC
 
-- **Používat TNC**: vypnuté = žádné TNC (třeba jen APRS-IS), nastavení se přitom neztratí. Pod přepínačem je **stav**
-  (připojeno, připojuji… s důvodem, vypnuto) a tlačítka **Uložit a připojit** (uloží nastavení a hned se připojí) a
-  **Odpojit**. *Naladit* jde jen s připojeným TNC.
+- **Používat TNC**: po zapnutí jde nastavení TNC upravit a **Uložit a připojit** (nebo Uložit) ho připojí; vypnutím se
+  hned odpojí (třeba jen APRS-IS), nastavení se přitom neztratí. Pod přepínačem je **stav** (připojeno, připojuji…
+  s důvodem, vypnuto); s připojeným TNC tlačítko zní **Uložit a připojit znovu**, pro změněné nastavení. *Naladit* jde jen s připojeným TNC.
+- **Podrobnosti spojení**: spojení v řádcích ke zkopírování do hlášení chyby – co to je (port, rychlost, Bluetooth),
+  jak dlouho trvá, kolik bajtů a KISS rámců přišlo a kdy naposledy, poslední chyba a další pokus. Zapíšou se i do
+  app.log (*O aplikaci › Kopírovat log*). Na Androidu s klasickým Bluetooth TNC navíc to, co telefon o zařízení ví
+  (párování, typ, služby), a **Prohledat kanály**: zkusí se každý sériový Bluetooth kanál rádia a jen se poslouchá –
+  nic se neodesílá –, spojení s TNC se mezitím přeruší; kanál, který se otevře a přinese bajty, bývá KISS TNC.
 - **KISS přes TCP**: Direwolf, síťový most, Wi-Fi TNC – adresa a port. Na počítači tlačítko **Data2G (KV)** vyplní
   127.0.0.1:8100 a **VARA FM (KISS)** vyplní port KISS programu VARA FM (APRS a packet chat přes VARA FM).
 - **Sériový port (USB)**: vyber port a rychlost; *Hledat sériové porty* obnoví seznam. Na Windows smí port mít
@@ -561,7 +566,8 @@ Upozornění na výstrahy a stanice před tebou jsou v Nastavení › Upozorněn
   žádné APRS, APRS-IS, maják, digipeater; obrazovka i displej Pi ukazují jen **KISS TNC SERVER** s připojenými
   programy a rámci, které prošly, dokud se nepřepne zpět.
 - **TNC na USB (OTG kabel)** na telefonu, **Bluetooth** (spárované TNC, sériový profil) a **Bluetooth LE** (KISS přes
-  BLE, najde se hledáním). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
+  BLE, najde se hledáním; ukážou se jen zařízení, která vypadají jako TNC – *Ukázat všechna zařízení* přidá hodinky,
+  sluchátka, telefony). Také **LoRa APRS trackery** s firmwarem CA2RXU a jiná zařízení s Nordic UART (BLE) – v režimu
   KISS i textovém (TNC2), aplikace to pozná sama.
 - **Zvukový modem (Direwolf)** na počítači: zvuková karta a PTT (VOX, CM108, sériový port); aplikace Direwolf nastaví a
   spustí. *Log Direwolfu* ukáže jeho výstup.
@@ -790,6 +796,10 @@ bezobslužné stanice na starém PC nebo na Raspberry Pi.
 - **TNC nesvítí zeleně**: zkontroluj port a rychlost, kabel, zda TNC běží v režimu KISS. Na Windows smí COM port
   mít otevřený jen jeden program (zavři např. HT Commander); u Bluetooth použij **odchozí** COM port, nebo rovnou
   Bluetooth LE.
+- **TNC svítí, pakety odcházejí, ale rádio nikdy nevysílá**: aplikace paket předá TNC; jestli rádio začne vysílat,
+  je věc rádia a aplikace to nevidí. U rádií s vestavěným TNC (Icom, Kenwood, Yaesu…) se KISS přes Bluetooth nebo
+  USB obvykle musí nastavit v menu rádia – jeho datový nebo KISS režim, pásmo či kanál, na kterém vysílá – viz návod
+  k rádiu. Že paket odešel, potvrdí digipeater, který tě zopakuje, nebo aprs.fi, kde se paket objeví.
 - **TNC svítí, ale nic nepřichází**: rádio na správném kmitočtu (144.800 v Evropě, 144.390 v Severní Americe), otevřený squelch, hlasitost
   a nastavení KISS v rádiu.
 - **IS „neověřeno“**: špatný passcode – nech pole prázdné, spočítá se ze značky.

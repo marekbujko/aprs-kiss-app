@@ -6,6 +6,42 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 
 ## Unreleased
 
+- **Bluetooth serial ports on a Mac** (`/dev/cu.ICOMBTID-5200` and the like, #6): when the radio isn't there the
+  app now waits longer and longer between tries (up to a minute) instead of paging it every 3 seconds. A link that
+  drops right after opening backs off the same way instead of being reopened every 2 seconds.
+- **"Data arrives, but no KISS frames"**: a serial TNC that sends bytes for 30 s without one KISS frame gets a note
+  on what usually helps (the speed, the radio's KISS mode, another program on the port).
+- **Serial ports open exclusively** on macOS and Linux: a second program on the same port is reported ("in use by
+  another program") instead of the two silently stealing each other's bytes. A port that does not open within
+  20 s is given up and tried again later.
+- **Not connected: why, and when the next try comes**: the TNC status (its tooltip, a tap on a phone, *Settings ›
+  TNC*) adds "again in 16 s" to the reason; "in use by another program" and "did not open within 20 s" are
+  translated.
+- **Bluetooth switched off** is waited out: the app looks every 5 seconds and connects soon after Bluetooth is back,
+  instead of backing off to a minute.
+- **Android, classic Bluetooth**: when neither serial-port socket connects, RFCOMM channel 1 is tried directly (for
+  radios with a missing or wrong service record); a dropped link keeps Android's reason in app.log.
+- **Bluetooth LE**: every step (finding the services, the MTU, notifications, each write) has its own time limit, so
+  a radio that stops answering fails fast; a device without the KISS service lists the services it has; a dropped
+  link logs the platform's reason with its code (Android's GATT status, Apple's CBError).
+- **Bluetooth LE device list**: only what looks like a TNC – a device offering KISS (or a BLE UART), a Benshi radio, a
+  TNC's name – is listed; watches, earbuds and phones (Apple's devices always) are left out. *Show all devices* lists
+  the rest without a new scan. app.log says what each TNC found advertises.
+- **Picking a Bluetooth LE device is smoother**: while the scan runs (a few seconds) the list is locked and a ring
+  turns where the refresh button was, instead of a message on top and a list that closed by itself when the devices
+  came in.
+- The Bluetooth, Bluetooth LE and USB device lists can only be picked from, no longer typed into (a serial port can
+  still be typed).
+- *Settings › TNC*: switching **Use a TNC** off disconnects at once, so the Disconnect button (which stayed even with
+  the TNC off) is gone. Switched on, the TNC connects only with Save or *Save and connect*, shown as soon as the
+  switch is on; *Save and reconnect* applies changed settings.
+- **Link details** in *Settings › TNC*: the connection in plain lines to copy into a bug report (what it is, how long
+  it has been up, bytes and KISS frames, the last error and the next try), also written to app.log. On Android with a
+  classic Bluetooth TNC also the phone's view of the device and **Scan channels**, which tries every Bluetooth serial
+  channel of the radio and only listens – nothing is ever sent.
+- Help: why the radio may not transmit although packets go out (the radio's own KISS or data settings).
+- app.log says what the TNC connection is ("serial /dev/cu.…, 9600 Bd, Bluetooth"), how long a lost link lasted and
+  how many bytes and KISS frames came, and each new reason a TNC is unreachable once.
 - **Quit on Android** too: at the bottom of the menu, as on an iPhone. It asks first, then closes the TNC, GPS and
   internet connections, saves everything and ends the app, its notification and its place in the recent apps.
 
