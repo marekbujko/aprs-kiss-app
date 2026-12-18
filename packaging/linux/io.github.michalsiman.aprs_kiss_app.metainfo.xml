@@ -115,6 +115,11 @@
   </requires>
 
   <releases>
+    <release version="2.14.0" date="2026-12-18" type="stable">
+      <description>
+        <p>Area objects (circles, boxes, lines…) received, drawn and sent, with a preview of any new object; an icon picker with search and overlays; sturdier Bluetooth and serial TNC links with link details; the packet terminal no longer answers into a node's burst of frames, and the TNC's persistence and slot time can be set; the window opens where it was; map trails keep their shape on a long drive; Quit on Android.</p>
+      </description>
+    </release>
     <release version="2.13.0" date="2026-12-15" type="stable">
       <description>
         <p>Station profiles with names and each its own way of sending and position; Settings in a new order with an Appearance block and a floating Save; routes shown, coloured and followed one by one; a Monitor search with filters; unverified stations (CWOP) can be hidden; the screen kept on while plugged in; trail colours and gpsd; the setup assistant run again, or everything erased to start over.</p>

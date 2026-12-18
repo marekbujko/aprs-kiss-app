@@ -554,9 +554,9 @@ class AreaFields:
         one = u.to_km(1) * 1000  # a new one: 1 km or 1 mi
         first, second = _shape_size(shape, lat, old) if old else (one, one)
         unit = u.unit
-        self.first = ft.TextField(value=self._dist(first), width=150, suffix=unit, on_change=self._changed,
+        self.first = ft.TextField(value=self._dist(first), width=200, suffix=unit, on_change=self._changed,
                                   keyboard_type=ft.KeyboardType.NUMBER)
-        self.second = ft.TextField(value=self._dist(second) if second else self._dist(first), width=150,
+        self.second = ft.TextField(value=self._dist(second) if second else self._dist(first), width=200,
                                    suffix=unit, on_change=self._changed, keyboard_type=ft.KeyboardType.NUMBER)
         self.corridor = ft.TextField(label=t("area_corridor"), width=200, suffix=unit, on_change=self._changed,
                                      keyboard_type=ft.KeyboardType.NUMBER, hint_text="0",

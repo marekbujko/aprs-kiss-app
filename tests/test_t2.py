@@ -70,8 +70,8 @@ class BurstTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([f.kind for f in self.sent], ["RR"])
 
 
-class AutomaticT2Test(unittest.TestCase):
-    def test_long_enough_for_another_frame_at_1200_bd(self):
+class AutomaticT2Test(unittest.IsolatedAsyncioTestCase):
+    async def test_long_enough_for_another_frame_at_1200_bd(self):
         s = session.Session(ME, NODE, [], None, lambda _t: None, lambda _s, _r: None)
         self.assertAlmostEqual(s.t2_seconds(0), session.T2 + 20 * 8 / 1200)
         self.assertAlmostEqual(s.t2_seconds(150), session.T2 + 170 * 8 / 1200)

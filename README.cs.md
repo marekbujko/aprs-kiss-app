@@ -29,7 +29,7 @@ Ověřená funkčnost i s ručkami **VGC VR-N76** a **AnyTone UV890**.
 > s vestavěným KISS TNC rádia – bez kabelu a bez dalšího TNC. **Aplikace rádio i naladí** –
 > stačí zadat frekvenci v *Nastavení › Připojení k TNC* a klepnout na *Naladit* (firmware 0.7.11 a novější).
 
-**Stav: verze 2.13, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.13) jednou za čas, mezi nimi **beta verze** pro
+**Stav: verze 2.14, aktivní vývoj.** Ostré verze (1.0 … 1.19, 2.0 … 2.14) jednou za čas, mezi nimi **beta verze** pro
 testery – zaškrtněte v Nastavení *Nabízet i beta verze* (viz [CHANGELOG](CHANGELOG.md), anglicky).
 Připravená pro **Linux**, **Windows** a **Android**; na **macOS**, **iPhonu** a **iPadu** ji každý den používá
 [William McKeehan](https://github.com/mckeehan) (viz [Platformy](#platformy)) – zprávy o našich hotových sestaveních pro macOS a iOS jsou pořád vítané.
@@ -38,6 +38,24 @@ Připravená pro **Linux**, **Windows** a **Android**; na **macOS**, **iPhonu** 
 a **AnyTone 890** přes Bluetooth; **Direwolf** přes TCP/IP z jiného počítače; **tracker** na Androidu v autě
 s Quanshengem na USB kabelu i samostatně přes internet (APRS-IS). **Budu moc rád za nové testery a zpětnou
 vazbu** – jakékoli rádio, TNC i platforma: napište [issue](https://github.com/michalsiman/aprs-kiss-app/issues).
+
+## Novinky ve 2.14
+
+<table><tr>
+<td width="50%" align="center"><a href="assets/cs/object-area.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/cs/object-area-light.png"><img src="assets/cs/object-area.png" alt="Plošné objekty"></picture></a><br><b>Plošné objekty a náhled</b></td>
+<td width="50%" align="center"><a href="assets/cs/object-new.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/cs/object-new-light.png"><img src="assets/cs/object-new.png" alt="Výběr ikon"></picture></a><br><b>Výběr ikon s překryvy</b></td>
+</tr></table>
+
+- **🔵 Plošné objekty** (APRS 1.2): kruhy, elipsy, obdélníky, trojúhelníky a čáry, prázdné i vyplněné, v 16
+  barvách – přijaté se kreslí na mapu a dají se poslat z dialogu objektu. **Každý nový objekt má náhled**: jak ho
+  uvidí ostatní, i na mapě, ještě než se cokoli odešle.
+- **🎨 Výběr ikon** pro vlastní stanici i objekty: hledání podle názvu nebo kódu, celá sada symbolů a **překryvy**.
+- **📶 Odolnější spojení s TNC**: Bluetooth (klasický i LE) a sériové porty to zkoušejí znovu s rozvahou, řeknou,
+  proč nejsou připojené a kdy přijde další pokus, a *Podrobnosti spojení* dají spojení v řádcích ke zkopírování.
+- **📟 Packet terminál už nevysílá do série rámců uzlu** – odpoví, až uzel skončí; nastavit jde i **persistence a
+  slot time** TNC.
+- **🪟 Okno se otevře tam, kde bylo**, **ocásky na mapě drží tvar i na dlouhé jízdě**, tracker na iPhonu nechává GPS
+  mezi majáky odpočívat a **Ukončit** je i na Androidu.
 
 ## Novinky ve 2.13
 

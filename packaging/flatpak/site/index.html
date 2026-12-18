@@ -98,7 +98,7 @@
   <nav>
     <a class="brand" href="./"><img src="icon.png" width="32" height="32" alt="">APRS &amp; Packet</a>
     <span class="spacer"></span>
-    <a class="link" href="#ota">2.13</a>
+    <a class="link" href="#ota">2.14</a>
     <a class="link" href="#features" data-t="nav_features">Features</a>
     <a class="link" href="#screens" data-t="nav_screens">Screenshots</a>
     <a class="link" href="#download" data-t="nav_download">Download</a>
@@ -133,7 +133,7 @@
         <a class="btn" href="https://github.com/michalsiman/aprs-kiss-app/blob/main/CHANGELOG.md" data-t="changes">What's new</a>
       </div>
       <div class="shots-hero duo">
-        <picture class="pc"><source media="(prefers-color-scheme: light)" srcset="RAW/settings-light.png"><img src="RAW/settings.png" alt="Settings in a new order"></picture>
+        <picture class="pc"><source media="(prefers-color-scheme: light)" srcset="RAW/object-area-light.png"><img src="RAW/object-area.png" alt="Area objects"></picture>
         <picture class="ph"><source media="(prefers-color-scheme: light)" srcset="RAW/phone-profiles-light.png"><img src="RAW/phone-profiles.png" alt="Station profiles"></picture>
       </div>
     </div>
@@ -222,8 +222,8 @@ const T = {
     authors: "Authors", authors_sub: "Made by radio amateurs for radio amateurs, free and open source.", a_author: "Author",
     a_coauthor: "Co-author", a_coauthor_apple: "Co-author · macOS, iPhone and iPad", nav_authors: "Authors", coauthors_short: "co-authors",
     a_claude: "Written together with Claude Code. Thanks to everyone who tests it, reports issues and sends ideas.",
-    new_badge: "New in 2.13", ota_h: "Station profiles and a Settings in a new order",
-    ota_p: "Home, Mobile, En Route – each profile sends its own way, from its own position, in its own format. Settings put what you set first at the top, with an Appearance block of their own and a Save that floats while something is changed.",
+    new_badge: "New in 2.14", ota_h: "Area objects, an icon picker and sturdier TNC links",
+    ota_p: "Circles, boxes, lines and other shapes on the map – received, drawn and sent, with a preview of every new object. An icon picker with search and overlays, Bluetooth and serial links that say why they are not connected, and a packet terminal that waits for a node's burst of frames to end.",
     news: "New lately", news_sub: "What came in 2.x – newest first.",
   },
   cs: {
@@ -244,8 +244,8 @@ const T = {
     authors: "Autoři", authors_sub: "Od radioamatérů pro radioamatéry, zdarma a s otevřeným kódem.", a_author: "Autor",
     a_coauthor: "Spoluautor", a_coauthor_apple: "Spoluautor · macOS, iPhone a iPad", nav_authors: "Autoři", coauthors_short: "spoluautoři",
     a_claude: "Psáno společně s Claude Code. Díky všem, kdo testují, hlásí chyby a posílají nápady.",
-    new_badge: "Novinka ve 2.13", ota_h: "Profily stanice a Nastavení v novém pořadí",
-    ota_p: "Doma, Auto, Na cestě – každý profil vysílá po svém, z vlastní polohy a ve vlastním formátu. Nastavení má nahoře to, co se nastavuje nejdřív, vlastní blok Vzhled a plovoucí Uložit, dokud je něco změněné.",
+    new_badge: "Novinka ve 2.14", ota_h: "Plošné objekty, výběr ikon a odolnější spojení s TNC",
+    ota_p: "Kruhy, obdélníky, čáry a další tvary na mapě – přijaté se kreslí, dají se poslat, a každý nový objekt má náhled. Výběr ikon s hledáním a překryvy, Bluetooth a sériová spojení, která řeknou, proč nejsou připojená, a packet terminál, který počká na konec série rámců uzlu.",
     news: "Novinky", news_sub: "Co přibylo ve 2.x – nejnovější první.",
   },
 };
@@ -302,20 +302,23 @@ const CARDS = {
 };
 
 const OTA = {
-  en: ["<b>👤 Station profiles</b> – names, as many as you like, the same SSID in several; each with its own beacon, tracker or SmartBeaconing, position and format (plain, compressed, Mic-E)",
-       "<b>⚙️ Settings in a new order</b> – an Appearance block, a floating Save, the setup assistant run again, or everything erased to start over",
-       "<b>🧭 Routes one by one</b> – show, hide, colour and follow each route of a GPX or KML file",
-       "<b>🔎 Monitor filters</b> – <i>source:</i>, <i>to:</i>, <i>path:</i>, <i>type:</i>, <i>object:</i>, <i>port:</i>; <i>Show packets</i> from a station's details",
-       "<b>🌈 And more</b> – trails in colour, gpsd, unverified stations (CWOP) hidden, the screen kept on while plugged in, BTECH UV-PRO pairing on iPhone and Mac"],
-  cs: ["<b>👤 Profily stanice</b> – názvy, kolik chcete, i se stejným SSID; každý s vlastním majákem, trackerem nebo SmartBeaconingem, polohou a formátem (obyčejný, komprimovaný, Mic-E)",
-       "<b>⚙️ Nastavení v novém pořadí</b> – blok Vzhled, plovoucí Uložit, průvodce spuštěný znovu, nebo vše smazat a začít znovu",
-       "<b>🧭 Trasy jednotlivě</b> – každou trasu ze souboru GPX nebo KML zobrazit, skrýt, obarvit a sledovat",
-       "<b>🔎 Filtry v Monitoru</b> – <i>source:</i>, <i>to:</i>, <i>path:</i>, <i>type:</i>, <i>object:</i>, <i>port:</i>; <i>Zobrazit pakety</i> z detailu stanice",
-       "<b>🌈 A další</b> – barevné ocásky, gpsd, skrytí neověřených stanic (CWOP), nezhasínání obrazovky při napájení, párování BTECH UV-PRO na iPhonu a Macu"],
+  en: ["<b>🔵 Area objects</b> – circles, ellipses, boxes, triangles and lines, open or filled, in 16 colours: received, drawn and sent",
+       "<b>👁️ A preview of every new object</b> – how others will see it, also on the map, before anything is sent",
+       "<b>🎨 An icon picker</b> – search by name or code, the whole symbol set and overlays, for your station and objects",
+       "<b>📶 Sturdier TNC links</b> – Bluetooth and serial ports retry calmly, say why they are not connected, and <i>Link details</i> for a report",
+       "<b>📟 And more</b> – the packet terminal waits for a node's burst to end, persistence and slot time, the window opens where it was, Quit on Android"],
+  cs: ["<b>🔵 Plošné objekty</b> – kruhy, elipsy, obdélníky, trojúhelníky a čáry, prázdné i vyplněné, v 16 barvách: přijaté, nakreslené i odeslané",
+       "<b>👁️ Náhled každého nového objektu</b> – jak ho uvidí ostatní, i na mapě, ještě než se cokoli odešle",
+       "<b>🎨 Výběr ikon</b> – hledání podle názvu nebo kódu, celá sada symbolů a překryvy, pro vlastní stanici i objekty",
+       "<b>📶 Odolnější spojení s TNC</b> – Bluetooth a sériové porty to zkoušejí s rozvahou, řeknou, proč nejsou připojené, a <i>Podrobnosti spojení</i> do hlášení",
+       "<b>📟 A další</b> – packet terminál počká na konec série rámců uzlu, persistence a slot time, okno se otevře tam, kde bylo, Ukončit na Androidu"],
 };
 
 const NEWS = {
   en: [
+    ["🔵","Area objects","Circles, boxes, lines and other shapes on the map – received, drawn and sent, with a preview."],
+    ["🎨","An icon picker","Search by name or code, the whole symbol set and overlays."],
+    ["📶","Sturdier TNC links","Bluetooth and serial ports say why they are not connected; Link details for a report."],
     ["👤","Station profiles","Names, as many as you like; each sends its own way, from its own position, in its own format."],
     ["⚙️","Settings in a new order","An Appearance block, a floating Save, the setup assistant again, or erase everything and start over."],
     ["🧭","Routes one by one","Show, hide, colour and follow each route of a GPX or KML file."],
@@ -341,6 +344,9 @@ const NEWS = {
     ["🌍","20 languages","Japanese, Chinese, Hindi and Vietnamese are new."],
   ],
   cs: [
+    ["🔵","Plošné objekty","Kruhy, obdélníky, čáry a další tvary na mapě – přijaté, nakreslené i odeslané, s náhledem."],
+    ["🎨","Výběr ikon","Hledání podle názvu nebo kódu, celá sada symbolů a překryvy."],
+    ["📶","Odolnější spojení s TNC","Bluetooth a sériové porty řeknou, proč nejsou připojené; Podrobnosti spojení do hlášení."],
     ["👤","Profily stanice","Názvy, kolik chcete; každý vysílá po svém, z vlastní polohy a ve vlastním formátu."],
     ["⚙️","Nastavení v novém pořadí","Blok Vzhled, plovoucí Uložit, průvodce znovu, nebo vše smazat a začít znovu."],
     ["🧭","Trasy jednotlivě","Každou trasu ze souboru GPX nebo KML zobrazit, skrýt, obarvit a sledovat."],

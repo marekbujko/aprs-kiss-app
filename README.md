@@ -29,7 +29,7 @@ Verified also with the **VGC VR-N76** and **AnyTone UV890** handhelds.
 > radio's built-in KISS TNC – no cable, no extra TNC. **The app tunes the radio** – type a
 > frequency in *Settings › TNC connection* and tap *Tune* (firmware 0.7.11 or newer).
 
-**Status: version 2.13, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.13) now and then; between them
+**Status: version 2.14, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.14) now and then; between them
 **beta versions** for testers – tick *Also offer beta versions* in Settings (see [CHANGELOG](CHANGELOG.md)).
 Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iPad** are used every day too, by
 [William McKeehan](https://github.com/mckeehan) (see [Platforms](#platforms)) – reports on our ready-made macOS and iOS builds are still welcome.
@@ -39,6 +39,24 @@ Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iP
 Android **tracker** in a car with a Quansheng on a USB cable, and on its own over the internet (APRS-IS).
 **New testers and feedback are very welcome** – any radio, any TNC, any platform: write an
 [issue](https://github.com/michalsiman/aprs-kiss-app/issues).
+
+## New in 2.14
+
+<table><tr>
+<td width="50%" align="center"><a href="assets/object-area.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/object-area-light.png"><img src="assets/object-area.png" alt="Area objects"></picture></a><br><b>Area objects and a preview</b></td>
+<td width="50%" align="center"><a href="assets/object-new.png"><picture><source media="(prefers-color-scheme: light)" srcset="assets/object-new-light.png"><img src="assets/object-new.png" alt="Icon picker"></picture></a><br><b>An icon picker with overlays</b></td>
+</tr></table>
+
+- **🔵 Area objects** (APRS 1.2): circles, ellipses, boxes, triangles and lines, open or filled, in 16 colours –
+  received and drawn on the map, and sent from the object dialog. **Every new object has a preview**: how others
+  will see it, also on the map, before anything is sent.
+- **🎨 An icon picker** for your station and objects: search by name or code, the whole symbol set and **overlays**.
+- **📶 Sturdier TNC links**: Bluetooth (classic and LE) and serial ports retry calmly, say why they are not
+  connected and when the next try comes, and *Link details* give the connection in lines to copy into a report.
+- **📟 The packet terminal no longer transmits into a node's burst of frames** – it answers once the node has
+  stopped; the TNC's **persistence and slot time** can be set.
+- **🪟 The window opens where it was**, **map trails keep their shape on a long drive**, the iPhone tracker rests
+  the GPS between beacons, and **Quit** is on Android too.
 
 ## New in 2.13
 

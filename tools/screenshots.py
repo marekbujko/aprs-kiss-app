@@ -310,12 +310,13 @@ async def open_more(b, key: str) -> None:
     await b.click(52, RAIL["more"], 2)
     await b.click(150, MORE_TOP + MORE_ITEM[key] * MORE_STEP, 2)  # under the APRS and PACKET RADIO headings
 # the map's menu and the new object's dialog (desktop)
-OBJECT_ITEM = (545, 716)
+OBJECT_ITEM = (545, 668)
 OBJECT_MHZ = (470, 245)
 OBJECT_TONE = (625, 245)
 OBJECT_OFFSET = (765, 245)
 OBJECT_COMMENT = (650, 303)
 OBJECT_SEND = (852, 756)
+OBJECT_AREA = (400, 555)  # the dialog's Area object switch
 SETTINGS_PIN = 775  # Settings, pinned under the rail
 SECTION = {"tnc": 152, "station": 214, "privacy": 279, "gps": 343, "tracker": 407, "digi": 471, "aprsis": 535,
            "telemetry": 600, "vara": 664, "tak": 728, "bbs": 792, "maps": 856}
@@ -372,11 +373,11 @@ async def desktop(lang, theme, only):
             await b.shot(out("tracker-menu", lang, theme))
             await b.key("Escape", 2)
         await b.click(1160, 26, 5)  # transmit on: TX in the top bar (the message bar goes away)
-        if want("object-menu") or want("object-new") or want("object-map") or want("objects") or want("object-calendar"):
+        if want("object-menu") or want("object-new") or want("object-area") or want("object-map") or want("objects") or want("object-calendar"):
             await b.rclick(760, 520, 2)  # the map's menu: Place an APRS object here
             if want("object-menu"):
                 await b.shot(out("object-menu", lang, theme))
-            if want("object-new") or want("object-map") or want("objects") or want("object-calendar"):
+            if want("object-new") or want("object-area") or want("object-map") or want("objects") or want("object-calendar"):
                 await b.click(*OBJECT_ITEM, 2)
                 await b.type("OK0XYZ", 1)
                 await b.click(*OBJECT_MHZ, 1)
@@ -394,6 +395,12 @@ async def desktop(lang, theme, only):
                     await b.click(861, 556, 2)  # OK: the day goes into the field
                 if want("object-new"):
                     await b.shot(out("object-new", lang, theme))
+                if want("object-area"):  # an area object: its shape, colour and size, and how others will see it
+                    await b.click(*OBJECT_AREA, 2)
+                    await b.scroll(650, 500, 400, 2)
+                    await b.shot(out("object-area", lang, theme))
+                    await b.scroll(650, 500, -400, 1)
+                    await b.click(*OBJECT_AREA, 2)
                 await b.click(*OBJECT_SEND, 3)
                 if want("object-map"):
                     await b.shot(out("object-map", lang, theme))
