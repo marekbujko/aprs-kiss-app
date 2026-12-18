@@ -530,6 +530,10 @@ class SettingsView(View):
         self.trk_still = ft.Dropdown(label=t("trk_still"), value=str(c.tracker_still_minutes), width=200,
                                      options=mins(sorted({*tracker.STILL_MINUTES, c.tracker_still_minutes})))
         self.trk_hint = ft.Text(size=12, color=ft.Colors.ON_SURFACE_VARIANT)
+        # iOS: the phone's GPS all the time the tracker runs, or only around beacons and while moving
+        self.trk_accurate = ft.Checkbox(label=t("trk_accurate"), value=c.tracker_accurate, visible=self.app.ios)
+        self.trk_accurate_hint = ft.Text(t("trk_accurate_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT,
+                                         visible=self.app.ios)
         self.road_alerts = ft.Checkbox(label=t("road_alerts"), value=c.road_alerts)
         self.offer_tracker = ft.Checkbox(label=t("offer_tracker"), value=c.offer_tracker,
                                          visible=self.app.mobile)  # a phone in a car; not a computer
@@ -721,6 +725,7 @@ class SettingsView(View):
                          self.ambiguity, self.send_motion, self.send_altitude,
                          ft.Text(t("priv_hint"), size=12, color=ft.Colors.ON_SURFACE_VARIANT)),
                 trk := _section(t("trk_section"), ft.Icons.ROUTE, self.trk_still, self.trk_hint,
+                                self.trk_accurate, self.trk_accurate_hint,
                                 self.offer_tracker, self.offer_tracker_off),
                 # the radio side: the link to the TNC, and the digipeater path the packets go out with
                 tnc := _section(t("tnc_section"), ft.Icons.CABLE, self.tnc_enabled, self.tnc_box, self.connection, self.tcp_row, self.serial_row, self.baud_note, self.init_box, self.pi_box, self.kiss_box, self.dw_box, self.txdelay, self.tx_on_start, self.path, self.radio_freq_row, expanded=first),
@@ -1845,6 +1850,7 @@ class SettingsView(View):
             **{key: box.value for key, box in self.sound_boxes.items()},
             "tracker_mode": item["tracker_mode"], "tracker_minutes": item["tracker_minutes"],
             "tracker_profile": item["tracker_profile"], "tracker_still_minutes": self.trk_still.value or "60",
+            "tracker_accurate": bool(self.trk_accurate.value),
             "offer_tracker": bool(self.offer_tracker.value), "offer_tracker_off": bool(self.offer_tracker_off.value), "road_alerts": bool(self.road_alerts.value), "meet_alerts": bool(self.meet_alerts.value),
             "road_alert_km": self.road_km.value or "5",
             "digi_mode": self.digi_mode.value or "off", "digi_viscous": bool(self.digi_viscous.value), "digi_max_hops": self.digi_hops.value or "2",

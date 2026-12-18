@@ -130,6 +130,7 @@ class Station:
         self.last_message: dict[str, Any] | None = None
         self.stats = {"received": 0, "duplicates": 0, "decode_errors": 0, "sent": 0,
                       "refused": 0, "digipeated_own": 0, "messages_received": 0}
+        self.rf_missed = ""  # the last send_info: why the radio did not get it while APRS-IS did
         self._recent: dict[str, float] = {}
         self._recent_msgs: dict[tuple[str, str], float] = {}
         self._tx_times: deque[float] = deque()
@@ -443,7 +444,11 @@ class Station:
         """Send one APRS information field from our callsign: on RF (over the configured
         path) while transmitting is on, and to APRS-IS while connected. Third-party
         packets from the internet go on RF only; acks to internet messages only to APRS-IS.
+
+        Transmitting on but the radio not reachable (no TNC connected): what went to APRS-IS still
+        counts – sent, not refused – and `rf_missed` says why the radio did not get it.
         """
+        self.rf_missed = ""
         if self.ascii_messages and info.startswith(":"):
             info = aprs.plain_ascii(info)
         sent_is = False
@@ -468,7 +473,15 @@ class Station:
             hops = [Address.parse(h) for h in path] if path is not None else list(self._path)
             frame = Frame(Address.parse(dest or aprs.TOCALL), self.me, hops,
                           info.encode("utf-8", "replace"))
-            await self._send_frame(frame.encode())
+            try:
+                await self._send_frame(frame.encode())
+            except ConnectionError as err:
+                if not sent_is:
+                    raise
+                self.rf_missed = str(err)  # the internet has it; the radio is not there (no TNC)
+                self.stats["sent_is"] = self.stats.get("sent_is", 0) + 1
+                self._on_update()
+                return
             if self.on_own_sent:
                 self.on_own_sent(info)
             self._tx_times.append(time.monotonic())
