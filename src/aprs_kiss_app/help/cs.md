@@ -95,7 +95,7 @@ jinak nechal běžet i po odchodu z ní.
   jestli je právě nad obzorem. ISS opakuje APRS na **145,825 MHz s cestou ARISS**: *Poslat polohu přes ISS* (jen
   rádiem, se zapnutým TX) a *Naladit 145,825 MHz* (rádia s KISS příkazem pro kmitočet). Dráha z CelesTrak, jednou denně.
 - **Trasa do souboru**: v kartě stanice *Další › Uložit trasu jako GPX / KML*; vlastní trasu z GPS v okně *Kdo mě
-  slyší › Moje trasa (GPX)*.
+  slyší › Moje trasa (GPX)*: posledních 24 hodin, každý zaznamenaný bod (jeden na 15 m), ne zjednodušená trasa z mapy.
 - **Kde by pohybující se stanice teď byla** (odhad podle kurzu a rychlosti, jak ho kreslí Xastir): z poslední polohy
   stanice, která udala kurz a rychlost, vede **tečkovaná čára** k **vybledlému symbolu** tam, kde by teď měla být, a
   **čárkovaný oblouk** přes ten symbol, kolem poslední polohy, ukazuje, jak nejistý odhad je – s časem se rozšiřuje

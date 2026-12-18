@@ -35,7 +35,8 @@ MAX_HEARD = 500
 HEARD_KEEP = 24 * 3600  # stations heard in the last day come back after a restart (an update, the phone)
 IS_COPIES_SECONDS = 60  # copies of one packet through several iGates arrive within this time
 TRACK_SECONDS = 24 * 3600  # where each station was in the last day (the map's trails: 15 min to 24 h)
-TRACK_POINTS = 240  # at most; past that the older half is thinned out (the recent part stays detailed)
+TRACK_POINTS = 240  # a heard station's at most; past that the points that add least to its shape go (_thin)
+MY_TRACK_POINTS = 1000  # our own, from a GPS that moves a point every 30 m: a day's drive keeps its turns
 TRACK_MIN_MOVE_DEG = 0.0003  # about 30 m: a new point only when the station really moved
 
 
@@ -619,9 +620,10 @@ def _impossible(last: list, now: float, lat: float, lon: float) -> bool:
     return km > TRACK_SLACK_KM + TRACK_MAX_KMH * max(0.0, now - last[0]) / 3600
 
 
-def _track(entry: dict[str, Any], now: float, lat: float, lon: float) -> None:
-    """Add a position to the station's last day, when it moved; older points drop out. Over TRACK_POINTS,
-    every other point of the older half goes: the last hours stay detailed, the earlier ones coarser."""
+def _track(entry: dict[str, Any], now: float, lat: float, lon: float, points: int = TRACK_POINTS) -> None:
+    """Add a position to the station's last day, when it moved; older points drop out. Over `points`, the
+    ones that add least to its shape go, down to three quarters (so not with every new point); the newest
+    quarter stays whole: the whole day keeps its way, the last minutes all of it."""
     track = entry.setdefault("track", [])
     if track and _impossible(track[-1], now, lat, lon):
         track.clear()  # a jump no vehicle makes (a wrong position, a shared callsign): start again here
@@ -631,5 +633,35 @@ def _track(entry: dict[str, Any], now: float, lat: float, lon: float) -> None:
         track.append([now, lat, lon])
     while track and now - track[0][0] > TRACK_SECONDS:
         track.pop(0)
-    if len(track) > TRACK_POINTS:
-        del track[1:len(track) // 2:2]  # the first point stays: the trail still reaches back as far
+    if len(track) > points:
+        _thin(track, points * 3 // 4, points // 4)
+
+
+def _thin(track: list, target: int, keep_recent: int) -> None:
+    """Drop points until `target` are left, each time the one nearest to the line between its neighbours:
+    a straight road loses its points, a turn keeps them, and so does the far end of a way out and back
+    the same road (its neighbours lie on each other, so a triangle's area would call it flat). The first
+    point and the newest `keep_recent` stay. Halving the older part blindly instead, again and again on a
+    long drive, left a few points of the morning and so a straight line across the map."""
+    if len(track) <= target:
+        return
+    lat0 = math.radians(sum(p[1] for p in track) / len(track))
+    kx, ky = 111_320.0 * math.cos(lat0), 110_540.0  # metres per degree here, east and north
+
+    def off(i: int) -> float:  # how far the point lies from the way straight from its neighbour to the next
+        (ay, ax), (by, bx), (cy, cx) = (track[k][1:3] for k in (i - 1, i, i + 1))  # saved points may carry more
+        dx, dy, px, py = (cx - ax) * kx, (cy - ay) * ky, (bx - ax) * kx, (by - ay) * ky
+        length = dx * dx + dy * dy
+        u = 0.0 if not length else min(1.0, max(0.0, (px * dx + py * dy) / length))
+        return math.hypot(px - u * dx, py - u * dy)
+
+    last = len(track) - max(1, keep_recent)  # points from here on stay
+    offs = [off(i) for i in range(1, last)]  # offs[j] is the point track[j + 1]'s
+    while len(track) > target and offs:
+        j = min(range(len(offs)), key=offs.__getitem__)
+        del track[j + 1]
+        del offs[j]
+        last -= 1
+        for i in (j, j + 1):  # the neighbours now lie between other points
+            if 1 <= i < last:
+                offs[i - 1] = off(i)
