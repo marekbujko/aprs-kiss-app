@@ -176,6 +176,31 @@ def fit(d, text, fnt, width):
     return text + "…"
 
 
+def compact(value):
+    """A count too long for its cell, shorter: 123456 → 123k, 1234567 → 1.2M."""
+    if value >= 10_000_000:
+        return f"{value // 1_000_000}M"
+    if value >= 1_000_000:
+        return f"{value / 1_000_000:.1f}M"
+    return f"{value // 1000}k"
+
+
+def number(d, value, cx, y, width, size, smallest=14):
+    """A counter centred in its cell: the font shrinks until the number fits the cell's width (17797 at 20 pt
+    instead of running over the frame), and a number too long even then is shortened (1.2M)."""
+    if value is None:
+        d.text((cx, y), "–", font=font(BOLD, size), fill=BLACK, anchor="ma")
+        return
+    text, s = str(value), size
+    while s > smallest and d.textlength(text, font=font(BOLD, s)) > width:
+        s -= 1
+    if d.textlength(text, font=font(BOLD, s)) > width and isinstance(value, int):
+        text, s = compact(value), size
+        while s > smallest and d.textlength(text, font=font(BOLD, s)) > width:
+            s -= 1
+    d.text((cx, y + (size - s) * 2 // 3), text, font=font(BOLD, s), fill=BLACK, anchor="ma")
+
+
 def render_kiss(d, st, now, ip):
     """Only the network KISS TNC server runs (Settings › TNC): its address, the programs connected, the counters
     and the last frames – the app itself does nothing else then."""
@@ -198,8 +223,7 @@ def render_kiss(d, st, now, ip):
         x = i * cw
         d.rectangle((x + 2, top, x + cw - 2, top + ch), outline=BLACK, width=2)
         d.text((x + cw // 2, top + 2), label, font=font(FONT, 12), fill=BLACK, anchor="ma")
-        d.text((x + cw // 2, top + 14), "–" if value is None else str(value), font=font(BOLD, 17), fill=BLACK,
-               anchor="ma")
+        number(d, value, x + cw // 2, top + 14, cw - 12, 17, smallest=12)
     y = top + ch + 2
     names = ", ".join(c["peer"].rsplit(":", 1)[0] for c in clients[:4]) + (f" +{len(clients) - 4}" if len(clients) > 4 else "")
     d.text((8, y), fit(d, f"{T['kiss_clients']}: {names}" if clients else T["kiss_none"], font(BOLD, 14), W - 16),
@@ -260,8 +284,7 @@ def render(st=None, err=None, now=None, temp=None, ip=None):
         x, value = i * cw, c.get(k)
         d.rectangle((x + 2, top, x + cw - 2, top + ch), outline=BLACK, width=2)
         d.text((x + cw // 2, top + 3), label, font=font(FONT, 13), fill=BLACK, anchor="ma")
-        d.text((x + cw // 2, top + 18), "–" if value is None else str(value), font=font(BOLD, 22), fill=BLACK,
-               anchor="ma")
+        number(d, value, x + cw // 2, top + 18, cw - 16, 22)
 
     # last 12 stations from the radio: two columns of six
     heard = (st or {}).get("heard_rf", [])[:12]

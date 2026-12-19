@@ -4,6 +4,11 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
+## Unreleased
+
+- **Raspberry Pi e-paper display**: the counters no longer run over their frames – a five- or six-digit number
+  gets a smaller font, and a bigger one is shortened (1.2M).
+
 ## 2.14.0 – 2026-12-18
 
 - **Packet terminal: no reply into a node's burst of frames** (#115): each frame that comes starts the wait before
