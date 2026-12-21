@@ -61,6 +61,22 @@ class BurstTest(unittest.IsolatedAsyncioTestCase):
         await asyncio.sleep(0)
         self.assertEqual([(f.kind, f.poll_final) for f in self.sent], [("RR", True)])
 
+    async def test_a_poll_answered_cancels_the_pending_acknowledgement(self):
+        # #115: the node polls (RR with P) while our T2 still runs: one RR with F, not another one after T2
+        self.s.handle(i_frame(0, 0, b"data"))
+        await asyncio.sleep(0.01)
+        self.s.handle(Frame(ME, NODE, [], b"", S_RR | PF, None, True))
+        await asyncio.sleep(0.15)
+        self.assertEqual([(f.kind, f.nr, f.poll_final) for f in self.sent], [("RR", 1, True)])
+
+    async def test_a_repeated_frame_with_a_poll_cancels_it_too(self):
+        self.s.handle(i_frame(0, 0, b"first"))
+        self.s.handle(i_frame(1, 0, b"second"))
+        await asyncio.sleep(0.01)
+        self.s.handle(i_frame(1, 0, b"second", poll=True))  # sent again after the node's FRACK, with P
+        await asyncio.sleep(0.15)
+        self.assertEqual([(f.kind, f.nr, f.poll_final) for f in self.sent], [("REJ", 2, True)])  # REJ carries the acknowledgement; no RR after it
+
     async def test_the_set_t2(self):
         self.s.t2 = 0.15
         self.s.handle(i_frame(0, 0, b"x"))

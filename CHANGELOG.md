@@ -6,6 +6,8 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 
 ## Unreleased
 
+- **Packet terminal: no second RR after answering a poll** (#115): when the node polls while our acknowledgement
+  is still waiting for T2, the answer to the poll carries it, and the waiting one is no longer sent a moment later.
 - **Raspberry Pi e-paper display**: the counters no longer run over their frames – a five- or six-digit number
   gets a smaller font, and a bigger one is shortened (1.2M).
 
