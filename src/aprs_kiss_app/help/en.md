@@ -605,6 +605,9 @@ Alerts for warnings and stations ahead are in Settings › Notifications.
 - **Wait before answering in a connection (T2)**: a node often sends several frames in a row; the terminal answers
   (and sends what you typed) only once none has come for this long, so it does not transmit into the node's burst.
   Automatic (0) waits as long as another frame of the same length takes at 1200 Bd, 1–3 s.
+  If you run the node: at 1200 Bd with long frames its **FRACK** (how long it waits for our answer) has to be longer
+  than the airtime of its whole window plus our answer – three 236-byte frames take 5–6 s. A shorter one makes the
+  node poll or send again before our acknowledgement can arrive; MAXFRAME 2 or FRACK of 10–12 s helps.
 - The **path via digipeaters** your packets go out with (e.g. WIDE1-1,WIDE2-1): pick a usual one from the list in the
   field (the button at its end; paths you typed before are there too), or type your own.
 - **Radio frequency**: VR-N76, UV-PRO and GA-5WB radios are tuned from the app (*Tune*, *Original*). Other radios (Kenwood TH-D74/D75, Yaesu…) ignore the command in KISS mode, even though the app says it was sent.
