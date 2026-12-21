@@ -29,7 +29,7 @@ Verified also with the **VGC VR-N76** and **AnyTone UV890** handhelds.
 > radio's built-in KISS TNC – no cable, no extra TNC. **The app tunes the radio** – type a
 > frequency in *Settings › TNC connection* and tap *Tune* (firmware 0.7.11 or newer).
 
-**Status: version 2.14, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.14) now and then; between them
+**Status: version 2.15, actively developed.** Stable versions (1.0 … 1.19, 2.0 … 2.15) now and then; between them
 **beta versions** for testers – tick *Also offer beta versions* in Settings (see [CHANGELOG](CHANGELOG.md)).
 Ready for **Linux**, **Windows** and **Android**; **macOS**, **iPhone** and **iPad** are used every day too, by
 [William McKeehan](https://github.com/mckeehan) (see [Platforms](#platforms)) – reports on our ready-made macOS and iOS builds are still welcome.

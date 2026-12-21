@@ -4,12 +4,16 @@ Stable versions are 1.0.0, 1.1.0, 1.2.0 …; between them come **betas** (1.0.1,
 `vX.Y.Z-beta`, pre-releases on GitHub) for testers. The app tells about a new beta only when
 *Also offer beta versions* is ticked in Settings; Flatpak and Linux Mint's update manager get stable ones only.
 
-## Unreleased
+## 2.15.0 – 2026-12-21
+
+The packet terminal of 2.14.0 was tested on the air against a LinBPQ node (#115); from that, and:
 
 - **Packet terminal: no second RR after answering a poll** (#115): when the node polls while our acknowledgement
   is still waiting for T2, the answer to the poll carries it, and the waiting one is no longer sent a moment later.
 - **Raspberry Pi e-paper display**: the counters no longer run over their frames – a five- or six-digit number
   gets a smaller font, and a bigger one is shortened (1.2M).
+- Help: a node's FRACK at 1200 Bd has to be longer than the airtime of its whole window plus our answer (three
+  236-byte frames take 5–6 s), or it polls and sends again before our acknowledgement arrives.
 
 ## 2.14.0 – 2026-12-18
 

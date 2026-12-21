@@ -115,6 +115,11 @@
   </requires>
 
   <releases>
+    <release version="2.15.0" date="2026-12-21" type="stable">
+      <description>
+        <p>The packet terminal no longer sends a second acknowledgement after answering a node's poll; the Raspberry Pi e-paper display's counters fit their cells; the help explains a node's FRACK at 1200 Bd.</p>
+      </description>
+    </release>
     <release version="2.14.0" date="2026-12-18" type="stable">
       <description>
         <p>Area objects (circles, boxes, lines…) received, drawn and sent, with a preview of any new object; an icon picker with search and overlays; sturdier Bluetooth and serial TNC links with link details; the packet terminal no longer answers into a node's burst of frames, and the TNC's persistence and slot time can be set; the window opens where it was; map trails keep their shape on a long drive; Quit on Android.</p>
